@@ -35,7 +35,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") window.addEv
   --display:"Oswald","Arial Narrow",Arial,sans-serif;
   --sans:"DM Sans",Arial,system-ui,sans-serif;
   --mono:"DM Sans",Arial,sans-serif;
-  --r:0; --shadow:none;
+  --r:14px; --shadow:none;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -658,8 +658,8 @@ html:has(#modal .scrim),html:has(#modal .scrim) body{overflow:hidden}
 }
 
 /* ===== Charte ESEP : surcharges ===== */
-body *{border-radius:0!important}
-.chip,.dchip,.wsd,.tag{border-radius:2px!important}
+/* angles droits réservés aux documents A4 imprimés ; l'application suit les arrondis du planning */
+.doc *{border-radius:0!important}
 .dot,.sync i,.chip::before,.wp circle{border-radius:50%!important}
 .bandeau{background:var(--nuit-fond);color:#fff;border-bottom:3px solid var(--orange)}
 .bandeau .top{padding-top:20px;padding-bottom:16px}
@@ -965,7 +965,7 @@ button.recb{cursor:pointer;font:inherit;font-size:11.5px}
 @media (max-width:900px){.agnew,.agr{grid-template-columns:1fr 1fr}}
 .mday{border-top:2px solid var(--nuit);margin-top:10px;padding-top:6px}
 .mday-h{font:700 15px/1.2 var(--display);text-transform:uppercase;margin-bottom:4px}
-.mr2{display:grid;grid-template-columns:90px 1.4fr 96px 84px 84px 130px 1fr;gap:4px;align-items:center;padding:3px 0}
+.mr2{display:grid;grid-template-columns:112px 1.4fr 96px 84px 84px 130px 1fr;gap:4px;align-items:center;padding:3px 0}
 .mr2.hd{font:700 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
 .mr2 .in{background:var(--sheet-2);border-color:var(--line);font-size:13.5px}
 @media (max-width:1000px){.mr2{grid-template-columns:1fr 1fr}.mr2.hd{display:none}.mr2 .ml{grid-column:1/-1}}
@@ -1033,7 +1033,7 @@ button.recb{cursor:pointer;font:inherit;font-size:11.5px}
 .ptr{display:grid;grid-template-columns:1fr 1fr 170px 1.4fr 28px;gap:6px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
 .ptd{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
 @media (max-width:700px){.portal .pt-g{grid-template-columns:1fr}.ptr{grid-template-columns:1fr 1fr}}
-.dlg.guide{max-width:560px;position:relative;border-top:4px solid var(--orange);border-radius:0}
+.dlg.guide{max-width:560px;position:relative;border-top:4px solid var(--orange)}
 .dlg.guide p{line-height:1.6}
 .gdots{display:flex;gap:6px;margin:4px 0 16px}
 .gdots i{width:8px;height:8px;background:var(--line)}
@@ -1516,6 +1516,166 @@ textarea{font:inherit;color:inherit}
 .tbar select.tsel{width:220px!important;max-width:220px}
 @media (max-width:760px){.gd-sc{--gdL:170px}.gd-n{font-size:13px}.avs{display:none}.tsel.tq{width:100%}.tbar .tsel{flex:1 1 140px}.tbar.t2 .btn.go{margin-left:0;width:100%;text-align:center;justify-content:center}.pol{grid-template-columns:1fr 1fr}.seg{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.seg button,.pl{transition:none}}
+.odold>summary{cursor:pointer;display:flex;flex-direction:column;gap:4px;list-style:none}.odold>summary::-webkit-details-marker{display:none}.odold>summary b::before{content:"▸ ";color:var(--muted)}.odold[open]>summary b::before{content:"▾ "}.odold[open]>summary{margin-bottom:12px}.odold .cmgrid .card{box-shadow:none}
+.mdlinks{margin:6px 0 10px}
+
+/* ===== Passe unslop (novembre 2026) =====
+   La charte ESEP reste : bleu nuit, orange, Oswald pour les titres, DM Sans pour le texte.
+   Ce qui change : les arrondis du planning partout (carte 14, panneau 12, bloc 10, contrôle 8, puce ronde),
+   un rythme sur 4 px, des poids à 600 au plus, des alertes plus calmes et un seul accent dans le profil des étapes. */
+
+/* rythme */
+main.wrap{padding-top:24px;gap:20px}
+.card{padding:20px 24px}
+.grid2,.ledger{gap:20px}
+.hero{gap:24px}
+.tile{padding:12px 16px}
+.day{padding:16px}
+@media (max-width:700px){.card{padding:16px}}
+
+/* arrondis : même échelle que la carte du planning */
+.card,.day,.auth{border-radius:var(--r)}
+.banner,.vabar,.cat,.strip,.leg,.pd,.afc,.upr,.carbox,.who,.ppl-in,.tpl,.gcat,.par,.dinfo-d,.icsbox,.kbcol,.mxq,.mtnext,.joinb,.vp-box,.olk-menu,.gs-pop,.wk-wrap,.mb-col,.empty,.poles,.crit-b{border-radius:12px}
+.tile,.alerts li,.flag,.kp,.vg,.it,.rcard,.room,.ws,.rtab,.kbc,.mtacts,.dkl,.rvp,.invmsg,.cmt,.pth,.docbar,.lu-prev,.combo,.toast div,.mem{border-radius:10px}
+.strip .band{border-radius:12px 0 0 12px}
+.crewbox.open .strip{border-radius:12px 12px 0 0}
+.mem{border-radius:0 0 12px 12px}
+.btn,.modebtn,.in,.fld input,.fld select,.box,.filters select,.filters input,.whosel select,.rsearch input,.gs input,.mvtabs button,.rs,.cbtn,.icon-btn,.mv,.rk,.pi,.blk,.tip,.scr.hd,.evr.hd{border-radius:8px}
+.fpl{border-radius:10px}
+.dlg,.pbox{border-radius:16px}
+.prevbox{border-radius:12px;overflow:hidden}
+.tag{border-radius:6px}
+.chip,.dchip,.wsd,.vchip,.coc,.tdco,.cmb,.recb,.chipb,.dkc,.cp-c,.tabs .nb,.mvtabs button .nb,.uc-r{border-radius:999px}
+.tbl thead th:first-child{border-top-left-radius:8px;border-bottom-left-radius:8px}
+.tbl thead th:last-child{border-top-right-radius:8px;border-bottom-right-radius:8px}
+.tbl{border-collapse:separate;border-spacing:0}
+.ln.hd{border-radius:0}
+.pod i{border-radius:10px 10px 0 0}
+
+/* tuiles : posées sur la page, elles deviennent de petites cartes blanches au contour fin ;
+   dans une carte, elles gardent le fond gris clair. Le filet gauche de la charte reste. */
+.tile{background:var(--sheet);border:1px solid var(--line);border-left:3px solid var(--nuit)}
+.card .tile{background:var(--sheet-2);border-color:transparent;border-left-color:var(--nuit)}
+:root[data-mode="nuit"] .card .tile{border-left-color:#4A5580}
+.card .tile.hl,.tile.hl{border-left-color:var(--orange)}
+.tile.hl{background:var(--accent-doux)}
+
+/* bandeau : sous-titre en casse de phrase, titre à 600 */
+.bandeau .brand h1{font-weight:600}
+.bandeau .brand p:not(.surtitre){text-transform:none;letter-spacing:.01em;font:500 13px/1.3 var(--sans)}
+.bandeau .brand p.surtitre{letter-spacing:.12em}
+.uc-n{font-weight:600}
+.uc-r{padding:4px 8px}
+.ro .bandeau::after{text-transform:none;letter-spacing:.01em;font:600 12px/1 var(--sans)}
+.modebtn{padding:8px 12px;gap:8px}
+.gs input{padding:8px 64px 8px 12px}
+.gs-k{position:absolute;right:8px;top:50%;transform:translateY(-50%);font:500 11px/1 var(--sans);color:#A9ACC4;border:1px solid #3A4466;border-radius:6px;padding:3px 6px;pointer-events:none}
+.gs input:focus~.gs-k,.gs input:not(:placeholder-shown)~.gs-k{display:none}
+
+/* compteurs plus discrets */
+.tabs .nb,.mvtabs button .nb{background:var(--route-soft);color:var(--ink);font:600 11px/1 var(--sans);padding:3px 7px;font-variant-numeric:tabular-nums}
+.tabs .nb.pl{background:var(--nuit);color:#fff}
+:root[data-mode="nuit"] .tabs .nb.pl{background:#C9CCE6;color:#01002C}
+
+/* poids : 600 au plus */
+.hero-fig{font-weight:600}
+.pb-k span{font:600 11.5px/1.3 var(--sans)}
+.qs-l,.qs-l2,.qs-net span,.qs-nav button{text-transform:none;letter-spacing:.01em}
+
+/* synthèse : cinq indicateurs sur deux rangs, sans case orpheline */
+.t-hero{grid-template-columns:repeat(6,minmax(0,1fr))}
+.t-hero>.tile{grid-column:span 2}
+.t-hero>.tile:nth-child(-n+2){grid-column:span 3}
+@media (max-width:700px){.t-hero>.tile,.t-hero>.tile:nth-child(-n+2){grid-column:auto}}
+
+/* prêt pour l'EAT, compte à rebours */
+.chk .meter{height:3px}
+.chk .ck{border-radius:5px}
+.chk .ck svg{display:block}
+.chk li.ok .ck{color:#fff}
+.hero-fig.unk{color:var(--muted)}
+.ech li a{align-items:baseline;grid-template-columns:120px 1fr}
+.ech .mono{font-size:12.5px;font-variant-numeric:tabular-nums}
+
+/* alertes : un filet de couleur, le fond reste neutre sauf pour le critique */
+.alerts li{background:var(--sheet-2);border-left:3px solid var(--base)}
+.alerts li.warn{background:var(--sheet-2);border-left-color:var(--warn)}
+.alerts li.crit{background:var(--crit-soft);border-left-color:var(--crit)}
+.alerts li.good{border-left-color:var(--good)}
+
+/* profil des étapes : l'orange reste au tracé, colonnes neutres, la nuit la plus chère en bleu nuit */
+.alt .col{background:var(--base)}
+.alt .col.top{background:var(--nuit)}
+:root[data-mode="nuit"] .alt .col{background:#4A5580}
+:root[data-mode="nuit"] .alt .col.top{background:#C9CCE6}
+
+/* semaine EAT : édition directe, comme un agenda */
+.wk-body{cursor:crosshair;touch-action:pan-y}
+:root.ro .wk-body{cursor:default}
+.wk-it{border-radius:6px;cursor:grab;transition:box-shadow .15s ease;user-select:none}
+.wk-it:hover{box-shadow:0 2px 8px rgba(1,0,44,.25);z-index:2}
+.wk-it:focus-visible,.wk-chip:focus-visible{outline:2px solid var(--orange);outline-offset:1px;z-index:3}
+.wk-it.drag{cursor:grabbing;opacity:.9;box-shadow:0 6px 18px rgba(1,0,44,.3);z-index:4}
+.wk-it .wk-rs{position:absolute;left:0;right:0;bottom:0;height:7px;cursor:ns-resize}
+.wk-it .wk-rs::after{content:"";position:absolute;left:50%;bottom:2px;width:18px;height:2px;margin-left:-9px;border-radius:2px;background:currentColor;opacity:0;transition:opacity .15s}
+.wk-it:hover .wk-rs::after{opacity:.6}
+.wk-sel{position:absolute;left:2px;right:2px;border-radius:6px;background:var(--accent-doux);border:1.5px dashed var(--orange);pointer-events:none;font:600 11px/1 var(--mono);color:var(--ink);padding:4px 5px}
+.wk-chip{border-radius:6px;cursor:pointer}
+.wk-chip:hover{background:var(--accent-doux)}
+.wk-night{border-radius:0 0 8px 8px}
+.wkdlg{max-width:460px}
+.wk-g{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:8px}
+.wk-g:has(> :nth-child(2):last-child){grid-template-columns:1fr 1fr}
+@media (max-width:520px){.wk-g{grid-template-columns:1fr 1fr}.wk-g > :first-child:not(:nth-last-child(2)){grid-column:1/-1}}
+.wkt{padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--sheet)}
+.wkt .note{font-weight:400}
+
+/* hébergement : deux nuits le même jour */
+.day.nsplit{border-top:3px solid var(--orange)}
+.day.nsplit.n-org{border-top-color:var(--nuit);background:linear-gradient(var(--sheet-2),var(--sheet) 90px)}
+.ntag{font:600 11.5px/1 var(--sans);padding:4px 9px;border-radius:999px;background:var(--accent-doux);color:var(--ink);white-space:nowrap}
+.ntag.org{background:var(--nuit);color:#fff}
+:root[data-mode="nuit"] .ntag.org{background:#C9CCE6;color:#01002C}
+.dacts{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.tog.bkt{font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--sheet-2)}
+.rline{margin-top:4px;font-size:12.5px;padding:4px 6px}
+
+/* déplacements : filtres, saisie en lot, proposition */
+.mvdays{margin:4px 0 12px}
+.mvdays .rtab{min-width:64px}
+.wkhid{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px;border-radius:10px;background:var(--sheet-2);border:1px dashed var(--line);font-size:13.5px;color:var(--ink-2)}
+.wkhid > svg{color:var(--muted);flex:none}
+.wkhid span{flex:1;min-width:200px}
+/* la classe .mx sert aussi à une grille (réunions) : on rend au tableau son affichage de tableau */
+.tbl.mx{display:table}
+.tbl.mx .mx-all{background:var(--accent-doux)}
+.tbl.mx th.mx-all{white-space:nowrap;color:var(--ink)}
+.tbl.mx .mx-all select{min-width:150px;font-weight:600}
+.mx-prev{display:block;margin-top:4px;font:500 11.5px/1.2 var(--sans);color:var(--ink-2);text-transform:none;letter-spacing:0}
+.tp-leg{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.tp-h{display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:6px}
+.tp-h .mono{color:var(--route-ink);font-size:12px;background:var(--route-soft);padding:2px 6px;border-radius:6px}
+.tp-r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:13.5px;padding:3px 0}
+.tp-r b{min-width:140px}
+.tp-r svg{color:var(--orange);flex:none}
+
+/* jour par jour : conducteur et véhicule en lecture, ils se modifient dans Services */
+.pi-who{width:100%;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:12.5px;color:var(--ink-2)}
+.pi-who .lnk{margin-left:auto;font-size:12px}
+.miss-t{color:var(--warn-ink);font-weight:600}
+.ro-v{display:block;font:600 14.5px/1.6 var(--sans);color:var(--ink);text-transform:none;letter-spacing:0}
+
+/* repas : petit-déjeuner compris à l'hôtel */
+.mr2.inc{background:var(--sheet-2);border-radius:8px;padding:6px 8px;margin:2px 0}
+.mr2.inc .incl{grid-column:2 / span 1;font-size:13px;font-weight:600;color:var(--ink)}
+.mr2.inc .incn{grid-column:4 / span 3;font-size:12px;line-height:1.35}
+.mr2 .ml small{display:block;font-size:11.5px;line-height:1.3}
+@media (max-width:1000px){.mr2.inc .incl,.mr2.inc .incn{grid-column:1/-1}}
+.dayin.meal .mt.matin{color:var(--orange-ink,#B36B00)}
+:root[data-mode="nuit"] .dayin.meal .mt.matin{color:var(--orange)}
+
+/* icônes au trait dans les libellés */
+.ico{display:inline-block;vertical-align:-2px;flex:none}
 </style>
 </head>
 <body>
@@ -1530,10 +1690,10 @@ textarea{font:inherit;color:inherit}
     </div>
   </div>
   <div class="fpl" id="fpl" aria-label="Exercice"></div>
-  <div class="hdr-r"><div class="userchip" id="userchip"></div><div class="hdr-tools"><div class="gs"><input id="gsearch" type="search" autocomplete="off" placeholder="Rechercher…  Ctrl K" aria-label="Rechercher dans l'outil" aria-controls="gs-pop"><div class="gs-pop" id="gs-pop" role="listbox" hidden></div></div>
-  <button class="modebtn" id="guidebtn" data-act="guide" title="Visite guidée de l'outil">? Guide</button>
+  <div class="hdr-r"><div class="userchip" id="userchip"></div><div class="hdr-tools"><div class="gs"><input id="gsearch" type="search" autocomplete="off" placeholder="Rechercher" aria-label="Rechercher dans l'outil (Ctrl K)" aria-controls="gs-pop"><kbd class="gs-k" aria-hidden="true">Ctrl K</kbd><div class="gs-pop" id="gs-pop" role="listbox" hidden></div></div>
+  <button class="modebtn" id="guidebtn" data-act="guide" title="Visite guidée de l'outil"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17h.01"/></svg>Guide</button>
   <button class="modebtn" id="robtn" data-act="toggleRo" aria-pressed="false">Édition</button>
-  <button class="modebtn" id="undobtn" data-act="undo" disabled title="Annuler la dernière modification (Ctrl Z)">↶ Annuler</button>
+  <button class="modebtn" id="undobtn" data-act="undo" disabled title="Annuler la dernière modification (Ctrl Z)"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Annuler</button>
   <button class="modebtn" id="uisndbtn" data-act="uiSnd" aria-pressed="true" title="Petits sons de confirmation (tâche cochée, ajout, suppression, erreur…)">Sons</button>
   <button class="modebtn" id="modebtn" data-act="toggleMode" aria-pressed="false"></button></div>
   <div class="sync" id="sync" role="status"><i></i><span>Chargement…</span></div></div>
@@ -1723,8 +1883,11 @@ let DB = null, DL = null;
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const r2 = n => Math.round((+n || 0) * 100) / 100;
-const nf0 = new Intl.NumberFormat("fr-FR",{maximumFractionDigits:0});
-const nf2 = new Intl.NumberFormat("fr-FR",{minimumFractionDigits:2, maximumFractionDigits:2});
+// Séparateur de milliers sur tous les montants (1 442 € comme 24 601 €). L'espace fine insécable
+// devient une espace insécable : DM Sans en chiffres tabulaires la rend presque invisible.
+const mkNf = o => { const f = new Intl.NumberFormat("fr-FR", {...o, useGrouping:"always"}); return {format: n => f.format(n).replace(/ /g, " ")}; };
+const nf0 = mkNf({maximumFractionDigits:0});
+const nf2 = mkNf({minimumFractionDigits:2, maximumFractionDigits:2});
 function eur(n, o = {}) {
   const v = r2(n); const d = o.round ? 0 : (Number.isInteger(v) ? 0 : 2);
   const s = (d ? nf2 : nf0).format(Math.abs(o.round ? Math.round(v) : v)) + " €";
@@ -1738,7 +1901,7 @@ const pc = (a, b) => b ? Math.round(a / b * 100) : 0;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 const fmtDate = iso => { if (!iso) return "—"; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; };
 const settings = () => ({...DEFAULT_SETTINGS, ...(S.meta.settings || {})});
-const MEAL = {midi:"Midi", soir:"Soir", autre:"Autre"};
+const MEAL = {matin:"Petit-déj.", midi:"Midi", soir:"Soir", autre:"Autre"};
 const isMeal = l => !!l && l.meals != null;
 function groupSize(al) {
   const nT = Math.max(1, +settings().people || 1), nO = Math.min(nT, orgCount());
@@ -1790,7 +1953,7 @@ function calc(over) {
   const sum = (kind, k) => CATS.filter(c => c.kind === kind).reduce((s, c) => s + cats[c.id][k], 0);
   const charges = sum("charge","prevu"), produits = sum("produit","prevu");
   const st = settings();
-  const nights = Object.values(L).filter(l => l.cat === "heb").length || 1;
+  const nights = new Set(Object.values(L).filter(l => l.cat === "heb").map(l => l.day || l.id)).size || 1;
   return {
     cats, byLine, charges, produits, attente, refuse,
     resultat: produits - charges, resultatSur: surs - charges,
@@ -1829,6 +1992,8 @@ function people() {
   const orgP = orgCount();
   return {crewP, orgP, total:crewP + orgP};
 }
+/* effectif de référence : les équipages saisis s'il y en a, sinon le nombre prévu au budget */
+const headcount = () => { const p = people(); return p.crewP ? p.total : Math.max(0, +settings().people || 0); };
 function syncInscriptions(crews) {
   if (settings().syncCrews === false) return;
   const act = activeCrews(crews);
@@ -2033,7 +2198,7 @@ function doRender() {
   { const x = document.getElementById("exo"); if (x) x.textContent = st.exercice || ""; }
   { const ls = $("#logo-esep"), bl = brand().esep; if (bl) { if (ls.dataset.src !== bl.slice(0, 64) + bl.length) { ls.innerHTML = `<img src="${bl}" alt="ESEP">`; ls.dataset.src = bl.slice(0, 64) + bl.length; } ls.classList.add("on"); } else { ls.innerHTML = ""; ls.classList.remove("on"); } }
   document.title = "Dashboard EAT " + (st.exercice || "");
-  $("#fpl").innerHTML = `<div><small>Exercice</small><b>${esc(st.exercice)}</b></div><div><small>Début</small><b>${fmtDate(st.start)}</b></div><div><small>Fin</small><b>${fmtDate(st.end)}</b></div><div><small>Participants</small><b>${esc(st.people)}</b></div>`;
+  $("#fpl").innerHTML = `<div><small>Exercice</small><b>${esc(st.exercice)}</b></div><div><small>Début</small><b>${fmtDate(st.start)}</b></div><div><small>Fin</small><b>${fmtDate(st.end)}</b></div><div><small>Personnes</small><b>${esc(st.people)}</b></div>`;
   // garder le focus et la sélection à travers le re-rendu
   const a = document.activeElement, fid = a && a.id && $("#main").contains(a) ? a.id : null;
   let sel = null; try { if (fid && a.selectionStart != null) sel = [a.selectionStart, a.selectionEnd]; } catch (_) {}
@@ -2063,27 +2228,30 @@ function meter(v, max, cls = "") {
 }
 function chip(s) { return `<span class="chip ${s.k}">${esc(s.l)}</span>`; }
 
+const BOOK_RANK = {a_reserver:0, option:1, reserve:2, paye:3};
 function routeStrip(big) {
-  const days = linesOf("heb");
+  const days = hebDays();
   if (!days.length) return `<div class="empty"><b>Aucune étape</b>Ajoute une nuit dans l'onglet Hébergement.</div>`;
-  const vals = days.map(d => lineAmt(d) / Math.max(1, +d.persons || 1));
+  /* une colonne par étape : coût par participant (la nuit des organisateurs, si elle est à part, est dans l'infobulle) */
+  const vals = days.map(day => { const d = primaryNight(day); return lineAmt(d) / Math.max(1, +d.persons || 1); });
   const max = Math.max(...vals, 1);
   const H = big ? 104 : 76;
   const anim = UI.animated ? "" : " anim";
-  return `<div class="route${big ? " big" : ""}${anim}" role="list" aria-label="Étapes et coût par personne">` + days.map((d, i) => {
-    const pp = vals[i], h = Math.max(6, pp / max * H);
+  return `<div class="route${big ? " big" : ""}${anim}" role="list" aria-label="Étapes et coût par personne">` + days.map((day, i) => {
+    const ns = nightsOf(day), d = primaryNight(day), pp = vals[i], h = Math.max(6, pp / max * H);
     const end = i === 0 || i === days.length - 1;
-    const b = BOOK[d.booking] || BOOK.a_reserver;
-    const tip = `${d.day} · ${d.label}${d.date ? " · " + fmtDate(d.date) : ""}${allocOf(d) !== "all" ? " · " + ALLOC[allocOf(d)].toLowerCase() : ""}\nTotal : ${eur(lineAmt(d))}\n${eur(pp)} par personne (${+d.persons || 0} pers.)\nRéservation : ${b.l}`;
+    const worst = ns.reduce((w, n) => (BOOK_RANK[n.booking || "a_reserver"] ?? 0) < (BOOK_RANK[w.booking || "a_reserver"] ?? 0) ? n : w, ns[0]);
+    const b = BOOK[worst.booking] || BOOK.a_reserver, date = dayDate(day), tot = ns.reduce((s, n) => s + lineAmt(n), 0);
+    const tip = `${day} · ${d.label}${date ? " · " + fmtDate(date) : ""}\n` + ns.map(n => `${ns.length > 1 ? nightTag(n) + " : " : ""}${n.hotel || "hébergement à définir"} · ${eur(lineAmt(n))} · ${eur(lineAmt(n) / Math.max(1, +n.persons || 1))} par personne (${+n.persons || 0} pers.) · ${(BOOK[n.booking] || BOOK.a_reserver).l}${bkIn(n) ? " · petit-déj. compris" : ""}`).join("\n");
     return `<button class="stop" style="--i:${i}" role="listitem" data-act="goDay" data-id="${d.id}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">
-      <div class="alt"><span class="v">${eur(pp, {round:true})}</span><div class="col" style="height:${h}px;animation-delay:${i * 90}ms"></div></div>
+      <div class="alt"><span class="v">${eur(pp, {round:true})}</span><div class="col${pp >= max - .005 && pp > 0 ? " top" : ""}" style="height:${h}px;animation-delay:${i * 90}ms"></div></div>
       <svg class="wp" viewBox="0 0 18 18" aria-hidden="true">${end
         ? '<rect x="2" y="2" width="14" height="14" rx="3" fill="var(--route)" stroke="var(--sheet)" stroke-width="2"/>'
         : '<circle cx="9" cy="9" r="7" fill="var(--sheet)" stroke="var(--route)" stroke-width="3"/>'}</svg>
-      <span class="j">${esc(d.day)}${d.date ? " · " + fmtDate(d.date).slice(0, 5) : ""}</span>
+      <span class="j">${esc(day)}${date ? " · " + fmtDate(date).slice(0, 5) : ""}</span>
       <span class="city">${esc(d.label)}</span>
-      <span class="tot">${eur(lineAmt(d))}</span>
-      ${b.k || d.booking ? chip(b) : ""}
+      <span class="tot">${eur(tot)}${ns.length > 1 ? ` <span class="note">· ${ns.length} nuits</span>` : ""}</span>
+      ${b.k || worst.booking ? chip(b) : ""}
     </button>`;
   }).join("") + `</div>`;
 }
@@ -2105,7 +2273,7 @@ function donut(c) {
   }).join("");
   return `<div class="donut-wrap">
     <svg viewBox="0 0 200 200" role="img" aria-label="Répartition des charges prévues">${segs}
-      <text x="100" y="94" text-anchor="middle" style="font:600 12px var(--display);letter-spacing:.12em;fill:var(--ink-2)">CHARGES</text>
+      <text x="100" y="94" text-anchor="middle" style="font:500 12px var(--sans);fill:var(--ink-2)">Charges</text>
       <text x="100" y="118" text-anchor="middle" style="font:600 22px var(--sans);fill:var(--ink)">${eur(c.charges, {round:true})}</text></svg>
     <div class="legend">${parts.map(p => `<div class="li"><span class="sw" style="background:${p.c.color}"></span><span>${esc(p.c.short || p.c.label)}</span><span class="num">${eur(p.v)}</span><span class="pc">${pc(p.v, tot)} %</span></div>`).join("")}</div>
   </div>`;
@@ -2233,7 +2401,7 @@ function perPerson(c) {
 }
 
 /* ---------- centre d'alertes, checklist, échéances ---------- */
-const AREAS = {planning:"Planning", terrain:"Terrain", budget:"Budget", personnes:"Personnes", chambres:"Chambres", deplacements:"Déplacements", voitures:"Voitures"};
+const AREAS = {planning:"Planning", budget:"Budget", personnes:"Personnes", communication:"Communication", chambres:"Chambres", deplacements:"Déplacements", voitures:"Voitures", terrain:"Terrain"};
 function budgetIssues(c) {
   const out = [], add = (k, t, d) => out.push({k, t, d, area:"budget", href:"#budget"});
   if (c.resultat < -0.005) add("crit", `Budget déficitaire de ${eur(-c.resultat)}`, "Les charges prévues dépassent les produits attendus.");
@@ -2253,14 +2421,17 @@ function budgetIssues(c) {
   if (pre) out.push({k:"info", t:`${pre} équipage${pre > 1 ? "s" : ""} pré-inscrit${pre > 1 ? "s" : ""}`, d:"Leurs inscriptions sont comptées dans le budget mais pas encore confirmées.", area:"personnes", href:"#equipages"});
   return out;
 }
+/* alertes de la semaine de l'EAT (chambres, trajets, voitures, vols, main courante) : masquées par défaut */
+/* sans choix explicite : masquées avant l'EAT, affichées automatiquement pendant la semaine de l'EAT */
+const showWk = () => { const v = LS("eat-alwk", null); return v == null ? !!todayEatDay() : !!v; };
 function roomIssues() {
-  const out = [], expected = people().total;
-  for (const n of linesOf("heb")) {
-    const st = roomStats(n.day);
+  const out = [], expected = headcount();
+  for (const day of hebDays()) {
+    const n = primaryNight(day), st = roomStats(day);
     if (!st.rooms) continue;
-    if (st.dups.length) out.push({k:"crit", t:`${n.day} : ${st.dups.join(", ")} placé${st.dups.length > 1 ? "s" : ""} dans deux chambres`, d:"Une personne ne peut dormir qu'à un endroit.", area:"chambres", href:"#hebergement"});
-    for (const r of st.over) out.push({k:"crit", t:`${n.day} : chambre « ${r.name || "sans nom"} » trop pleine`, d:`${(r.occ || []).filter(x => String(x || "").trim()).length} personnes pour ${r.beds} lits.`, area:"chambres", href:"#hebergement"});
-    if (expected && st.lodged < expected) out.push({k:"warn", t:`${n.day} ${n.label} : ${expected - st.lodged} personne${expected - st.lodged > 1 ? "s" : ""} sans chambre`, d:`${st.lodged} logées sur ${expected} prévues.`, area:"chambres", href:"#hebergement"});
+    if (st.dups.length) out.push({k:"crit", t:`${day} : ${st.dups.join(", ")} placé${st.dups.length > 1 ? "s" : ""} dans deux chambres`, d:"Une personne ne peut dormir qu'à un endroit.", area:"chambres", href:"#hebergement", wk:true});
+    for (const r of st.over) out.push({k:"crit", t:`${day} : chambre « ${r.name || "sans nom"} » trop pleine`, d:`${(r.occ || []).filter(x => String(x || "").trim()).length} personnes pour ${r.beds} lits.`, area:"chambres", href:"#hebergement", wk:true});
+    if (expected && st.lodged < expected) out.push({k:"warn", t:`${day} ${n.label} : ${expected - st.lodged} personne${expected - st.lodged > 1 ? "s" : ""} sans chambre`, d:`${st.lodged} logées sur ${expected} prévues.`, area:"chambres", href:"#hebergement", wk:true});
   }
   return out;
 }
@@ -2278,10 +2449,16 @@ function allIssues() {
   if (CG.__issues) return CG.__issues;
   const c = calc(), out = [...budgetIssues(c), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
   { const nj = Object.values(S.entries).filter(e => e.type === "depense" && !e.just).length; if (nj) out.push({k:"info", t:`${nj} dépense${nj > 1 ? "s" : ""} sans justificatif`, d:"Factures et reçus à récupérer pour le bilan.", area:"budget", href:"#saisie"}); }
-  for (const x of travelIssues()) out.push({...x, area:x.car ? "voitures" : "deplacements", href:x.car ? "#deplacements/voitures" : "#deplacements/planning"});
+  for (const x of travelIssues()) out.push({...x, area:x.car ? "voitures" : "deplacements", href:x.car ? "#deplacements/voitures" : "#deplacements/planning", wk:true});
   const rank = {crit:0, warn:1, info:2, good:3};
   out.sort((a, b) => rank[a.k] - rank[b.k]);
-  return CG.__issues = out;
+  CG.__wkHidden = showWk() ? 0 : out.filter(x => x.wk).length;
+  return CG.__issues = showWk() ? out : out.filter(x => !x.wk);
+}
+const wkHidden = () => { allIssues(); return CG.__wkHidden || 0; };
+/* interrupteur « alertes de la semaine de l'EAT » */
+function wkToggle(n) {
+  return `<label class="tck wkt" title="Chambres, trajets, voitures, vols et main courante : les points à régler pendant la semaine de l'EAT"><input type="checkbox" data-alwk="1" ${showWk() ? "checked" : ""}>Alertes de la semaine de l'EAT${n != null ? ` <span class="note">(${n} masquée${n > 1 ? "s" : ""})</span>` : ""}</label>`;
 }
 function issueList(list, max) {
   if (!list.length) return `<ul class="alerts"><li class="good">${ICON.good}<div><div class="t">Rien à signaler</div><div class="d">Tout est en ordre pour l'instant.</div></div></li></ul>`;
@@ -2298,9 +2475,9 @@ function vAlertes() {
     <div class="tile"><span class="lab">Pour info</span><span class="val">${cnt("info")}</span><span class="foot">rien d'urgent</span></div>
   </div>
   <section class="card">
-    <div class="head-row"><h2 class="h2">Centre d'alertes</h2>
-      <span class="rstyle"><button class="rs ${f === "all" ? "on" : ""}" data-act="alF" data-v="all" aria-pressed="${f === "all"}">Tout (${all.length})</button>${Object.entries(AREAS).map(([k, l]) => { const n = all.filter(a => a.area === k).length; return n ? `<button class="rs ${f === k ? "on" : ""}" data-act="alF" data-v="${k}" aria-pressed="${f === k}">${l} (${n})</button>` : ""; }).join("")}</span></div>
-    <p class="sub">Tous les points d'attention de l'outil, du plus grave au moins grave. « Corriger » t'emmène au bon endroit.</p>
+    <div class="head-row"><h2 class="h2">Centre d'alertes</h2>${wkToggle(showWk() ? null : wkHidden())}</div>
+    <div class="rstyle" style="margin-top:4px"><button class="rs ${f === "all" ? "on" : ""}" data-act="alF" data-v="all" aria-pressed="${f === "all"}">Tout (${all.length})</button>${Object.entries(AREAS).map(([k, l]) => { const n = all.filter(a => a.area === k).length; return n ? `<button class="rs ${f === k ? "on" : ""}" data-act="alF" data-v="${k}" aria-pressed="${f === k}">${l} (${n})</button>` : ""; }).join("")}</div>
+    <p class="sub">${showWk() ? "Tous les points d'attention de l'outil, gestion de projet et semaine de l'EAT, du plus grave au moins grave." : "Les points d'attention de la gestion de projet en cours. Ceux de la semaine de l'EAT (chambres, trajets, voitures, vols, main courante) sont masqués : coche l'interrupteur pour les voir."} « Corriger » t'emmène au bon endroit.</p>
     ${issueList(list)}
   </section>`;
 }
@@ -2314,8 +2491,8 @@ function checklist() {
   add("Régimes renseignés", all.filter(p => p.diet).length, all.length, "#annuaire");
   const nights = linesOf("heb");
   add("Nuits réservées", nights.filter(n => n.booking === "reserve" || n.booking === "paye").length, nights.length, "#hebergement");
-  const exp = people().total;
-  add("Chambres attribuées", nights.reduce((s, n) => s + Math.min(exp, roomStats(n.day).lodged), 0), nights.length * exp, "#hebergement");
+  const exp = headcount();
+  add("Chambres attribuées", hebDays().reduce((s, d) => s + Math.min(exp, roomStats(d).lodged), 0), hebDays().length * exp, "#hebergement");
   const trips = dayList().flatMap(d => carGroups(d).flatMap(g => g.trips));
   add("Voitures avec un conducteur", trips.filter(t => tripVoyages(t).every(v => v[0] && isOrgName(v[0]))).length, trips.length, "#deplacements/voitures");
   add("Inscriptions réglées", crews.filter(c => crewPaid(c.id) >= (+c.fee || 0) - .005).length, crews.length, "#equipages");
@@ -2325,14 +2502,14 @@ function checklist() {
   { add("Dossiers d'équipage complets", crews.filter(c => crewDocsDone(c) === crewDocsN(c)).length, crews.length, "#equipages"); }
   const tot = items.reduce((s, i) => s + i.p, 0) / items.length;
   return `<div class="ready"><div class="ready-top"><span class="hero-fig">${Math.round(tot * 100)} %</span><span class="note">prêt pour l'EAT</span></div>${meter(tot, 1, tot >= .999 ? "good" : "")}
-    <ul class="chk">${items.map(i => `<li class="${i.p >= .999 ? "ok" : ""}"><a href="${i.href}"><span class="ck">${i.p >= .999 ? "✓" : ""}</span><span class="l">${esc(i.l)}</span><span class="v">${i.max ? `${i.v} / ${i.max}` : "—"}</span></a>${meter(i.v, i.max || 1, i.p >= .999 ? "good" : "")}</li>`).join("")}</ul></div>`;
+    <ul class="chk">${items.map(i => `<li class="${i.p >= .999 ? "ok" : ""}"><a href="${i.href}"><span class="ck">${i.p >= .999 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : ""}</span><span class="l">${esc(i.l)}</span><span class="v">${i.max ? `${i.v} / ${i.max}` : "—"}</span></a>${meter(i.v, i.max || 1, i.p >= .999 ? "good" : "")}</li>`).join("")}</ul></div>`;
 }
 function countdown() {
   const days = dayList(), d0 = days.map(dayDate).find(Boolean), today = todayISO();
   const diff = iso => Math.round((new Date(iso + "T12:00:00") - new Date(today + "T12:00:00")) / 864e5);
   const left = d0 ? diff(d0) : null;
   const ev = [];
-  for (const n of linesOf("heb")) if (!n.booking || n.booking === "a_reserver" || n.booking === "option") ev.push({date:n.date || "", t:`${n.booking === "option" ? "Confirmer l'option" : "Réserver"} : ${n.day} ${n.label}`, href:"#hebergement"});
+  for (const n of linesOf("heb")) if (!n.booking || n.booking === "a_reserver" || n.booking === "option") ev.push({date:n.date || "", t:`${n.booking === "option" ? "Confirmer l'option" : "Réserver"} : ${nightName(n)}`, href:"#hebergement"});
   const crews = sorted(S.crews).filter(c => c.status !== "desiste"), unpaid = crews.filter(c => crewPaid(c.id) < (+c.fee || 0) - .005);
   if (unpaid.length) ev.push({date:"", t:`Encaisser ${unpaid.length} inscription${unpaid.length > 1 ? "s" : ""}`, href:"#equipages"});
   const att = CATS.filter(x => x.kind === "produit").flatMap(x => linesOf(x.id)).filter(l => l.status === "attente");
@@ -2344,20 +2521,20 @@ function countdown() {
   for (const m of sorted(S.meetings).filter(m => m.date && m.date >= todayISO())) ev.push({date:m.date, t:"Réunion : " + (m.title || "") + (m.time ? " à " + m.time : ""), href:"#planning"});
   ev.sort((a, b) => (a.date || "9").localeCompare(b.date || "9"));
   return `<div class="cd">
-    <div class="cd-big">${left == null ? `<span class="hero-fig">J-?</span><span class="note">Renseigne la date de la nuit J0 dans Hébergement pour lancer le compte à rebours.</span>` : left >= 0 ? `<span class="hero-fig">J-${left}</span><span class="note">avant le départ · ${esc(dayFmt(d0))}</span>` : `<span class="hero-fig">J+${-left}</span><span class="note">l'EAT a commencé le ${esc(dayFmt(d0))}</span>`}</div>
+    <div class="cd-big">${left == null ? `<span class="hero-fig unk">J-?</span><span class="note">Renseigne la « Date de J0 » dans Hébergement (en haut de l'itinéraire) : le compte à rebours et toutes les dates des étapes en découlent.</span>` : left >= 0 ? `<span class="hero-fig">J-${left}</span><span class="note">avant le départ · ${esc(dayFmt(d0))}</span>` : `<span class="hero-fig">J+${-left}</span><span class="note">l'EAT a commencé le ${esc(dayFmt(d0))}</span>`}</div>
     <h3 class="h3">Prochaines échéances</h3>
     ${ev.length ? `<ul class="ech">${ev.slice(0, 8).map(e => `<li><a href="${e.href}"><span class="mono">${e.date ? esc(dayFmt(e.date)) + (diff(e.date) >= 0 ? ` · J-${diff(e.date)}` : "") : "à faire"}</span><span>${esc(e.t)}</span></a></li>`).join("")}</ul>` : `<p class="note">Aucune échéance en attente.</p>`}
   </div>`;
 }
 function logiTiles() {
   const crews = sorted(S.crews).filter(c => c.status !== "desiste"), pp = people(), nights = linesOf("heb");
-  const placed = nights.filter(n => roomStats(n.day).rooms).length;
+  const placed = hebDays().filter(d => roomStats(d).rooms).length;
   const groups = dayList().flatMap(d => carGroups(d)), rot = groups.filter(g => g.trips.some(t => tripVoyages(t).length > 1)).length;
   const all = [...crewPeople(), ...orgPeople()];
   return `<div class="tiles">
     <div class="tile"><span class="lab">Équipages</span><span class="val">${crews.filter(c => c.status === "inscrit").length} / ${crews.length}</span><span class="foot">inscrits · ${crews.filter(c => c.status === "pre").length} pré-inscrits</span></div>
-    <div class="tile"><span class="lab">Personnes</span><span class="val">${pp.total}</span><span class="foot">${pp.crewP} en équipage · ${pp.orgP} organisateurs</span></div>
-    <div class="tile"><span class="lab">Plans des chambres</span><span class="val">${placed} / ${nights.length}</span><span class="foot">nuits avec des chambres attribuées</span></div>
+    <div class="tile"><span class="lab">Personnes</span><span class="val">${headcount()}</span><span class="foot">${pp.crewP ? `${pp.crewP} en équipage · ${pp.orgP} organisateurs` : `prévues au budget · effectif des équipages à renseigner`}</span></div>
+    <div class="tile"><span class="lab">Plans des chambres</span><span class="val">${placed} / ${hebDays().length}</span><span class="foot">nuits avec des chambres attribuées</span></div>
     <div class="tile"><span class="lab">Trajets en voiture</span><span class="val">${groups.length}</span><span class="foot">${rot ? `${rot} avec plusieurs allers-retours` : "aucun aller-retour en plus"}</span></div>
     <div class="tile"><span class="lab">Régimes renseignés</span><span class="val">${all.filter(p => p.diet).length} / ${all.length}</span>${meter(all.filter(p => p.diet).length, all.length || 1, "good")}</div>
   </div>`;
@@ -2708,7 +2885,7 @@ const OLK = (() => {
     ["mail", "Envoyer le lien par e-mail", "Chaque invité l'ajoute à son agenda Outlook en un clic"],
     ["copy", "Copier le lien Outlook", "À coller dans Teams, WhatsApp, un message…"],
     ["ics", "Télécharger le fichier .ics", "Outlook sur ordinateur, agenda du téléphone, Google Agenda"]];
-  const menu = (attr, btnCls = "btn", tu = false) => `<details class="olk"><summary class="${btnCls}" title="Inviter ou ajouter à l'agenda Outlook">Outlook ▾</summary><div class="olk-menu" role="menu">
+  const menu = (attr, btnCls = "btn", tu = false) => `<details class="olk"><summary class="${btnCls}" title="Inviter ou ajouter à l'agenda Outlook">Outlook <svg class="ico" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m3.5 5.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="olk-menu" role="menu">
     ${ITEMS(tu).map(([k, b, s]) => `<button type="button" role="menuitem" ${attr(k)}><b>${b}</b><small>${s}</small></button>`).join("")}</div></details>`;
   async function copy(text) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; } }
   function openLink(href) { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); }
@@ -2955,8 +3132,8 @@ function taskTemplates() {
   const paid = c => crewPaid(c.id) >= (+c.fee || 0) - .005;
   const missing = c => crewDocList(c).filter(d => !(c.docs || {})[d.k]).length;
   return [
-    {id:"heb_book", phase:"Hébergement", l:"Réserver chaque nuit", d:"Une tâche par nuit pas encore réservée, 3 mois avant", make:() => nights.filter(n => !["reserve", "paye"].includes(n.booking)).map(n => ({t:`Réserver l'hébergement ${n.day} · ${n.label}`, due:n.date ? addDays(n.date, -90) : before(90)}))},
-    {id:"heb_rooms", phase:"Hébergement", l:"Envoyer la liste des chambres", d:"Une tâche par nuit, 2 semaines avant", make:() => nights.map(n => ({t:`Envoyer la liste des chambres à l'hôtel de ${n.label} (${n.day})`, due:n.date ? addDays(n.date, -14) : before(14)}))},
+    {id:"heb_book", phase:"Hébergement", l:"Réserver chaque nuit", d:"Une tâche par nuit pas encore réservée, 3 mois avant", make:() => nights.filter(n => !["reserve", "paye"].includes(n.booking)).map(n => ({t:`Réserver l'hébergement ${nightName(n)}`, due:n.date ? addDays(n.date, -90) : before(90)}))},
+    {id:"heb_rooms", phase:"Hébergement", l:"Envoyer la liste des chambres", d:"Une tâche par nuit, 2 semaines avant", make:() => nights.map(n => ({t:`Envoyer la liste des chambres à l'hôtel de ${n.label} (${n.day}${nightTag(n) ? ", " + nightTag(n).toLowerCase() : ""})`, due:n.date ? addDays(n.date, -14) : before(14)}))},
     {id:"crew_pay", phase:"Inscriptions", l:"Relancer les paiements", d:"Une tâche par équipage qui n'a pas tout réglé", make:() => crews.filter(c => +c.fee > 0 && !paid(c)).map(c => ({t:`Relancer ${c.name} pour le paiement de l'inscription`, due:addDays(today, 7)}))},
     {id:"crew_docs", phase:"Inscriptions", l:"Compléter les dossiers équipages", d:"Une tâche par équipage avec des pièces manquantes", make:() => crews.filter(c => missing(c)).map(c => ({t:`Dossier ${c.name} : ${missing(c)} pièce${missing(c) > 1 ? "s" : ""} manquante${missing(c) > 1 ? "s" : ""}`, due:before(30)}))},
     {id:"af", phase:"Logistique", l:"Contacter l'aérodrome de chaque étape", d:"Une tâche par étape, 2 mois avant", make:() => days.filter(d => dayCity(d)).map(d => ({t:`Contacter l'aérodrome de ${dayCity(d)} (${d})`, due:before(60)}))},
@@ -3023,7 +3200,7 @@ function taskBox(id, preset) {
         <div class="fld"><span>Pour quand ?</span><input type="date" id="tk-due" class="box" value="${esc(d.due || "")}"><div class="chipset">${quick.map(([l, v]) => `<button class="chipb ${d.due === v ? "on" : ""}" data-due="${v}">${esc(l)}</button>`).join("")}${d.due ? `<button class="chipb" data-due="">Sans date</button>` : ""}</div></div>
         <div class="fld"><span>Phase</span><div class="chipset">${PHASES.map(p => `<button class="chipb ph ${d.phase === p ? "on" : ""}" data-ph="${esc(p)}" style="--ph:${PHASE_COL[p]}">${esc(p)}</button>`).join("")}</div></div>
       </div>
-      <div class="fld"><span>Qui s'en occupe ? <small class="note">1er clic : responsable (★) · clics suivants : co-responsables · re-cliquer pour retirer</small></span>
+      <div class="fld"><span>Qui s'en occupe ? <small class="note">1er clic : responsable (★) · clics suivants : co-responsables · re-cliquer pour retirer${settings().taskMails !== false ? " · les personnes ajoutées reçoivent un e-mail" : ""}</small></span>
         <div class="chipset">${sorted(S.orgs).map(o => { const main = d.who === o.id, co = d.co.includes(o.id); return `<button class="chipb who ${main ? "main" : co ? "on" : ""}" data-who="${o.id}">${main ? "★ " : ""}${esc(o.name || "Organisateur")}</button>`; }).join("")}</div></div>
       <div class="tk-g">
         <div class="fld"><span>Répéter</span><div class="chipset">${Object.entries(REC).map(([k, l]) => `<button class="chipb ${(d.rec || "") === k ? "on" : ""}" data-rec="${k}">${k ? "↻ " : ""}${esc(l)}</button>`).join("")}</div>
@@ -3182,7 +3359,7 @@ function vPlanning() {
       <select class="in" id="td-${t.id}-who" data-b="tasks|${t.id}|who|str" aria-label="Responsable">${orgOpts(t.who)}</select>
       <label class="tdms" title="Jalon : un moment clé, affiché en losange"><input type="checkbox" id="td-${t.id}-ms" data-b="tasks|${t.id}|ms|bool" ${t.ms ? "checked" : ""}>Jalon</label>
       <button class="icon-btn" data-act="delItem" data-col="tasks" data-id="${t.id}" aria-label="Supprimer la tâche">${ICON.x}</button>
-      <div class="tdx"><button class="cmb" data-act="taskEdit" data-id="${t.id}">Modifier</button>${(b => b ? `<span class="recb ${!b.done && b.due && t.due && b.due > t.due ? "warnb" : ""}" title="${esc(b.done ? "Tâche préalable faite" : "Tâche préalable pas encore faite")}">${b.done ? "✓" : "⏳"} après « ${esc((b.t || "").slice(0, 40))} »</span>` : "")(blockerOf(t))}${t.line && S.lines[t.line] ? `<a class="recb" href="#saisie" title="Ligne du budget liée">€ ${esc((S.lines[t.line].label || "").slice(0, 30))}</a>` : ""}${t.mt && S.meetings[t.mt] ? `<button class="recb" data-act="mtOpen" data-id="${t.mt}" title="Ouvrir la réunion">Réunion du ${esc(S.meetings[t.mt].date ? fmtDate(S.meetings[t.mt].date).slice(0, 5) : "?")}</button>` : ""}${t.rec ? `<span class="recb" title="${esc(REC[t.rec] || "")}">↻ ${esc(REC[t.rec] || "")}</span>` : ""}${lt ? `<span class="tdlate">En retard de ${daysBetween(t.due, today)} j</span>` : t.due && !t.done ? `<span class="tdin">dans ${daysBetween(today, t.due)} j</span>` : ""}
+      <div class="tdx"><button class="cmb" data-act="taskEdit" data-id="${t.id}">Modifier</button>${(b => b ? `<span class="recb ${!b.done && b.due && t.due && b.due > t.due ? "warnb" : ""}" title="${esc(b.done ? "Tâche préalable faite" : "Tâche préalable pas encore faite")}">après « ${esc((b.t || "").slice(0, 40))} »${b.done ? " · faite" : ""}</span>` : "")(blockerOf(t))}${t.line && S.lines[t.line] ? `<a class="recb" href="#saisie" title="Ligne du budget liée">€ ${esc((S.lines[t.line].label || "").slice(0, 30))}</a>` : ""}${t.mt && S.meetings[t.mt] ? `<button class="recb" data-act="mtOpen" data-id="${t.mt}" title="Ouvrir la réunion">Réunion du ${esc(S.meetings[t.mt].date ? fmtDate(S.meetings[t.mt].date).slice(0, 5) : "?")}</button>` : ""}${t.rec ? `<span class="recb" title="${esc(REC[t.rec] || "")}">↻ ${esc(REC[t.rec] || "")}</span>` : ""}${lt ? `<span class="tdlate">En retard de ${daysBetween(t.due, today)} j</span>` : t.due && !t.done ? `<span class="tdin">dans ${daysBetween(today, t.due)} j</span>` : ""}
         ${(Array.isArray(t.co) ? t.co : []).filter(x => S.orgs[x] && x !== t.who).map(x => `<span class="coc">avec ${esc(S.orgs[x].name || "?")}<button data-act="tdCoDel" data-id="${t.id}" data-v="${x}" aria-label="Retirer ${esc(S.orgs[x].name || "")}">×</button></span>`).join("")}
         <button class="cmb ${(t.comments || []).length ? "has" : ""}" data-act="tdCm" data-id="${t.id}" aria-expanded="${UI.tdCm === t.id}">${ICON.chat || ""}${(t.comments || []).length ? `${t.comments.length} commentaire${t.comments.length > 1 ? "s" : ""}` : "Commenter"}</button>
         <select class="tdco" id="td-${t.id}-co" data-tdco="${t.id}" aria-label="Ajouter un co-responsable"><option value="">+ co-responsable</option>${sorted(S.orgs).filter(o => o.id !== t.who && !(t.co || []).includes(o.id)).map(o => `<option value="${o.id}">${esc(o.name || "Organisateur")}</option>`).join("")}</select></div>
@@ -3219,15 +3396,39 @@ function vPlanning() {
   ${decisionsCard()}`;
 }
 /* ---------- semaine de l'EAT ---------- */
-const MEALS = {midi:{l:"Déjeuner", dep:"12:00", arr:"13:30"}, soir:{l:"Dîner", dep:"19:30", arr:"21:30"}};
+const MEALS = {matin:{l:"Petit-déjeuner", dep:"07:30", arr:"08:30"}, midi:{l:"Déjeuner", dep:"12:00", arr:"13:30"}, soir:{l:"Dîner", dep:"19:30", arr:"21:30"}};
 const mealOf = (day, meal) => S.meals[day + "_" + meal] || null;
+function prevDay(day) { const ds = dayList(), i = ds.indexOf(day); return i > 0 ? ds[i - 1] : ""; }
+/* petit-déjeuner du matin compris dans l'hébergement de la veille : les nuits concernées, et s'il couvre tout le monde */
+function bkFrom(day) { const p = prevDay(day), ns = p ? nightsOf(p) : [], inc = ns.filter(bkIn); return {inc, all:!!ns.length && inc.length === ns.length}; }
+/* service lié à un repas : « Nourriture midi », « Courses dîner », « Repas »… (sinon d'après l'heure) */
+function mealSvc(day, m) {
+  return servicesSorted().filter(s => s.day === day && /nourriture|repas|d[ée]j|d[îi]ner|traiteur|pique|courses|petit/i.test(s.purpose || "")).find(s => {
+    const p = s.purpose || "";
+    if (/petit/i.test(p)) return m === "matin";
+    if (/soir|d[îi]ner/i.test(p)) return m === "soir";
+    if (/midi|d[ée]jeuner/i.test(p)) return m === "midi";
+    const t = tmin(s.dep); return t != null && m === (t < 600 ? "matin" : t < 900 ? "midi" : "soir");
+  }) || null;
+}
+/* prix moyen par personne d'un repas dans le budget (lignes Repas de ce type) */
+function mealBudget(m) {
+  const ls = linesOf("rep").filter(l => isMeal(l) && (l.meal || "autre") === m), n = ls.reduce((s, l) => s + (+l.meals || 0), 0);
+  return n ? ls.reduce((s, l) => s + (+l.meals || 0) * (+l.price || 0), 0) / n : null;
+}
+const svcTxt = s => `${s.purpose || "Service"}${s.dep ? " " + s.dep : ""}${s.veh ? " · " + vehLabel(s.veh) : ""}`;
 function weekItems(day) {
   const out = [];
-  for (const l of legsSorted().filter(l => l.day === day)) out.push({k:"leg", dep:l.dep, arr:l.arr, t:`${l.from || "?"} → ${l.to || "?"}`, s:l.note || "Trajet du groupe"});
-  for (const s of servicesSorted().filter(s => s.day === day)) out.push({k:"svc", dep:s.dep, arr:s.arr, t:s.purpose || "Service", s:[vehLabel(s.veh), s.driver ? orgName(s.driver) : ""].filter(Boolean).join(" · ")});
-  for (const m of Object.keys(MEALS)) { const x = mealOf(day, m); if (x && (x.place || x.time)) out.push({k:"meal", dep:x.time || MEALS[m].dep, arr:x.end || MEALS[m].arr, t:`${MEALS[m].l}${x.place ? " · " + x.place : ""}`, s:x.booking === "reserve" || x.booking === "paye" ? "réservé" : "à réserver"}); }
-  for (const a of sorted(S.agenda).filter(a => a.day === day)) out.push({k:"act", dep:a.dep, arr:a.arr, t:a.t || "Activité", s:a.place || ""});
-  for (const e of sorted(S.events).filter(e => e.day === day)) out.push({k:"ev", dep:e.dep || "", arr:e.arr || "", t:`Épreuve · ${e.name || ""}`, s:e.type || ""});
+  for (const l of legsSorted().filter(l => l.day === day)) out.push({k:"leg", dep:l.dep, arr:l.arr, t:`${l.from || "?"} → ${l.to || "?"}`, s:l.note || "Trajet du groupe", src:`legs|${l.id}`});
+  for (const s of servicesSorted().filter(s => s.day === day)) out.push({k:"svc", dep:s.dep, arr:s.arr, t:s.purpose || "Service", s:[vehLabel(s.veh), s.driver ? orgName(s.driver) : ""].filter(Boolean).join(" · "), src:`services|${s.id}`});
+  for (const m of Object.keys(MEALS)) {
+    const x = mealOf(day, m), id = day + "_" + m;
+    if (x && x.place) out.push({k:"meal", dep:x.time || MEALS[m].dep, arr:x.end || MEALS[m].arr, t:`${MEALS[m].l} · ${x.place}`, s:x.booking === "reserve" || x.booking === "paye" ? "réservé" : "à réserver", src:`meals|${id}`});
+    else if (m === "matin" && bkFrom(day).inc.length) { const b = bkFrom(day); out.push({k:"meal", dep:(x && x.time) || MEALS.matin.dep, arr:(x && x.end) || MEALS.matin.arr, t:`Petit-déjeuner · ${b.inc.length > 1 ? "aux hôtels" : (b.inc[0].hotel || "à l'hôtel")}`, s:b.all ? "compris dans l'hébergement" : "compris pour les " + b.inc.map(n => NIGHT_TAG[allocOf(n)].toLowerCase()).join(", "), src:`meals|${id}`}); }
+    else if (m !== "matin") { const sv = mealSvc(day, m); out.push({k:"meal", dep:(x && x.time) || MEALS[m].dep, arr:(x && x.end) || MEALS[m].arr, t:`${MEALS[m].l} · lieu à définir`, s:sv ? "service : " + svcTxt(sv) : "à organiser dans Repas", src:`meals|${id}`, tbd:true}); }
+  }
+  for (const a of sorted(S.agenda).filter(a => a.day === day)) out.push({k:"act", dep:a.dep, arr:a.arr, t:a.t || "Activité", s:a.place || "", src:`agenda|${a.id}`});
+  for (const e of sorted(S.events).filter(e => e.day === day)) out.push({k:"ev", dep:e.dep || "", arr:e.arr || "", t:`Épreuve · ${e.name || ""}`, s:e.type || "", src:`events|${e.id}`});
   return out.sort((a, b) => (a.dep || "99").localeCompare(b.dep || "99"));
 }
 const WK_COL = {leg:"var(--s1)", svc:"var(--s2)", meal:"var(--s3)", act:"var(--s4)", ev:"var(--nuit)"};
@@ -3239,17 +3440,124 @@ function weekGrid() {
   const cols = days.map(d => {
     const items = weekItems(d), timed = items.filter(x => tmin(x.dep) != null), untimed = items.filter(x => tmin(x.dep) == null);
     const lanes = []; for (const x of timed) { const w = win(x.dep, x.arr); x.w = w; let li = lanes.findIndex(end => end <= w[0]); if (li < 0) { li = lanes.length; lanes.push(0); } lanes[li] = w[1]; x.lane = li; }
-    const n = Math.max(1, lanes.length), h = heb => heb;
-    const n0 = linesOf("heb").find(x => x.day === d);
-    return `<div class="wk-col"><div class="wk-h"><b>${esc(d)}</b><span>${esc(dayCity(d) || "")}</span><small>${dayDate(d) ? esc(dayFmt(dayDate(d))) : "date ?"}</small></div>
-      <div class="wk-allday" style="height:${AD}px">${untimed.map(x => `<span class="wk-chip" style="border-left-color:${WK_COL[x.k]}">${esc(x.t)}</span>`).join("")}</div>
-      <div class="wk-body" style="height:${(H1 - H0) * PX}px">${timed.map(x => { const top = (Math.max(H0 * 60, x.w[0]) - H0 * 60) / 60 * PX, ht = Math.max(18, (Math.min(H1 * 60, x.w[1]) - Math.max(H0 * 60, x.w[0])) / 60 * PX - 2);
-        return `<div class="wk-it k-${x.k}" style="top:${top}px;height:${ht}px;left:${x.lane / n * 100}%;width:${100 / n}%;background:${WK_COL[x.k]}" title="${esc(hm(x.dep, x.arr) + " · " + x.t + (x.s ? " · " + x.s : ""))}"><b>${esc(hm(x.dep, x.arr))}</b><span>${esc(x.t)}</span>${x.s && ht > 44 ? `<small>${esc(x.s)}</small>` : ""}</div>`; }).join("")}</div>
-      <div class="wk-night">${n0 ? `Nuit : ${esc(n0.hotel || n0.label)}` : "—"}</div></div>`;
+    const n = Math.max(1, lanes.length);
+    const mvday = src => /^(agenda|services|events)\|/.test(src) ? "1" : "0";
+    return `<div class="wk-col" data-day="${esc(d)}"><div class="wk-h"><b>${esc(d)}</b><span>${esc(dayCity(d) || "")}</span><small>${dayDate(d) ? esc(dayFmt(dayDate(d))) : "date ?"}</small></div>
+      <div class="wk-allday" style="height:${AD}px">${untimed.map(x => `<span class="wk-chip" style="border-left-color:${WK_COL[x.k]}" data-wk="${esc(x.src)}" tabindex="0" role="button" title="Modifier">${esc(x.t)}</span>`).join("")}</div>
+      <div class="wk-body" data-px="${PX}" data-h0="${H0}" data-h1="${H1}" style="height:${(H1 - H0) * PX}px">${timed.map(x => { const top = (Math.max(H0 * 60, x.w[0]) - H0 * 60) / 60 * PX, ht = Math.max(18, (Math.min(H1 * 60, x.w[1]) - Math.max(H0 * 60, x.w[0])) / 60 * PX - 2);
+        return `<div class="wk-it k-${x.k}" data-wk="${esc(x.src)}" data-dep="${x.w[0]}" data-arr="${x.w[1]}" data-mvday="${mvday(x.src)}" tabindex="0" role="button" style="top:${top}px;height:${ht}px;left:${x.lane / n * 100}%;width:${100 / n}%;background:${WK_COL[x.k]}" title="${esc(hm(x.dep, x.arr) + " · " + x.t + (x.s ? " · " + x.s : "") + "\nCliquer pour modifier · glisser pour déplacer · tirer le bas pour la durée")}"><b>${esc(hm(x.dep, x.arr))}</b><span>${esc(x.t)}</span>${x.s && ht > 44 ? `<small>${esc(x.s)}</small>` : ""}<i class="wk-rs" aria-hidden="true"></i></div>`; }).join("")}</div>
+      <div class="wk-night">${nightsOf(d).length ? `Nuit : ${esc(nightPlaces(d))}` : "—"}</div></div>`;
   }).join("");
   const hours = Array.from({length:H1 - H0}, (_, i) => `<span style="top:${i * PX}px">${H0 + i}h</span>`).join("");
   return `<div class="wk-wrap"><div class="wk" style="grid-template-columns:44px repeat(${days.length},minmax(130px,1fr));min-width:${44 + days.length * 135}px"><div class="wk-hours"><div class="wk-h"></div><div class="wk-allday" style="height:${AD}px"></div><div class="wk-body" style="height:${(H1 - H0) * PX}px">${hours}</div></div>${cols}</div></div>
     <div class="lgd" style="margin-top:8px">${Object.entries(WK_L).map(([k, l]) => `<span><i style="background:${WK_COL[k]};height:8px"></i>${l}</span>`).join("")}</div>`;
+}
+/* --- semaine : édition directe, comme un agenda Outlook --- */
+const mhm = m => { m = Math.max(0, Math.min(1439, Math.round(m))); return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const WK_KIND = {agenda:"Activité", services:"Service", events:"Épreuve", legs:"Trajet du groupe", meals:"Repas"};
+const WK_LINK = {services:["#deplacements/services", "Ouvrir dans Déplacements"], legs:["#deplacements/trajets", "Ouvrir dans Déplacements"], meals:["#repas", "Ouvrir dans Repas"], events:["#sportif", "Ouvrir dans Sportif"]};
+function wkPatch(col, id, p) {
+  if (col === "meals") {
+    const [day, meal] = id.split("_"), x = {day, meal, ...(S.meals[id] || {})};
+    if (p.dep != null) x.time = p.dep; if (p.arr != null) x.end = p.arr; if (p.place != null) x.place = p.place;
+    return saveDoc("meals", id, x);
+  }
+  const cur = (S[col] || {})[id]; if (!cur) return Promise.resolve(false);
+  const b = {...cur};
+  for (const k of ["day", "dep", "arr", "place"]) if (p[k] != null) b[k] = p[k];
+  if (p.t != null) b[col === "services" ? "purpose" : col === "events" ? "name" : "t"] = p.t;
+  return saveDoc(col, id, b);
+}
+function wkVals(col, id, preset) {
+  if (!col) return {t:"", day:preset.day, dep:preset.dep, arr:preset.arr, place:""};
+  if (col === "meals") { const [day, meal] = id.split("_"), x = S.meals[id] || {}, b = meal === "matin" ? bkFrom(day) : null; return {t:MEALS[meal].l, day, dep:x.time || MEALS[meal].dep, arr:x.end || MEALS[meal].arr, place:x.place || "", note:b && b.inc.length && !x.place ? "Compris dans l'hébergement de la veille. Indique un lieu seulement s'il est pris ailleurs." : ""}; }
+  const o = (S[col] || {})[id] || {};
+  if (col === "legs") return {t:`${o.from || "?"} → ${o.to || "?"}`, day:o.day, dep:o.dep || "", arr:o.arr || ""};
+  return {t:col === "services" ? o.purpose || "" : col === "events" ? o.name || "" : o.t || "", day:o.day, dep:o.dep || "", arr:o.arr || "", place:o.place || ""};
+}
+function wkBox(src, preset) {
+  const m = $("#modal"), [col, id] = src ? src.split("|") : ["", ""], v = wkVals(col, id, preset || {}), days = dayList();
+  const kind = col || "agenda", canT = ["agenda", "services", "events", ""].includes(col), canD = ["agenda", "services", "events", ""].includes(col), canP = ["agenda", "services", "meals", ""].includes(col);
+  const title = !col ? "Nouvelle activité" : `${WK_KIND[col]} · ${v.day || ""}`;
+  m.innerHTML = `<div class="scrim"><div class="dlg wkdlg" role="dialog" aria-modal="true" aria-label="${esc(title)}"><h2 class="h2" style="margin:0 0 12px">${esc(title)}</h2>
+    ${canT ? `<label class="fld" for="wk-t">${col === "services" ? "Objet" : col === "events" ? "Épreuve" : "Activité"}<input id="wk-t" class="box" value="${esc(v.t)}" placeholder="ex. Visite Aeroscopia, briefing, soirée"></label>` : `<p class="note" style="margin:0 0 8px"><b>${esc(v.t)}</b></p>`}
+    <div class="wk-g">${canD ? `<label class="fld" for="wk-day">Jour<select id="wk-day" class="box">${days.map(d => `<option value="${esc(d)}" ${v.day === d ? "selected" : ""}>${esc(d)}${dayCity(d) ? " · " + esc(dayCity(d)) : ""}</option>`).join("")}</select></label>` : ""}
+      <label class="fld" for="wk-dep">Début<input id="wk-dep" type="time" class="box" value="${esc(v.dep || "")}"></label>
+      <label class="fld" for="wk-arr">Fin<input id="wk-arr" type="time" class="box" value="${esc(v.arr || "")}"></label></div>
+    ${canP ? `<label class="fld" for="wk-place" style="margin-top:8px">Lieu<input id="wk-place" class="box" value="${esc(v.place || "")}"></label>` : ""}
+    ${v.note ? `<p class="note" style="margin:8px 0 0">${esc(v.note)}</p>` : ""}
+    <div class="row" style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      ${col === "agenda" || col === "services" ? `<button class="btn ghost danger-t" data-wk="del" style="margin-right:auto">Supprimer</button>` : ""}
+      ${WK_LINK[col] ? `<button class="btn ghost" data-wk="go">${WK_LINK[col][1]}</button>` : ""}
+      <button class="btn ghost" data-wk="0">Annuler</button><button class="btn primary" data-wk="1">${col ? "Enregistrer" : "Créer"}</button></div></div></div>`;
+  const g = k => document.getElementById(k);
+  (g("wk-t") || g("wk-dep")).focus();
+  const save = async () => {
+    const dep = g("wk-dep").value, arr = g("wk-arr").value, t = g("wk-t") ? g("wk-t").value.trim() : null, day = g("wk-day") ? g("wk-day").value : v.day, place = g("wk-place") ? g("wk-place").value.trim() : null;
+    if (canT && !t) { toast("Donne un nom.", true); g("wk-t").focus(); return; }
+    if (dep && arr && tmin(arr) <= tmin(dep)) { toast("La fin doit être après le début.", true); g("wk-arr").focus(); return; }
+    if (!col) { await saveDoc("agenda", newId("agenda"), {day, dep, arr, t, place:place || "", order:Date.now()}); uiSnd("add"); toast("Activité ajoutée."); }
+    else { await wkPatch(col, id, {day:canD ? day : null, dep, arr, t, place}); uiSnd("ok"); }
+    m.innerHTML = "";
+  };
+  m.onclick = async e => {
+    const b = e.target.closest("[data-wk]"); if (!b) { if (e.target.classList.contains("scrim")) m.innerHTML = ""; return; }
+    const a = b.dataset.wk;
+    if (a === "0") m.innerHTML = "";
+    else if (a === "go") { m.innerHTML = ""; location.hash = WK_LINK[col][0]; }
+    else if (a === "del") { if (await confirmBox(`Supprimer « ${v.t} » ?`)) { m.innerHTML = ""; removeDoc(col, id); } }
+    else if (a === "1") save();
+  };
+  m.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && e.target.tagName !== "BUTTON") { e.preventDefault(); save(); } if (e.key === "Escape") m.innerHTML = ""; };
+}
+function setupWeekDnD() {
+  let D = null;
+  main.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    const body = e.target.closest && e.target.closest(".wk-col .wk-body"); if (!body) return;
+    const col = body.closest(".wk-col"), it = e.target.closest(".wk-it");
+    const PX = +body.dataset.px, H0 = +body.dataset.h0, H1 = +body.dataset.h1;
+    const minAt = (b, y) => { const r = b.getBoundingClientRect(); return Math.max(H0 * 60, Math.min(H1 * 60 - 15, Math.floor(((y - r.top) / PX * 60 + H0 * 60) / 15) * 15)); };
+    D = {x:e.clientX, y:e.clientY, touch:e.pointerType === "touch", ro:RO, moved:false, PX, H0, H1, day:col.dataset.day, nday:col.dataset.day, body, minAt};
+    if (it) Object.assign(D, {it, src:it.dataset.wk, dep:+it.dataset.dep, arr:+it.dataset.arr, mvday:it.dataset.mvday === "1", mode:e.target.classList.contains("wk-rs") ? "resize" : "move"});
+    else Object.assign(D, {mode:"new", m0:minAt(body, e.clientY)});
+    if (!D.touch) e.preventDefault();
+  });
+  document.addEventListener("pointermove", e => {
+    if (!D) return;
+    const dx = e.clientX - D.x, dy = e.clientY - D.y;
+    if (!D.moved && Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+    if (D.touch) { D.scroll = true; return; }   /* au doigt : on fait défiler, on ne déplace pas */
+    if (D.ro) return;                          /* mode consultation : on peut ouvrir un bloc, pas le déplacer */
+    D.moved = true;
+    const dm = Math.round(dy / D.PX * 4) * 15;
+    if (D.mode === "new") {
+      const m1 = D.minAt(D.body, e.clientY); D.a = Math.min(D.m0, m1); D.b = Math.max(D.m0, m1) + 15;
+      if (!D.g) { D.g = document.createElement("div"); D.g.className = "wk-sel"; D.body.appendChild(D.g); }
+      D.g.style.top = (D.a - D.H0 * 60) / 60 * D.PX + "px"; D.g.style.height = (D.b - D.a) / 60 * D.PX + "px"; D.g.textContent = mhm(D.a) + "–" + mhm(D.b);
+    } else if (D.mode === "resize") {
+      D.na = Math.min(D.H1 * 60, Math.max(D.dep + 15, D.arr + dm));
+      D.it.classList.add("drag"); D.it.style.height = Math.max(14, (D.na - Math.max(D.H0 * 60, D.dep)) / 60 * D.PX - 2) + "px"; D.it.querySelector("b").textContent = mhm(D.dep) + "–" + mhm(D.na);
+    } else {
+      const len = D.arr - D.dep; D.nd = Math.max(D.H0 * 60, Math.min(D.H1 * 60 - len, D.dep + dm));
+      D.it.classList.add("drag"); D.it.style.top = (D.nd - D.H0 * 60) / 60 * D.PX + "px"; D.it.querySelector("b").textContent = mhm(D.nd) + "–" + mhm(D.nd + len);
+      if (D.mvday) { const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest(".wk-col"); if (c && c.dataset.day && c.dataset.day !== D.nday) { c.querySelector(".wk-body").appendChild(D.it); D.it.style.left = "0"; D.it.style.width = "100%"; D.nday = c.dataset.day; } }
+    }
+  });
+  document.addEventListener("pointerup", async () => {
+    if (!D) return; const d = D; D = null;
+    if (d.g) d.g.remove();
+    if (d.scroll) return;
+    if (!d.moved) { if (d.it) wkBox(d.src); else if (!d.ro) wkBox(null, {day:d.day, dep:mhm(d.m0), arr:mhm(Math.min(d.H1 * 60 - 1, d.m0 + 60))}); return; }
+    if (d.mode === "new") { wkBox(null, {day:d.day, dep:mhm(d.a), arr:mhm(d.b)}); return; }
+    const [col, id] = d.src.split("|");
+    if (d.mode === "resize") await wkPatch(col, id, {arr:mhm(d.na)});
+    else await wkPatch(col, id, {dep:mhm(d.nd), arr:mhm(d.nd + d.arr - d.dep), day:d.nday !== d.day ? d.nday : null});
+    uiSnd("drop"); render();
+  });
+  document.addEventListener("pointercancel", () => { if (D && D.g) D.g.remove(); D = null; });
+  main.addEventListener("keydown", e => { const it = e.target.closest && e.target.closest("[data-wk]"); if (it && (e.key === "Enter" || e.key === " ") && it.matches(".wk-it,.wk-chip")) { e.preventDefault(); wkBox(it.dataset.wk); } });
+  main.addEventListener("click", e => { const c = e.target.closest && e.target.closest(".wk-chip[data-wk]"); if (c) wkBox(c.dataset.wk); });
 }
 function vSemaine() {
   const days = dayList(), d = UI.agDraft ||= {day:days[1] || days[0], dep:"", arr:"", t:"", place:""};
@@ -3257,13 +3565,13 @@ function vSemaine() {
   const dayOpts = sel => days.map(x => `<option value="${x}" ${sel === x ? "selected" : ""}>${x}${dayCity(x) ? " · " + esc(dayCity(x)) : ""}</option>`).join("");
   return `
   <section class="card">
-    <div class="head-row"><h2 class="h2">Semaine de l'EAT heure par heure</h2></div>
-    <p class="sub">Tout ce qui se passe de J0 à J6 : trajets du groupe, services, repas, activités et épreuves. Les trajets se gèrent dans Déplacements, les repas dans Repas, les épreuves dans Sportif ; les activités (visites, briefings, soirées…) s'ajoutent ci-dessous.</p>
+    <div class="head-row"><h2 class="h2">Semaine de l'EAT heure par heure</h2>${RO ? "" : `<button class="btn sm primary" data-act="wkNew">+ Nouvelle activité</button>`}</div>
+    <p class="sub">Tout ce qui se passe de J0 à J6 : trajets du groupe, services, repas, activités et épreuves. Comme dans un agenda : clique ou glisse dans une case vide pour créer une activité, fais glisser un bloc pour changer son heure (ou son jour pour une activité, un service ou une épreuve), tire son bord bas pour changer sa durée, clique dessus pour le modifier.</p>
     ${weekGrid()}
   </section>
   <section class="card">
-    <div class="head-row"><h2 class="h2">Activités</h2></div>
-    <p class="sub">Visites, briefings, soirée, temps libre… Elles s'affichent dans la semaine ci-dessus et dans l'agenda exporté.</p>
+    <div class="head-row"><h2 class="h2">Activités</h2><span class="note">${acts.length} activité${acts.length > 1 ? "s" : ""}</span></div>
+    <p class="sub">La même chose sous forme de liste, pratique pour en saisir plusieurs d'affilée. Elles s'affichent dans la semaine ci-dessus et dans l'agenda exporté.</p>
     <div class="agnew">
       <select class="in" id="agn-day" data-agn="day" aria-label="Jour">${dayOpts(d.day)}</select>
       <input class="in" type="time" id="agn-dep" value="${esc(d.dep)}" data-agn="dep" aria-label="Début">
@@ -3297,34 +3605,45 @@ function dayInfoCard() {
 /* ---------- repas par jour et par lieu ---------- */
 function dietCounts() { const all = [...crewPeople(), ...orgPeople()], c = {}; for (const p of all) if (p.diet && p.diet !== "aucun") c[p.diet] = (c[p.diet] || 0) + 1; const alg = all.filter(p => p.allergy).length; return {c, alg}; }
 function vRepas() {
-  const days = dayList(), pp = people().total, dc = dietCounts();
+  const days = dayList(), pp = headcount(), dc = dietCounts();
   const dietTxt = Object.entries(dc.c).map(([k, n]) => `${n} ${DIETS[k].toLowerCase()}`).concat(dc.alg ? [`${dc.alg} allergie${dc.alg > 1 ? "s" : ""}`] : []).join(" · ");
-  let est = 0, nBooked = 0, nTot = 0;
+  let est = 0, nBooked = 0, nTot = 0, nInc = 0, nNoPrice = 0;
   const row = (d, m) => {
     const x = mealOf(d, m) || {}, id = d + "_" + m, init = esc(JSON.stringify({day:d, meal:m}));
-    const n = x.persons ?? pp; if (x.place) { nTot++; est += (+x.price || 0) * n; if (x.booking === "reserve" || x.booking === "paye") nBooked++; }
-    return `<div class="mr2">
+    const b = m === "matin" ? bkFrom(d) : null;
+    /* petit-déjeuner compris dans l'hébergement de la veille : rien à organiser, seule l'heure se règle */
+    if (b && b.all && !x.place) { nInc++; nTot++; return `<div class="mr2 inc">
       <span class="ml"><b>${MEALS[m].l}</b></span>
+      <span class="incl">Compris à l'hôtel · ${esc(b.inc.map(n => n.hotel || n.label).filter((v, i, a) => a.indexOf(v) === i).join(", "))}</span>
+      <input class="in" type="time" id="ml-${id}-time" value="${esc(x.time || "")}" placeholder="${MEALS[m].dep}" data-b="meals|${id}|time|str" data-init="${init}" aria-label="Heure">
+      <span class="note incn">Pour l'organiser ailleurs, indique un lieu ici ou décoche « Petit-déjeuner compris » sur la nuit de ${esc(prevDay(d))}.</span>
+      <input class="in" id="ml-${id}-place" value="" placeholder="Autre lieu…" data-b="meals|${id}|place|str" data-init="${init}" aria-label="${MEALS[m].l} ${d} : autre lieu">
+    </div>`; }
+    const n = x.persons ?? pp, bp = mealBudget(m), sv = mealSvc(d, m), pu = x.price != null && x.price !== "" ? +x.price : bp;
+    est += (pu || 0) * n; if (pu == null) nNoPrice++;
+    if (x.place) { nTot++; if (x.booking === "reserve" || x.booking === "paye") nBooked++; }
+    return `<div class="mr2">
+      <span class="ml"><b>${MEALS[m].l}</b>${b && b.inc.length ? `<small class="note">compris pour les ${esc(b.inc.map(n => NIGHT_TAG[allocOf(n)].toLowerCase()).join(", "))}</small>` : ""}${sv ? `<small class="note" title="Service lié : ${esc(svcTxt(sv))}">service : ${esc(sv.purpose || "Service")}${sv.dep ? " " + esc(sv.dep) : ""}</small>` : ""}</span>
       <input class="in" id="ml-${id}-place" value="${esc(x.place || "")}" placeholder="Restaurant, traiteur, pique-nique…" data-b="meals|${id}|place|str" data-init="${init}" aria-label="${MEALS[m].l} ${d} : lieu">
       <input class="in" type="time" id="ml-${id}-time" value="${esc(x.time || "")}" placeholder="${MEALS[m].dep}" data-b="meals|${id}|time|str" data-init="${init}" aria-label="Heure">
       <input class="in num" id="ml-${id}-persons" inputmode="numeric" value="${x.persons ?? ""}" placeholder="${pp}" data-b="meals|${id}|persons|intnull" data-init="${init}" aria-label="Couverts" title="Vide = tout le monde (${pp})">
-      <input class="in num" id="ml-${id}-price" inputmode="decimal" value="${x.price ?? ""}" placeholder="€/pers." data-b="meals|${id}|price|num" data-init="${init}" aria-label="Prix par personne">
+      <input class="in num" id="ml-${id}-price" inputmode="decimal" value="${x.price ?? ""}" placeholder="${bp != null ? fmtIn(r2(bp)) + " €" : "€/pers."}" title="${bp != null ? "Vide = prix du budget (" + eur(bp) + " par personne)" : "Prix par personne"}" data-b="meals|${id}|price|num" data-init="${init}" aria-label="Prix par personne">
       <select class="in" id="ml-${id}-booking" data-b="meals|${id}|booking|str" data-init="${init}" aria-label="Réservation">${Object.entries(BOOK).map(([k, v]) => `<option value="${k}" ${(x.booking || "a_reserver") === k ? "selected" : ""}>${v.l}</option>`).join("")}</select>
       <input class="in" id="ml-${id}-note" value="${esc(x.note || "")}" placeholder="Note, menu, contact…" data-b="meals|${id}|note|str" data-init="${init}" aria-label="Note">
     </div>`;
   };
-  const html = days.map(d => `<div class="mday"><div class="mday-h"><b>${esc(d)}</b> ${esc(dayCity(d) || "")}${dayDate(d) ? ` <span class="note">${esc(dayFmt(dayDate(d)))}</span>` : ""}</div>${row(d, "midi")}${row(d, "soir")}</div>`).join("");
+  const html = days.map(d => `<div class="mday"><div class="mday-h"><b>${esc(d)}</b> ${esc(dayCity(d) || "")}${dayDate(d) ? ` <span class="note">${esc(dayFmt(dayDate(d)))}</span>` : ""}</div>${row(d, "matin")}${row(d, "midi")}${row(d, "soir")}</div>`).join("");
   const budget = linesOf("rep").reduce((s, l) => s + lineAmt(l), 0);
   return `
   <div class="tiles">
-    <div class="tile"><span class="lab">Repas organisés</span><span class="val">${nTot} / ${days.length * 2}</span><span class="foot">${nBooked} réservé${nBooked > 1 ? "s" : ""}</span></div>
-    <div class="tile"><span class="lab">Coût estimé</span><span class="val">${eur(est, {round:true})}</span><span class="foot">budget repas : ${eur(budget, {round:true})}${est > budget + .5 ? " · dépassé" : ""}</span>${meter(est, budget || 1)}</div>
+    <div class="tile"><span class="lab">Repas organisés</span><span class="val">${nTot} / ${days.length * 3}</span><span class="foot">${nBooked} réservé${nBooked > 1 ? "s" : ""}${nInc ? ` · ${nInc} petit${nInc > 1 ? "s" : ""}-déjeuner${nInc > 1 ? "s" : ""} compris à l'hôtel` : ""}</span></div>
+    <div class="tile"><span class="lab">Coût prévu des repas</span><span class="val">${eur(est, {round:true})}</span><span class="foot">prix saisis ici, sinon prix du budget · budget repas : ${eur(budget, {round:true})}${est > budget + .5 ? ` · dépassé de ${eur(est - budget, {round:true})}` : ""}${nNoPrice ? ` · ${nNoPrice} sans prix` : ""}</span>${meter(est, budget || 1)}</div>
     <div class="tile hl"><span class="lab">Régimes à signaler</span><span class="val">${Object.values(dc.c).reduce((s, n) => s + n, 0) + dc.alg}</span><span class="foot">${esc(dietTxt || "aucun régime particulier")}</span></div>
   </div>
   <section class="card">
     <div class="head-row"><h2 class="h2">Repas par jour et par lieu</h2></div>
-    <p class="sub">Pour chaque jour, le déjeuner et le dîner : où, à quelle heure, combien de couverts (vide = tout le monde, ${pp}), le prix et l'état de la réservation. À signaler au restaurant : ${esc(dietTxt || "aucun régime particulier")}.</p>
-    <div class="mr2 hd"><span></span><span>Lieu</span><span>Heure</span><span>Couverts</span><span>€/pers.</span><span>Réservation</span><span>Note</span></div>
+    <p class="sub">Pour chaque jour, le petit-déjeuner, le déjeuner et le dîner : où, à quelle heure, combien de couverts (vide = tout le monde, ${pp}), le prix et l'état de la réservation. À signaler au restaurant : ${esc(dietTxt || "aucun régime particulier")}.</p>
+    <div class="mr2 hd"><span></span><span>Lieu</span><span>Heure</span><span>Couverts</span><span>€/pers. (vide = budget)</span><span>Réservation</span><span>Note</span></div>
     ${html}
   </section>`;
 }
@@ -3381,7 +3700,7 @@ function vContacts() {
       <input class="in" id="ct-${c.id}-phone" type="tel" value="${esc(c.phone || "")}" placeholder="06…" data-b="contacts|${c.id}|phone|str" aria-label="Téléphone">
       <input class="in" id="ct-${c.id}-email" type="email" value="${esc(c.email || "")}" placeholder="@" data-b="contacts|${c.id}|email|str" aria-label="E-mail">
       <input class="in" id="ct-${c.id}-note" value="${esc(c.note || "")}" placeholder="Note" data-b="contacts|${c.id}|note|str" aria-label="Note">
-      <span class="ct-a">${c.phone ? `<a class="icon-btn" href="tel:${esc(String(c.phone).replace(/\s+/g, ""))}" aria-label="Appeler ${esc(c.name || "")}" title="Appeler">☎</a>` : ""}<button class="icon-btn" data-act="delItem" data-col="contacts" data-id="${c.id}" aria-label="Supprimer le contact">${ICON.x}</button></span>
+      <span class="ct-a">${c.phone ? `<a class="icon-btn" href="tel:${esc(String(c.phone).replace(/\s+/g, ""))}" aria-label="Appeler ${esc(c.name || "")}" title="Appeler"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>` : ""}<button class="icon-btn" data-act="delItem" data-col="contacts" data-id="${c.id}" aria-label="Supprimer le contact">${ICON.x}</button></span>
     </div>`).join("") || `<div class="empty"><b>${all.length ? "Aucun résultat" : "Aucun contact"}</b>${all.length ? "Essaie un autre mot." : "Ajoute le premier contact utile."}</div>`}</div></div>
   </section>`;
 }
@@ -3646,12 +3965,12 @@ function vHistorique() {
 }
 /* ---------- mode consultation ---------- */
 let RO = LS("eat-ro", false);
-const RO_OK = new Set(["uiSnd","tdV","tdPh","gdZ","invCopy","qaAsk","joinCrew","regCrew","regOrigin","dkEd","ccF","mtOpen","docCell","upReview","upF","viewAsOff","rpV","tdCm","dcF","tdF","logout","account","crTab","openUp","reloadPage","authView","guide","openBoard","flDayX","lgF","goDay","mvTab","planMode","carDay","carVoy","alF","person","docPreview","doc","exportPage","reportPdf","reportHtml","csv","docHtml","copyCsv","toggleCard","foldAll","toggleMode","toggleRo","tdF","rday","roomStyle","backup","xlsx","ics","toggleMembers","spEv","exportXlsx"]);
+const RO_OK = new Set(["mvDay","uiSnd","tdV","tdPh","gdZ","invCopy","qaAsk","joinCrew","regCrew","regOrigin","dkEd","ccF","mtOpen","docCell","upReview","upF","viewAsOff","rpV","tdCm","dcF","tdF","logout","account","crTab","openUp","reloadPage","authView","guide","openBoard","flDayX","lgF","goDay","mvTab","planMode","carDay","carVoy","alF","person","docPreview","doc","exportPage","reportPdf","reportHtml","csv","docHtml","copyCsv","toggleCard","foldAll","toggleMode","toggleRo","tdF","rday","roomStyle","backup","xlsx","ics","toggleMembers","spEv","exportXlsx"]);
 function applyRo() {
   document.documentElement.classList.toggle("ro", RO);
   const b = document.getElementById("robtn"); if (b) { b.setAttribute("aria-pressed", String(RO)); b.textContent = RO ? "Consultation" : "Édition"; b.title = RO ? "Mode consultation : rien ne peut être modifié. Clique pour repasser en édition." : "Passer en mode consultation (lecture seule)"; }
   if (!RO) return;
-  document.querySelectorAll("#main [data-b],#main [data-mem],#main [data-asg],#main [data-seat],#main [data-slot],#main [data-veh],#main [data-cdoc],#main [data-logo],#main [data-restore],#main [data-tdn],#main [data-tdco],#main [data-agn],#main #dcn-t,#main #dcn-due,#main #dcn-who,#main #ef input,#main #ef select,#main #svcf input,#main #svcf select,#main [data-score],#main [data-ev]").forEach(x => { x.disabled = true; });
+  document.querySelectorAll("#main [data-b],#main [data-mem],#main [data-asg],#main [data-asgall],#main [data-room],#main [data-seat],#main [data-slot],#main [data-veh],#main [data-cdoc],#main [data-logo],#main [data-restore],#main [data-tdn],#main [data-tdco],#main [data-agn],#main #dcn-t,#main #dcn-due,#main #dcn-who,#main #ef input,#main #ef select,#main #svcf input,#main #svcf select,#main [data-score],#main [data-ev]").forEach(x => { x.disabled = true; });
   document.querySelectorAll("#main [data-act]").forEach(x => { if (!RO_OK.has(x.dataset.act)) { x.disabled = true; x.classList.add("ro-off"); } });
 }
 /* ---------- agenda .ics ---------- */
@@ -3664,7 +3983,7 @@ function icsText() {
   for (const m of sorted(S.meetings)) if (m.date) { const st = m.time || "18:00", [hh, mm] = st.split(":").map(Number), en = `${String(Math.min(23, hh + 1)).padStart(2, "0")}:${String(mm || 0).padStart(2, "0")}`;
     ev.push(["BEGIN:VEVENT", `UID:meeting-${m.id}@eat`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Paris:${dt(m.date, st)}`, `DTEND;TZID=Europe/Paris:${dt(m.date, en)}`, `SUMMARY:${pad("EAT · " + (m.title || "Réunion"))}`, ...(m.place ? [`LOCATION:${pad(m.place)}`] : []), ...((m.agenda || "").trim() ? [`DESCRIPTION:${pad(m.agenda.slice(0, 1500))}`] : []), "END:VEVENT"].join("\r\n")); }
   for (const d of dayList()) { const date = dayDate(d); if (!date) continue;
-    weekItems(d).forEach((x, i) => { if (tmin(x.dep) == null) { ev.push(["BEGIN:VEVENT", `UID:eat-${d}-${i}-${x.k}@eat`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${date.replace(/-/g, "")}`, `SUMMARY:${pad("EAT " + d + " · " + x.t)}`, "END:VEVENT"].join("\r\n")); return; }
+    weekItems(d).filter(x => !x.tbd).forEach((x, i) => { if (tmin(x.dep) == null) { ev.push(["BEGIN:VEVENT", `UID:eat-${d}-${i}-${x.k}@eat`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${date.replace(/-/g, "")}`, `SUMMARY:${pad("EAT " + d + " · " + x.t)}`, "END:VEVENT"].join("\r\n")); return; }
       const w = win(x.dep, x.arr), h = m => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
       ev.push(["BEGIN:VEVENT", `UID:eat-${d}-${i}-${x.k}@eat`, `DTSTAMP:${stamp}`, `DTSTART;TZID=Europe/Paris:${dt(date, h(w[0]))}`, `DTEND;TZID=Europe/Paris:${dt(date, h(Math.min(w[1], 1439)))}`, `SUMMARY:${pad("EAT " + d + " · " + x.t)}`, `DESCRIPTION:${pad(x.s || WK_L[x.k])}`, "END:VEVENT"].join("\r\n")); });
   }
@@ -3741,7 +4060,7 @@ function vLog() {
   </section>`;
 }
 function logIssues() {
-  return sorted(S.logbook).filter(x => !x.done && x.sev === "crit").map(x => ({k:"crit", t:`Main courante : ${x.type || "Incident"} non résolu`, d:x.t || "", area:"terrain", href:"#maincourante"}));
+  return sorted(S.logbook).filter(x => !x.done && x.sev === "crit").map(x => ({k:"crit", t:`Main courante : ${x.type || "Incident"} non résolu`, d:x.t || "", area:"terrain", href:"#maincourante", wk:true}));
 }
 /* ---------- suivi des départs et arrivées ---------- */
 const FL_ST = {prevu:"Prévu", vol:"En vol", pose:"Posé", deroute:"Dérouté", annule:"Annulé"};
@@ -3760,7 +4079,7 @@ function flightRows(day) {
 }
 function flightIssues() {
   const d = todayEatDay(); if (!d) return [];
-  return flightRows(d).filter(r => r.late).map(r => ({k:"crit", t:`${r.u.name} pas encore posé à ${r.l.to || "?"}`, d:`Arrivée prévue ${r.l.arr}, ${r.late} min de retard. Appelle l'équipage.`, area:"terrain", href:"#vols"}));
+  return flightRows(d).filter(r => r.late).map(r => ({k:"crit", t:`${r.u.name} pas encore posé à ${r.l.to || "?"}`, d:`Arrivée prévue ${r.l.arr}, ${r.late} min de retard. Appelle l'équipage.`, area:"terrain", href:"#vols", wk:true}));
 }
 function vVols() {
   const days = dayList(); if (!UI.flDay || !days.includes(UI.flDay)) UI.flDay = todayEatDay() || days.find(d => legsSorted().some(l => l.day === d)) || days[0];
@@ -3911,7 +4230,7 @@ function openBoard() {
     <div class="bd-count" id="bd-count" hidden></div>
     <div class="bd-conf" id="bd-conf" aria-hidden="true"></div>
     <div class="bd-demo" id="bd-demo-tag" hidden>Répétition · scores fictifs</div>
-    <div class="bd-bar"><button data-bd="live">Direct</button><button data-bd="steps">Épreuve par épreuve</button><button data-bd="podium">Podium</button><button data-bd="reveal">Du dernier au premier</button><button data-bd="tour">Remise des prix · le tour</button><button data-bd="music" id="bd-mus">Musique d'attente</button><button data-bd="demo" id="bd-demo">Répétition</button><button data-bd="next" class="nx">Suivant ▸</button><button data-bd="sound" id="bd-snd"></button><button data-bd="fs">Plein écran</button><button data-bd="close">Fermer ✕</button></div>`;
+    <div class="bd-bar"><button data-bd="live">Direct</button><button data-bd="steps">Épreuve par épreuve</button><button data-bd="podium">Podium</button><button data-bd="reveal">Du dernier au premier</button><button data-bd="tour">Remise des prix · le tour</button><button data-bd="music" id="bd-mus">Musique d'attente</button><button data-bd="demo" id="bd-demo">Répétition</button><button data-bd="next" class="nx">Suivant</button><button data-bd="sound" id="bd-snd"></button><button data-bd="fs">Plein écran</button><button data-bd="close">Fermer</button></div>`;
   document.body.appendChild(el); BOARD.el = el; BOARD.open = true; BOARD.vals = {}; BOARD.ranks = {}; BOARD.mode = "live";
   el.addEventListener("click", e => { const b = e.target.closest("[data-bd]"); if (b) boardCmd(b.dataset.bd); });
   document.addEventListener("keydown", boardKey);
@@ -3919,7 +4238,7 @@ function openBoard() {
   sndLabel(); ac(); SFX.whoosh();
   boardLive(true);
 }
-function sndLabel() { const b = document.getElementById("bd-snd"); if (b) b.textContent = BOARD.sound ? "🔊 Son" : "🔇 Son coupé"; }
+function sndLabel() { const b = document.getElementById("bd-snd"); if (b) b.textContent = BOARD.sound ? "Son : oui" : "Son : non"; }
 function closeBoard() { if (!BOARD.el) return; clearTimers(); musicStop(); DEMO = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); BOARD.el.remove(); BOARD.el = null; BOARD.open = false; document.removeEventListener("keydown", boardKey); document.body.classList.remove("bd-on"); }
 function boardKey(e) {
   if (e.key === "Escape") closeBoard();
@@ -4125,7 +4444,7 @@ function tourStart() {
   const el = BOARD.el, box = el.querySelector("#bd-route"), m = tourStops(), st = m.stops;
   BOARD.k = 0; BOARD.phase = "ready"; BOARD.vals = {}; BOARD.ranks = {}; BOARD.stops = st;
   el.classList.add("tour-on"); box.hidden = false;
-  box.innerHTML = tourMapSvg(m, true) + `<button class="rt-auto" data-bd="auto">${BOARD.auto ? "Pause" : "Lecture auto ▶"}</button>`;
+  box.innerHTML = tourMapSvg(m, true) + `<button class="rt-auto" data-bd="auto">${BOARD.auto ? "Pause" : "Lecture auto"}</button>`;
   box.querySelectorAll(".rt-trail").forEach(p => { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.style.strokeDashoffset = L; });
   const s0 = snapDays([st[0].day], st.length === 1);
   BOARD.slots = {}; s0.rows.forEach((r, i) => BOARD.slots[r.c.id] = i); BOARD.legI = -1; crewTags(s0.rows);
@@ -4220,7 +4539,7 @@ function tourNext() {
     };
   };
 }
-function autoLabel() { const b = BOARD.el && BOARD.el.querySelector(".rt-auto"); if (b) b.textContent = BOARD.auto ? "Pause" : "Lecture auto ▶"; }
+function autoLabel() { const b = BOARD.el && BOARD.el.querySelector(".rt-auto"); if (b) b.textContent = BOARD.auto ? "Pause" : "Lecture auto"; }
 /* --- révélation : du dernier au premier --- */
 /* les équipages pas encore dévoilés sont rangés par ordre alphabétique : leur place ne trahit pas le classement */
 const revealOrder = (rows, hidden) => [...rows.slice(0, hidden).sort((a, b) => (a.c.name || "").localeCompare(b.c.name || "")), ...rows.slice(hidden)];
@@ -4788,6 +5107,7 @@ function mailsCard() {
     ${meteoPicker()}
     ${P === null ? `<p class="note">Chargement…</p>` : P && P.err ? `<div class="banner">${esc(P.err)}</div>` : P ? `<div class="ptp" style="max-height:340px">${P.rows.length ? P.rows.map(r => `<div class="mailr"><details class="mailp" ${P.kind === "meteo" ? "open" : ""}><summary><b>${esc(r.to || "Aperçu")}</b> · ${esc(r.subject)}</summary><pre>${esc(r.text)}</pre></details>${P.kind === "meteo" ? "" : `<button class="btn sm" data-act="mailOne" data-v="${esc(P.kind)}" data-to="${esc(r.to)}" ${(P.sent || []).includes(r.to) ? "disabled" : ""}>${(P.sent || []).includes(r.to) ? "Envoyé" : "Envoyer"}</button>`}</div>`).join("") : `<p class="note">Personne à prévenir pour l'instant.</p>`}</div>
       <div class="row" style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">${P.kind === "meteo" ? (() => { const n = (settings().meteo || []).length; return `<button class="btn sm primary" data-act="meteoSend" ${n ? "" : "disabled"}>${n ? `Envoyer la météo seule aux ${n} personne${n > 1 ? "s" : ""} cochée${n > 1 ? "s" : ""}` : "Coche au moins une personne ci-dessus"}</button>`; })() : `<button class="btn sm primary" data-act="mailSend" data-v="${P.kind}" ${P.rows.length ? "" : "disabled"}>Envoyer les ${P.rows.length} e-mail${P.rows.length > 1 ? "s" : ""} maintenant</button>`}</div>` : ""}
+    <label class="ckrow" for="set-taskmails"><input type="checkbox" id="set-taskmails" data-b="meta|settings|taskMails|bool" ${settings().taskMails !== false ? "checked" : ""}><span><b>E-mail quand une tâche est attribuée</b><small class="note">Quand on ajoute quelqu'un sur une tâche (responsable ou en appui), cette personne reçoit un e-mail avec la tâche, la phase, l'échéance et les autres personnes. Les tâches données en même temps sont regroupées dans un seul e-mail, envoyé 1 à 3 minutes plus tard. Pas d'e-mail quand tu t'attribues une tâche à toi-même, ni pour une tâche déjà faite. La personne peut couper ses e-mails dans Mon compte.</small></span></label>
     <label class="ckrow" for="set-crewmails"><input type="checkbox" id="set-crewmails" data-b="meta|settings|crewMails|bool" ${settings().crewMails ? "checked" : ""}><span><b>E-mails automatiques aux équipages</b><small class="note">Quand c'est coché, l'équipage reçoit un e-mail quand une pièce est validée ou refusée, et quand un paiement est enregistré. Décoché pour l'instant : rien ne part.</small></span></label>
   </section>`;
 }
@@ -4820,7 +5140,7 @@ function crewViewData(c) {
     docMeta:Object.fromEntries(crewDocList(c).map(d => { const x = (c.docs || {})[d.k]; return [d.k, {na:!!(x && x.src === "na"), until:(x && x.until) || ""}]; })),
     docTpl:Object.fromEntries(crewDocList(c).map(d => [d.k, safeUrl((settings().docTemplates || {})[d.base])]).filter(x => x[1])),
     people:members.map(m => { const d = personData(memName(m)); return {name:memName(m), nights:d.nights.map(n => ({day:n.day, city:n.city, date:n.date, hotel:n.hotel, room:n.room, mates:n.mates})), legs:d.legs, cars:d.cars.map(x => ({day:x.day, dep:x.dep, arr:x.arr, label:x.label, veh:x.veh, seat:x.seat, voy:x.voy, driver:x.driver}))}; }),
-    days:dayList().map(d => ({day:d, city:dayCity(d) || "", date:dayDate(d) || "", info:Object.fromEntries(Object.entries(dayInfo(d)).filter(([, x]) => x)), items:weekItems(d).filter(x => x.k !== "svc").map(x => ({k:x.k, dep:x.dep, arr:x.arr, t:x.t, s:x.k === "meal" ? "" : x.s})), af:sorted(S.airfields).filter(a => a.day === d).map(a => ({oaci:a.oaci, name:a.name, freq:a.freq, rwy:a.rwy, fuel:a.fuel, hours:a.hours, note:a.note}))})),
+    days:dayList().map(d => ({day:d, city:dayCity(d) || "", date:dayDate(d) || "", info:Object.fromEntries(Object.entries(dayInfo(d)).filter(([, x]) => x)), items:weekItems(d).filter(x => x.k !== "svc" && !x.tbd).map(x => ({k:x.k, dep:x.dep, arr:x.arr, t:x.t, s:x.k === "meal" ? "" : x.s})), af:sorted(S.airfields).filter(a => a.day === d).map(a => ({oaci:a.oaci, name:a.name, freq:a.freq, rwy:a.rwy, fuel:a.fuel, hours:a.hours, note:a.note}))})),
     at:new Date().toISOString()};
 }
 function scheduleCrewViews() {
@@ -5250,7 +5570,13 @@ async function haApply(id, ignore) {
   loadHa();
 }
 let MEDIA = [], mediaT = 0;
-async function loadMedia() { if (!SB) return; const {data} = await SB.from("media").select("*").order("created_at", {ascending:false}).limit(200); MEDIA = data || []; mediaT = Date.now(); render(); }
+let DRIVE_DIRS = {};
+async function loadMedia() { if (!SB) return; const {data} = await SB.from("media").select("*").order("created_at", {ascending:false}).limit(200); MEDIA = data || [];
+  try { const r = await SB.from("eat_drive_folders").select("path,drive_id"); DRIVE_DIRS = Object.fromEntries(((r && r.data) || []).map(x => [x.path, x.drive_id])); } catch (_) {}
+  mediaT = Date.now(); render(); }
+const MEDIA_FOLDERS = ["Annonce officielle", "Teaser", "Portraits", "Capsules du jour", "Photos officielles", "Presse", "Partenaires", "Rushes"];
+const driveUrl = path => DRIVE_DIRS["EAT 2027 / Médias" + (path ? " / " + path : "")] ? "https://drive.google.com/drive/folders/" + encodeURIComponent(DRIVE_DIRS["EAT 2027 / Médias" + (path ? " / " + path : "")]) : "";
+const cleanF = x => String(x || "").normalize("NFC").replace(/[\\/:*?"<>|#%]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 function mediaList(filter) {
   const list = MEDIA.filter(filter || (() => true)).filter(m => m.status === "ok").slice(0, 40);
   return list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Fichier</th><th>Dossier</th><th>Par</th><th>Le</th></tr></thead><tbody>${list.map(m => `<tr><td><b>${esc(m.name)}</b><div class="note">${esc(fmtSize(m.size || 0))}</div></td><td>${esc(m.folder)}</td><td>${esc(m.by_name || "")}</td><td>${esc(new Date(m.created_at).toLocaleDateString("fr-FR"))}</td></tr>`).join("")}</tbody></table></div>` : "";
@@ -5259,14 +5585,19 @@ function driveCard() {
   const d = settings().mediaDrive || {}, sa = PROFILE && PROFILE.role === "superadmin" && !VIEWAS;
   if (SB && !mediaT) setTimeout(loadMedia, 0);
   const crews = sorted(S.crews).filter(c => c.status !== "desiste"), dest = UI.mdDest || "org";
-  const folders = [...new Set([...MEDIA.filter(m => !m.crew_id).map(m => m.folder.replace(/^Organisation \/ /, "")), "Teaser", "Capsules du jour", "Photos officielles"])];
+  const appF = Object.keys(DRIVE_DIRS).filter(k => k.startsWith("EAT 2027 / Médias / Organisation / ")).map(k => k.split(" / ").pop());
+  const folders = [...new Set(["Divers", ...appF, ...MEDIA.filter(m => !m.crew_id).map(m => m.folder.replace(/^Organisation \/ /, "")), ...MEDIA_FOLDERS, ...mediaDirs().map(d => cleanF(d.name)).filter(Boolean)])].sort((a, b) => a === "Divers" ? -1 : b === "Divers" ? 1 : a.localeCompare(b, "fr"));
+  const cur = UI.mdNew ? (UI.mdFolder || "") : (UI.mdFolder || "Divers"), isNew = UI.mdNew || !folders.includes(cur);
+  const curPath = dest === "org" ? "Organisation / " + cleanF(cur) : "Équipages / " + cleanF((S.crews[dest] || {}).name || ""), curUrl = driveUrl(curPath), rootUrl = driveUrl("");
   const per = Object.fromEntries(crews.map(c => [c.id, MEDIA.filter(m => m.crew_id === c.id && m.status === "ok").length]));
   return `<section class="card drivec"><div class="head-row"><h2 class="h2">Envoi direct vers le Google Drive du club</h2>${d.linked ? chip({l:"Relié" + (d.email ? " · " + d.email : ""), k:"good"}) : chip({l:"Pas encore relié", k:"warn"})}</div>
     <p class="sub">Les photos et vidéos partent directement du téléphone ou de l'ordinateur vers le Drive, rangées dans « EAT 2027 / Médias / Équipages » (un dossier par équipage) et « EAT 2027 / Médias / Organisation ». Supabase ne stocke rien : la place ne manque pas. Tout autre type de fichier est refusé avant l'envoi.</p>
     ${!d.linked ? (sa ? `<button class="btn primary sm" data-act="driveLink">Relier le Google Drive</button> <span class="note">Connecte-toi avec eigsaero@gmail.com et accepte. À faire une seule fois, après avoir enregistré GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET dans Supabase.</span>` : `<p class="note">Le super-administrateur doit relier le Drive une fois.</p>`)
       : `${sa ? `<button class="lnk" data-act="driveLink">Relier à nouveau</button>` : ""}
       <div class="mdest"><label class="fld" for="md-dest">Destination<select id="md-dest" data-mddest="1"><option value="org" ${dest === "org" ? "selected" : ""}>Organisation</option>${crews.map(c => `<option value="${c.id}" ${dest === c.id ? "selected" : ""}>Équipage · ${esc(c.name || "")}</option>`).join("")}</select></label>
-        ${dest === "org" ? `<label class="fld" for="md-folder">Dossier<input id="md-folder" list="md-folders" value="${esc(UI.mdFolder || "Divers")}" data-mdfolder="1"><datalist id="md-folders">${folders.map(f => `<option value="${esc(f)}">`).join("")}</datalist></label>` : ""}</div>
+        ${dest === "org" ? `<label class="fld" for="${isNew ? "md-folder-s" : "md-folder"}">Dossier<select id="${isNew ? "md-folder-s" : "md-folder"}" data-mdfsel="1">${folders.map(f => `<option value="${esc(f)}" ${!isNew && f === cur ? "selected" : ""}>${esc(f)}${appF.includes(f) || f === "Divers" ? "" : " (sera créé)"}</option>`).join("")}<option value="__new" ${isNew ? "selected" : ""}>+ Nouveau dossier…</option></select></label>
+        ${isNew ? `<label class="fld" for="md-folder">Nom du nouveau dossier<input id="md-folder" value="${esc(cur)}" placeholder="ex. Repérage aéroclub" data-mdfolder="1"></label>` : ""}` : ""}</div>
+      <p class="note mdlinks">${dest === "org" && !cur ? "Donne un nom au nouveau dossier : il sera créé dans le Drive au premier envoi." : curUrl ? `<a class="lnk" href="${esc(curUrl)}" target="_blank" rel="noopener noreferrer">Ouvrir « ${esc(curPath)} » dans le Drive ↗</a>` : `« ${esc(curPath)} » sera créé dans le Drive au premier envoi.`}${rootUrl ? ` · <a class="lnk" href="${esc(rootUrl)}" target="_blank" rel="noopener noreferrer">Ouvrir le dossier « EAT 2027 / Médias » ↗</a>` : ""}</p>
       ${mediaUploader(dest === "org" ? "org" : "crew:" + dest)}
       <h3 class="h3" style="margin-top:16px">Par équipage</h3><div class="mper">${crews.map(c => `<span><b>${per[c.id] || 0}</b> ${esc(c.name || "")}</span>`).join("")}</div>
       <h3 class="h3" style="margin-top:16px">Derniers envois</h3>${mediaList() || `<p class="note">Aucun envoi pour l'instant.</p>`}`}
@@ -5319,7 +5650,8 @@ function vComMedia() {
   const urlChip = v => !String(v || "").trim() ? chip({l:"À créer", k:""}) : safeUrl(v) ? chip({l:"Prêt", k:"good"}) : chip({l:"Lien invalide", k:"crit"});
   const cats = [...new Set([...MEDIA_CATS, ...dirs.map(d => d.cat).filter(Boolean)])];
   const byCat = cats.map(c => [c, dirs.filter(d => (d.cat || "Autre") === c)]).filter(([, l]) => l.length);
-  return comHead() + driveCard() + `
+  const linked = !!(settings().mediaDrive || {}).linked;
+  return comHead() + driveCard() + (linked ? `<details class="card odold"><summary><b>Liens OneDrive (ancien système)</b><span class="note">Plus nécessaires : les photos et vidéos partent maintenant dans le Google Drive du club, depuis la carte ci-dessus et depuis l'espace de chaque équipage.</span></summary>` : "") + `
   <div class="cmgrid">
     <section class="card"><div class="head-row"><h2 class="h2">Équipages</h2><span class="note">${ready} / ${crews.length} lien${crews.length > 1 ? "s" : ""} prêt${ready > 1 ? "s" : ""}</span></div>
       <p class="sub">Un dossier par équipage dans le OneDrive EIGS'AERO. Chaque équipage voit seulement son propre lien de dépôt, dans l'onglet « Photos et vidéos » de son espace. Il dépose sans compte Microsoft et ne voit pas les fichiers des autres.</p>
@@ -5341,7 +5673,7 @@ function vComMedia() {
           <button class="icon-btn" data-act="mdDel" data-id="${esc(d.id)}" aria-label="Retirer ${esc(d.name || "")}">${ICON.x}</button></div>`).join("")}</div>`).join("")
         : `<div class="empty"><b>Aucun dossier pour l'instant</b>Ajoute les dossiers OneDrive du pôle communication : teaser, capsules du jour, photos officielles…</div>`}
     </section>
-  </div>`;
+  </div>${linked ? "</details>" : ""}`;
 }
 async function mdSave(dirs) { await saveDoc("meta", "media", {...(S.meta.media || {}), dirs}); }
 
@@ -5359,7 +5691,7 @@ function vSynthese() {
       <span class="hero-sub">Produits ${eur(c.produits)} − charges ${eur(c.charges)}</span>
       ${c.attente > 0 ? `<span class="flag warn">${ICON.warn}<span>${eur(c.attente)} de recettes encore en attente. Sans elles, le résultat serait de <b>${eur(c.resultatSur, {sign:true})}</b>.</span></span>` : `<span class="flag good">${ICON.good}<span>Toutes les recettes prévues sont confirmées.</span></span>`}
     </div>
-    <div class="tiles">
+    <div class="tiles t-hero">
       <div class="tile"><span class="lab">Dépenses engagées</span><span class="val">${eur(c.depReal, {round:true})}</span>${meter(c.depReal, c.charges)}<span class="foot">${pc(c.depReal, c.charges)} % des ${eur(c.charges, {round:true})} prévus · ${eur(c.depPaid, {round:true})} payés</span></div>
       <div class="tile"><span class="lab">Recettes encaissées</span><span class="val">${eur(c.recPaid, {round:true})}</span>${meter(c.recPaid, c.produits, "good")}<span class="foot">${pc(c.recPaid, c.produits)} % des ${eur(c.produits, {round:true})} attendus</span></div>
       <div class="tile"><span class="lab">Coût par participant</span><span class="val">${eur(sp.part, {round:true})}</span><span class="foot">${sp.nP} participants · ${eur(sp.part / c.nights, {round:true})} par jour</span></div>
@@ -5384,7 +5716,7 @@ function vSynthese() {
   </div>
   <div class="grid2">
     <section class="card"><h2>Trésorerie</h2><p class="sub">Solde cumulé des opérations, de septembre à juin</p>${treasury()}</section>
-    <section class="card"><div class="head-row"><h2 class="h2">À surveiller</h2><a class="add" href="#alertes">Toutes les alertes (${allIssues().length})</a></div><p class="sub">Les points les plus importants du centre d'alertes</p>${issueList(allIssues(), 6)}</section>
+    <section class="card"><div class="head-row"><h2 class="h2">À surveiller</h2><a class="add" href="#alertes">Toutes les alertes (${allIssues().length})</a></div><p class="sub">Les points les plus importants du centre d'alertes${!showWk() && wkHidden() ? ` · ${wkHidden()} alerte${wkHidden() > 1 ? "s" : ""} de la semaine de l'EAT masquée${wkHidden() > 1 ? "s" : ""}` : ""}</p>${issueList(allIssues(), 6)}</section>
   </div>
   <section class="card"><h2>Coût par participant et par organisateur</h2><p class="sub">${c.people} personnes au total, réparties entre participants et organisateurs. Les dépenses « tous » sont partagées par tête, les autres reviennent au seul groupe concerné.</p>${perPerson(c)}</section>`;
 }
@@ -5456,7 +5788,7 @@ function vBudget() {
       <label class="fld" for="p-exercice">Exercice<input id="p-exercice" value="${esc(st.exercice)}" data-b="meta|settings|exercice|str"></label>
       <label class="fld" for="p-start">Date de début<input id="p-start" type="date" value="${esc(st.start)}" data-b="meta|settings|start|str"></label>
       <label class="fld" for="p-end">Date de fin<input id="p-end" type="date" value="${esc(st.end)}" data-b="meta|settings|end|str"></label>
-      <label class="fld" for="p-people">Participants<input id="p-people" inputmode="numeric" value="${esc(st.people)}" data-b="meta|settings|people|int"></label>
+      <label class="fld" for="p-people">Personnes au total (budget)<input id="p-people" inputmode="numeric" value="${esc(st.people)}" data-b="meta|settings|people|int"></label>
       <label class="fld wide" for="p-signResp">Signataire<input id="p-signResp" value="${esc(st.signResp)}" data-b="meta|settings|signResp|str"></label>
       <label class="fld wide" for="p-signRole">Fonction du signataire<input id="p-signRole" value="${esc(st.signRole)}" data-b="meta|settings|signRole|str"></label>
       <label class="fld wide" for="p-signLegal">Représentant légal<input id="p-signLegal" value="${esc(st.signLegal)}" data-b="meta|settings|signLegal|str"></label>
@@ -5477,46 +5809,49 @@ function vBudget() {
 }
 
 function hebPP(days) {
-  const total = days.reduce((s, d) => s + lineAmt(d) / Math.max(1, +d.persons || 1), 0);
+  /* une nuit par étape pour un participant : la nuit des organisateurs, quand elle est à part, n'entre pas dans cette moyenne */
+  const total = days.filter(d => !(allocOf(d) === "org" && isSplitDay(d.day))).reduce((s, d) => s + lineAmt(d) / Math.max(1, +d.persons || 1), 0);
   const sp = splitCost(calc()), r = sp.rows.find(x => x.x.id === "heb");
   return {total, part:r ? r.p : 0, org:r ? r.o : 0, split:!!r && sp.nO > 0 && Math.abs(r.p - r.o) > .5};
 }
 function hebSummary(ls) {
   if (!ls.length) return "";
   const h = hebPP(ls), tot = ls.reduce((s, d) => s + lineAmt(d), 0);
-  return `<div class="mealsum"><span><b>Moyenne par nuit</b> ${eur(h.total / ls.length)} / pers.</span>${h.split ? `<span><b>Selon « Pour qui »</b> participant ${eur(h.part)} · organisateur ${eur(h.org)}</span>` : ""}<span class="t">Hébergement par personne sur le séjour : <b>${eur(h.total)}</b> <span class="note">(${eur(tot)} au total)</span></span></div>`;
+  return `<div class="mealsum"><span><b>Moyenne par nuit</b> ${eur(h.total / Math.max(1, new Set(ls.map(d => d.day)).size))} / pers.</span>${h.split ? `<span><b>Selon « Pour qui »</b> participant ${eur(h.part)} · organisateur ${eur(h.org)}</span>` : ""}<span class="t">Hébergement par personne sur le séjour : <b>${eur(h.total)}</b> <span class="note">(${eur(tot)} au total)</span></span></div>`;
 }
 function mealSummary(ls) {
   const ms = ls.filter(isMeal); if (!ms.length) return "";
   const by = {};
   for (const l of ms) { const k = l.meal || "autre"; (by[k] ||= {n:0, pp:0}); by[k].n += +l.meals || 0; by[k].pp += (+l.meals || 0) * (+l.price || 0); }
   const tot = Object.values(by).reduce((s, v) => s + v.pp, 0);
-  return `<div class="mealsum">${Object.entries(by).map(([k, v]) => `<span><b>${MEAL[k]}</b> ${fmtIn(v.n)} repas · ${eur(v.pp)} / pers.${v.n ? ` (moy. ${eur(v.pp / v.n)})` : ""}</span>`).join("")}<span class="t">Budget repas par personne : <b>${eur(tot)}</b></span></div>`;
+  return `<div class="mealsum">${Object.entries(by).map(([k, v]) => `<span><b>${MEAL[k]}</b> ${fmtIn(v.n)} repas · ${eur(v.pp)} / pers.${v.n ? ` (moy. ${eur(v.pp / v.n)})` : ""}</span>`).join("")}<span class="t">Budget repas par personne : <b>${eur(tot)}</b> · <a class="lnk" href="#repas">détail jour par jour dans Repas</a></span></div>`;
 }
 function vHeb() {
-  const days = linesOf("heb");
+  const days = linesOf("heb"), nDays = hebDays().length;
   const c = calc();
   const tot = c.cats.heb ? c.cats.heb.prevu : 0;
   const pn = days.map(d => ({d, v:lineAmt(d) / Math.max(1, +d.persons || 1)}));
-  const avg = pn.length ? pn.reduce((s, x) => s + x.v, 0) / pn.length : 0;
+  const pnP = pn.filter(x => !(allocOf(x.d) === "org" && isSplitDay(x.d.day)));
+  const avg = pnP.length ? pnP.reduce((s, x) => s + x.v, 0) / pnP.length : 0;
   const top = pn.slice().sort((a, b) => b.v - a.v)[0];
   const booked = days.filter(d => d.booking === "reserve" || d.booking === "paye").length;
+  const nBk = days.filter(bkIn).length, nSplit = hebDays().filter(isSplitDay).length;
   const cards = days.map(d => {
     const a = lineAmt(d), p = Math.max(1, +d.persons || 1), b = c.byLine[d.id] || {eng:0, paid:0};
-    const pp = d.mode === "pp";
-    return `<article class="day" id="day-${d.id}">
-      <header><span class="j">${esc(d.day)}</span><span class="city">${esc(d.label)}</span>
-        <button class="icon-btn" data-act="delLine" data-id="${d.id}" aria-label="Supprimer l'étape ${esc(d.day)}">${ICON.x}</button></header>
+    const pp = d.mode === "pp", split = isSplitDay(d.day), tag = nightTag(d);
+    return `<article class="day ${split ? "nsplit " + (allocOf(d) === "org" ? "n-org" : "n-part") : ""}" id="day-${d.id}">
+      <header><span class="j">${esc(d.day)}</span><span class="city">${esc(d.label)}</span>${tag ? `<span class="ntag ${allocOf(d)}">${esc(tag)}</span>` : ""}
+        <button class="icon-btn" data-act="delLine" data-id="${d.id}" aria-label="Supprimer la nuit ${esc(nightName(d))}">${ICON.x}</button></header>
       <div class="two">
         <label class="fld" for="h-${d.id}-label">Ville<input id="h-${d.id}-label" value="${esc(d.label)}" data-b="lines|${d.id}|label|str"></label>
-        <label class="fld" for="h-${d.id}-date">Date<input id="h-${d.id}-date" type="date" value="${esc(d.date || "")}" data-b="lines|${d.id}|date|str"></label>
+        <label class="fld" for="h-${d.id}-date">Date<input id="h-${d.id}-date" type="date" value="${esc(d.date || "")}" data-b="lines|${d.id}|date|str">${!d.date && j0Date(d.day) ? `<small class="note">vide = ${esc(dayFmt(j0Date(d.day)))} (J0 + ${dayNum(d.day)})</small>` : d.date && j0Date(d.day) && d.date !== j0Date(d.day) ? `<small class="note" style="color:var(--warn-ink)">diffère de J0 + ${dayNum(d.day)} (${esc(dayFmt(j0Date(d.day)))})</small>` : ""}</label>
       </div>
       <div class="two">
         <label class="fld" for="h-${d.id}-hotel">Hébergement<input id="h-${d.id}-hotel" placeholder="Nom de l'hôtel, auberge…" value="${esc(d.hotel || "")}" data-b="lines|${d.id}|hotel|str"></label>
         <label class="fld" for="h-${d.id}-alloc">Pour qui<select id="h-${d.id}-alloc" data-b="lines|${d.id}|alloc|str">${Object.entries(ALLOC).map(([k, v]) => `<option value="${k}" ${allocOf(d) === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       </div>
       <div class="two">
-        <label class="fld" for="h-${d.id}-persons">Personnes<input id="h-${d.id}-persons" inputmode="numeric" value="${esc(d.persons)}" data-b="lines|${d.id}|persons|int">${roomStats(d.day).lodged && roomStats(d.day).lodged === +d.persons ? `<small class="note">repris du plan des chambres</small>` : roomStats(d.day).lodged ? `<small class="note">plan des chambres : ${roomStats(d.day).lodged}</small>` : ""}</label>
+        <label class="fld" for="h-${d.id}-persons">Personnes<input id="h-${d.id}-persons" inputmode="numeric" value="${esc(d.persons)}" data-b="lines|${d.id}|persons|int">${(L => L && L === +d.persons ? `<small class="note">repris du plan des chambres</small>` : L ? `<small class="note">plan des chambres : ${L}</small>` : "")(lodgedIn(d))}</label>
         <label class="fld" for="h-${d.id}-mode">Tarification<select id="h-${d.id}-mode" data-b="lines|${d.id}|mode|hebmode">
           <option value="forfait" ${!pp ? "selected" : ""}>Montant total</option><option value="pp" ${pp ? "selected" : ""}>Prix par personne</option></select></label>
       </div>
@@ -5524,21 +5859,23 @@ function vHeb() {
         <label class="fld" for="h-${d.id}-price">${pp ? "Prix par personne (€)" : "Montant total (€)"}<input id="h-${d.id}-price" inputmode="decimal" value="${esc(fmtIn(d.price))}" data-b="lines|${d.id}|price|num"></label>
         <label class="fld" for="h-${d.id}-booking">Réservation<select id="h-${d.id}-booking" data-b="lines|${d.id}|booking|str">${Object.entries(BOOK).map(([k, v]) => `<option value="${k}" ${d.booking === k ? "selected" : ""}>${v.l}</option>`).join("")}</select></label>
       </div>
+      <label class="tog bkt" for="h-${d.id}-bk"><input type="checkbox" id="h-${d.id}-bk" data-b="lines|${d.id}|bk|bool" ${bkIn(d) ? "checked" : ""}>Petit-déjeuner compris dans le prix</label>
       <div class="kp"><div>Total nuit<b>${eur(a)}</b></div><div>Par personne<b>${eur(a / p)}</b></div><div>Réglé<b>${eur(b.paid)}</b></div></div>
-      ${(() => { const rs = roomStats(d.day); return `<button class="add" style="align-self:flex-start" data-act="rday" data-v="${d.day}" data-scroll="1">${rs.rooms ? `Chambres : ${rs.rooms} · ${rs.lodged} / ${rs.places} places occupées` : "Préparer les chambres de cette nuit"}</button>`; })()}
+      <div class="dacts">${(() => { const rs = roomStats(d.day); return `<button class="add" data-act="rday" data-v="${d.day}" data-scroll="1">${rs.rooms ? `Chambres : ${rs.rooms} · ${rs.lodged} / ${rs.places} places occupées` : "Préparer les chambres de cette nuit"}</button>`; })()}
+        ${!split && allocOf(d) !== "org" ? `<button class="add" data-act="splitNight" data-id="${d.id}" title="Ajoute une deuxième nuit le même jour, réservée aux organisateurs (autre hôtel, autre prix)">+ Nuit séparée pour les organisateurs</button>` : ""}</div>
     </article>`;
   }).join("");
   return `
   <div class="tiles">
-    <div class="tile"><span class="lab">Total hébergement</span><span class="val">${eur(tot)}</span><span class="foot">${days.length} nuits · petit-déjeuner inclus</span></div>
-    <div class="tile hl"><span class="lab">Moyenne totale par personne</span><span class="val">${eur(hebPP(days).total)}</span><span class="foot">sur les ${days.length} nuits (somme des coûts par personne de chaque nuit)${hebPP(days).split ? ` · selon « Pour qui » : participant ${eur(hebPP(days).part, {round:true})}, organisateur ${eur(hebPP(days).org, {round:true})}` : ""}</span></div>
+    <div class="tile"><span class="lab">Total hébergement</span><span class="val">${eur(tot)}</span><span class="foot">${nDays} étape${nDays > 1 ? "s" : ""}${nSplit ? ` dont ${nSplit} avec une nuit à part pour les organisateurs` : ""} · petit-déjeuner compris pour ${nBk} nuit${nBk > 1 ? "s" : ""} sur ${days.length}</span></div>
+    <div class="tile hl"><span class="lab">Moyenne totale par personne</span><span class="val">${eur(hebPP(days).total)}</span><span class="foot">sur les ${nDays} étapes (somme des coûts par personne de chaque nuit)${hebPP(days).split ? ` · selon « Pour qui » : participant ${eur(hebPP(days).part, {round:true})}, organisateur ${eur(hebPP(days).org, {round:true})}` : ""}</span></div>
     <div class="tile"><span class="lab">Moyenne par personne et par nuit</span><span class="val">${eur(avg)}</span><span class="foot">total ${eur(tot, {round:true})} ÷ ${settings().people} personnes = ${eur(tot / Math.max(1, +settings().people || 1), {round:true})} par personne</span></div>
-    <div class="tile"><span class="lab">Nuit la plus chère</span><span class="val">${top ? eur(top.v) : "—"}</span><span class="foot">${top ? esc(top.d.day + " · " + top.d.label) : ""}</span></div>
+    <div class="tile"><span class="lab">Nuit la plus chère</span><span class="val">${top ? eur(top.v) : "—"}</span><span class="foot">${top ? esc(nightName(top.d)) : ""}</span></div>
     <div class="tile"><span class="lab">Nuits réservées</span><span class="val">${booked} / ${days.length}</span>${meter(booked, days.length, "good")}</div>
   </div>
   <section class="card">
-    <div class="head-row"><h2 class="h2">Itinéraire</h2><button class="btn sm primary" data-act="addDay">+ Ajouter une nuit</button></div>
-    <p class="sub">Colonnes : coût par personne pour chaque nuit. Le tracé magenta suit l'ordre des étapes.</p>
+    <div class="head-row"><h2 class="h2">Itinéraire</h2><span class="acts" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="whosel" for="set-j0" title="Toutes les dates des étapes, des trajets et de la semaine en découlent (J1 = J0 + 1 jour…). Une date saisie sur une nuit reste prioritaire.">Date de J0<input id="set-j0" type="date" class="in" style="width:auto" value="${esc(settings().j0 || "")}" data-b="meta|settings|j0|str"></label><button class="btn sm primary" data-act="addDay">+ Ajouter une étape</button></span></div>
+    <p class="sub">Colonnes : coût par participant pour chaque étape. Le tracé orange suit l'ordre des étapes. Une étape peut avoir une nuit séparée pour les organisateurs : bouton « + Nuit séparée pour les organisateurs » sur la fiche de la nuit.</p>
     ${routeStrip(true)}
   </section>
   <div class="days">${cards}</div>
@@ -5562,14 +5899,21 @@ function roomStats(day) {
   const over = items.filter(r => (r.occ || []).filter(x => String(x || "").trim()).length > (+r.beds || 0));
   return {rooms:items.length, places, lodged:Object.keys(seen).length, dups:[...dups], over, assigned:seen};
 }
+/* chambre → nuit (hôtel) : utile quand participants et organisateurs dorment dans deux hébergements le même soir */
+const roomNight = (day, r) => { const ns = nightsOf(day), p = primaryNight(day); return (r && r.line && ns.find(n => n.id === r.line)) || p; };
+function lodgedIn(n, items) {
+  const its = items || roomsOf(n.day), seen = new Set();
+  for (const r of its) if (!isSplitDay(n.day) || roomNight(n.day, r) === n) for (const x of (r.occ || [])) if (String(x || "").trim()) seen.add(normName(x));
+  return seen.size;
+}
 function roomsSection() {
-  const nights = linesOf("heb");
-  if (!nights.length) return "";
-  if (!UI.rday || !nights.some(n => n.day === UI.rday)) UI.rday = nights[0].day;
-  const night = nights.find(n => n.day === UI.rday), day = night.day, st = roomStats(day);
+  const days = hebDays();
+  if (!days.length) return "";
+  if (!UI.rday || !days.includes(UI.rday)) UI.rday = days[0];
+  const day = UI.rday, night = primaryNight(day), ns = nightsOf(day), split = ns.length > 1, st = roomStats(day);
   const people = knownPeople(), notLodged = people.filter(p => !st.assigned[normName(p.name)]);
-  const expected = +night.persons || 0;
-  const tabs = nights.map(n => { const s = roomStats(n.day); return `<button class="rtab ${n.day === day ? "on" : ""}" data-act="rday" data-v="${n.day}"><span class="mono">${esc(n.day)}</span> ${esc(n.label)}<small>${s.rooms ? `${s.rooms} ch. · ${s.lodged}/${s.places}` : "aucune chambre"}</small></button>`; }).join("");
+  const expected = ns.reduce((s, n) => s + (+n.persons || 0), 0);
+  const tabs = days.map(d => { const s = roomStats(d), n = primaryNight(d); return `<button class="rtab ${d === day ? "on" : ""}" data-act="rday" data-v="${d}"><span class="mono">${esc(d)}</span> ${esc(n.label)}<small>${s.rooms ? `${s.rooms} ch. · ${s.lodged}/${s.places}` : "aucune chambre"}${isSplitDay(d) ? " · 2 hébergements" : ""}</small></button>`; }).join("");
   const cards = roomsOf(day).map(r => {
     const occ = r.occ || [], beds = Math.max(0, +r.beds || 0), n = Math.max(beds, occ.length), filled = occ.filter(x => String(x || "").trim()).length;
     const slots = Array.from({length:n}, (_, i) => {
@@ -5580,19 +5924,20 @@ function roomsSection() {
       <div class="rch"><input class="in rname" id="rn-${day}-${r.id}" aria-label="Nom de la chambre" value="${esc(r.name || "")}" placeholder="N° / nom" data-room="${day}|${r.id}|name">
         <label class="rbeds" for="rb-${day}-${r.id}"><input class="in num" id="rb-${day}-${r.id}" inputmode="numeric" value="${beds}" data-room="${day}|${r.id}|beds"> pl.</label>
         <button class="icon-btn" data-act="delRoom" data-id="${day}|${r.id}" aria-label="Supprimer la chambre">${ICON.x}</button></div>
+      ${split ? `<select class="in rline" id="rl-${day}-${r.id}" aria-label="Hébergement de la chambre" data-room="${day}|${r.id}|line">${ns.map(n => `<option value="${n.id}" ${roomNight(day, r) === n ? "selected" : ""}>${esc(nightTag(n))}${n.hotel ? " · " + esc(n.hotel) : ""}</option>`).join("")}</select>` : ""}
       <div class="slots">${slots || `<span class="note">Indique le nombre de places.</span>`}</div>
       <div class="rcf">${filled} / ${beds} ${filled > beds ? "· trop de personnes" : filled === beds && beds ? "· complète" : ""}</div>
     </div>`;
   }).join("");
-  const prev = nights[nights.findIndex(n => n.day === day) - 1];
+  const pd = days[days.indexOf(day) - 1], prev = pd ? primaryNight(pd) : null;
   return `<section class="card" id="rooms-card">
     <div class="head-row"><h2 class="h2">Chambres par nuit</h2>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${prev ? `<button class="btn sm" data-act="copyRooms" data-v="${prev.day}">Copier ${esc(prev.day)} (${esc(prev.label)})</button>` : ""}<button class="btn sm primary" data-act="addRoom">+ Ajouter une chambre</button></div></div>
-    <p class="sub">Pour chaque nuit, crée les chambres, indique le nombre de places et choisis les occupants : clique dans une place et tape quelques lettres. Seules les personnes pas encore placées cette nuit sont proposées.</p>
+    <p class="sub">Pour chaque nuit, crée les chambres, indique le nombre de places et choisis les occupants : clique dans une place et tape quelques lettres. Seules les personnes pas encore placées cette nuit sont proposées.${split ? " Ce soir-là, participants et organisateurs dorment dans deux hébergements : choisis l'hébergement de chaque chambre." : ""}</p>
     <div class="rsearch"><label for="rsearch" class="eyebrow">Trouver une personne</label><input id="rsearch" type="search" autocomplete="off" placeholder="Tape un prénom, un nom ou un équipage…" value="${esc(UI.rsearch || "")}"><div id="rsearch-out">${whereSleeps(UI.rsearch || "")}</div></div>
     <div class="rtabs">${tabs}</div>
     <div class="tiles" style="margin:12px 0">
-      <div class="tile"><span class="lab">${esc(day)} · ${esc(night.label)}${night.hotel ? " · " + esc(night.hotel) : ""}</span><span class="val">${st.rooms} chambre${st.rooms > 1 ? "s" : ""}</span><span class="foot">${st.places} places au total</span></div>
+      <div class="tile"><span class="lab">${esc(day)} · ${esc(night.label)}${nightPlaces(day) !== night.label ? " · " + esc(nightPlaces(day)) : ""}</span><span class="val">${st.rooms} chambre${st.rooms > 1 ? "s" : ""}</span><span class="foot">${st.places} places au total</span></div>
       <div class="tile"><span class="lab">Personnes logées</span><span class="val">${st.lodged}${expected ? " / " + expected : ""}</span>${expected ? meter(st.lodged, expected, "good") : ""}<span class="foot">${expected ? `${expected} personnes prévues cette nuit (budget hébergement)` : ""}</span></div>
       <div class="tile"><span class="lab">Places libres</span><span class="val">${Math.max(0, st.places - st.lodged)}</span><span class="foot">${st.places < expected ? `il manque ${expected - st.places} place${expected - st.places > 1 ? "s" : ""}` : "assez de places"}</span></div>
     </div>
@@ -5605,17 +5950,15 @@ function roomsSection() {
 }
 async function saveRooms(day, items) {
   await saveDoc("rooms", day, {day, items});
-  /* le budget hébergement reprend le nombre de personnes logées dans le plan des chambres */
-  const seen = new Set(); for (const r of items) for (const x of (r.occ || [])) if (String(x || "").trim()) seen.add(normName(x));
-  const h = linesOf("heb").find(n => n.day === day);
-  if (h && seen.size && +h.persons !== seen.size) saveDoc("lines", h.id, {...S.lines[h.id], persons:seen.size, personsFrom:"rooms"});
+  /* le budget hébergement reprend le nombre de personnes logées dans le plan des chambres (nuit par nuit si l'étape a deux hébergements) */
+  for (const h of nightsOf(day)) { const n = lodgedIn(h, items); if (n && +h.persons !== n) saveDoc("lines", h.id, {...S.lines[h.id], persons:n, personsFrom:"rooms"}); }
 }
 function emptyDraft(type = "depense") {
   const kindCats = CATS.filter(x => x.kind === (type === "depense" ? "charge" : "produit")).map(x => x.id);
   const first = sorted(S.lines).find(l => kindCats.includes(l.cat));
   return {type, date:todayISO(), lineId:first ? first.id : "", label:"", amount:"", who:"", method:"Virement", ref:"", status:"paye", crewId:"", piece:"Facture", url:"", just:""};
 }
-function lineName(l) { return l ? (l.cat === "heb" ? `${l.day} · ${l.label}` : l.label) : "—"; }
+function lineName(l) { return l ? (l.cat === "heb" ? `${l.day} · ${l.label}${nightTag(l) ? " · " + nightTag(l).toLowerCase() : ""}` : l.label) : "—"; }
 function vSaisie() {
   if (!UI.draft) UI.draft = emptyDraft();
   const d = UI.draft, isDep = d.type === "depense";
@@ -5795,7 +6138,7 @@ function travelUnits() {
   return u;
 }
 const legsSorted = () => sorted(S.legs, (a, b) => (legDate(a) || "9").localeCompare(legDate(b) || "9") || (a.order ?? 0) - (b.order ?? 0));
-function legDate(l) { if (l.date) return l.date; const h = linesOf("heb").find(d => d.day === l.day); return h && h.date ? h.date : ""; }
+function legDate(l) { return l.date || dayDate(l.day); }
 const assignOf = (leg, u) => { const a = leg.assign && leg.assign[u.key]; return a != null && a !== "" ? a : u.def; };
 function assignLabel(a, u) {
   if (a === "own") return u && u.plane ? `Son avion (${u.plane})` : "Son avion";
@@ -5859,8 +6202,56 @@ function legCard(leg, units) {
     ${leg.note ? `<div class="note"><b>Note :</b> ${esc(leg.note)}</div>` : ""}
   </article>`;
 }
+/* --- proposition de répartition : remplit les « moyen non défini » et vide les véhicules surchargés --- */
+function travelPlan(onlyDay) {
+  const units = travelUnits(), vs = vehicles(), changes = [], left = [], last = {};
+  const cap = k => { const v = vs.find(v => "veh:" + v.id === k); return v ? +v.seats || 0 : 0; };
+  for (const l of legsSorted()) {
+    const b = legBoard(l, units), use = onlyDay == null || l.day === onlyDay, now = {};
+    for (const u of units) now[u.key] = assignOf(l, u);
+    if (use) {
+      const occ = {}; for (const v of vs) occ["veh:" + v.id] = (b.groups["veh:" + v.id] || []).slice();
+      const load = k => occ[k].reduce((s, u) => s + u.n, 0), hasOrg = k => occ[k].some(u => u.kind === "org");
+      const ground = k => { const v = vs.find(v => "veh:" + v.id === k); return !v || v.type !== "avion"; };   /* on ne propose pas d'avion : il faut un pilote prévu */
+      const fits = (u, not) => Object.keys(occ).filter(k => k !== not && (ground(k) || u.def === k) && cap(k) - load(k) >= u.n && (u.kind === "org" || hasOrg(k)));
+      const best = (u, not) => { const c = fits(u, not); if (!c.length) return ""; if (last[u.key] && c.includes(last[u.key])) return last[u.key]; return c.sort((a, z) => (hasOrg(z) - hasOrg(a)) || ((cap(z) - load(z)) - (cap(a) - load(a))))[0]; };   /* d'abord une voiture qui a déjà un conducteur : moins de voitures sur la route */
+      const move = (u, to, why) => { const fr = now[u.key]; if (fr && occ[fr]) occ[fr] = occ[fr].filter(x => x !== u); occ[to].push(u); now[u.key] = to; changes.push({lid:l.id, key:u.key, name:u.name, from:fr, to, why}); };
+      /* 1. véhicules trop chargés : on garde un organisateur au volant, on déplace les autres en partant des derniers */
+      for (const k of Object.keys(occ)) {
+        const c = cap(k); if (!c || load(k) <= c) continue;
+        const drv = occ[k].find(u => u.kind === "org");
+        for (const u of occ[k].slice().reverse()) { if (load(k) <= c) break; if (u === drv) continue; const to = best(u, k); if (to) move(u, to, "surcharge"); }
+        if (load(k) > c) left.push(`${l.day || ""} ${l.from || "?"} → ${l.to || "?"} : ${vehLabel(k.slice(4))} reste surchargé (${load(k)} pour ${c} places)`);
+      }
+      /* 2. moyen non défini : la voiture prise au trajet précédent, sinon celle qui a le plus de places libres */
+      for (const u of b.undef) { const to = best(u); if (to) move(u, to, "non défini"); else left.push(`${l.day || ""} ${l.from || "?"} → ${l.to || "?"} : pas de place libre pour ${u.name}`); }
+    }
+    for (const u of units) if (now[u.key] && now[u.key].startsWith("veh:")) last[u.key] = now[u.key];
+  }
+  return {changes, left};
+}
+function travelPlanBox(onlyDay) {
+  const m = $("#modal"), p = travelPlan(onlyDay), byLeg = {};
+  for (const c of p.changes) (byLeg[c.lid] ||= []).push(c);
+  const lbl = (a, key) => assignLabel(a, travelUnits().find(u => u.key === key));
+  const list = Object.entries(byLeg).map(([lid, cs]) => { const l = S.legs[lid] || {}; return `<div class="tp-leg"><div class="tp-h"><span class="mono">${esc(l.day || "")}</span> ${esc(l.from || "?")} ${ARROW} ${esc(l.to || "?")}${l.dep ? ` <span class="note">${esc(l.dep)}</span>` : ""}</div>${cs.map(c => `<div class="tp-r"><b>${esc(c.name)}</b><span class="note">${c.from ? esc(lbl(c.from, c.key)) : "non défini"}</span>${ARROW}<span>${esc(lbl(c.to, c.key))}</span>${c.why === "surcharge" ? `<span class="chip warn">surcharge</span>` : ""}</div>`).join("")}</div>`; }).join("");
+  m.innerHTML = `<div class="scrim"><div class="dlg wide" role="dialog" aria-modal="true" aria-label="Proposition de répartition"><h2 class="h2" style="margin:0 0 6px">Proposition de répartition${onlyDay ? " · " + esc(onlyDay) : ""}</h2>
+    <p class="note" style="margin:0 0 12px">Chaque personne sans moyen défini reprend la voiture du trajet précédent, sinon celle qui a le plus de places libres. Dans un véhicule trop chargé, le conducteur reste et les autres passent dans une voiture qui a de la place. Rien n'est enregistré avant « Appliquer ».</p>
+    ${list || `<div class="empty"><b>Rien à changer</b>Tout le monde a un moyen de transport et aucun véhicule n'est trop chargé.</div>`}
+    ${p.left.length ? `<div class="flag warn" style="margin-top:10px">${ICON.warn}<span>Reste à régler à la main : ${p.left.map(esc).join(" ; ")}. Ajoute un véhicule ou un voyage dans l'onglet Voitures.</span></div>` : ""}
+    <div class="row" style="margin-top:16px"><button class="btn ghost" data-tp="0">Annuler</button>${p.changes.length ? `<button class="btn primary" data-tp="1">Appliquer ${p.changes.length} changement${p.changes.length > 1 ? "s" : ""}</button>` : ""}</div></div></div>`;
+  m.onclick = async e => {
+    const b = e.target.closest("[data-tp]"); if (!b) { if (e.target.classList.contains("scrim")) m.innerHTML = ""; return; }
+    if (b.dataset.tp === "1") {
+      for (const [lid, cs] of Object.entries(byLeg)) { const leg = S.legs[lid]; if (!leg) continue; const assign = {...(leg.assign || {})}; for (const c of cs) assign[c.key] = c.to; await saveDoc("legs", lid, {...leg, assign}); }
+      uiSnd("ok"); toast(`${p.changes.length} affectation${p.changes.length > 1 ? "s" : ""} mise${p.changes.length > 1 ? "s" : ""} à jour.`);
+    }
+    m.innerHTML = "";
+  };
+  const f = m.querySelector("[data-tp='1']") || m.querySelector("[data-tp]"); if (f) f.focus();
+}
 /* ---------- services & planning véhicules ---------- */
-const SVC_ST = {a_prevoir:{l:"À organiser", k:"warn"}, prevu:{l:"Prévu", k:"info"}, fait:{l:"Fait", k:"good"}};
+const SVC_ST ={a_prevoir:{l:"À organiser", k:"warn"}, prevu:{l:"Prévu", k:"info"}, fait:{l:"Fait", k:"good"}};
 const dayNum = d => { const m = /^J(\d+)$/.exec(d || ""); return m ? +m[1] : 99; };
 function dayList() {
   const set = new Set();
@@ -5869,8 +6260,20 @@ function dayList() {
   Object.values(S.services).forEach(s => s.day && set.add(s.day));
   return [...set].sort((a, b) => dayNum(a) - dayNum(b));
 }
-function dayDate(day) { const h = linesOf("heb").find(d => d.day === day); return h && h.date ? h.date : ""; }
-const dayCity = day => { const h = linesOf("heb").find(d => d.day === day); return h ? h.label : ""; };
+/* une étape (J0, J1…) peut avoir deux nuits : une pour les participants, une pour les organisateurs */
+function hebDays() { return [...new Set(linesOf("heb").map(n => n.day).filter(Boolean))]; }
+function nightsOf(day) { return linesOf("heb").filter(n => n.day === day); }
+function primaryNight(day) { const ns = nightsOf(day); return ns.find(n => allocOf(n) !== "org") || ns[0] || null; }
+const isSplitDay = day => nightsOf(day).length > 1;
+const NIGHT_TAG = {all:"Tout le monde", part:"Participants", org:"Organisateurs"};
+const nightTag = n => isSplitDay(n.day) ? NIGHT_TAG[allocOf(n)] || "" : "";
+const nightName = n => `${n.day} ${n.label}${nightTag(n) ? " · " + nightTag(n).toLowerCase() : ""}`;
+const bkIn = n => !!n && n.bk !== false;   /* petit-déjeuner compris (oui par défaut) */
+const nightPlaces = day => isSplitDay(day) ? nightsOf(day).map(n => nightTag(n) + (n.hotel ? " : " + n.hotel : "")).join(" / ") : nightsOf(day).map(n => n.hotel || n.label).join(" · ");
+/* date d'un jour : celle de la nuit si elle est saisie, sinon J0 + numéro du jour (réglage « Date de J0 ») */
+const j0Date = day => { const j0 = settings().j0, n = dayNum(day); return j0 && n < 99 ? addDays(j0, n) : ""; };
+function dayDate(day) { const h = nightsOf(day).find(d => d.date); return h ? h.date : j0Date(day); }
+const dayCity = day => { const h = primaryNight(day); return h ? h.label : ""; };
 const svcDate = s => s.date || dayDate(s.day);
 const servicesSorted = () => sorted(S.services, (a, b) => dayNum(a.day) - dayNum(b.day) || (a.dep || "99").localeCompare(b.dep || "99") || (a.order ?? 0) - (b.order ?? 0));
 const tmin = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; };
@@ -5924,8 +6327,7 @@ function programme(legs) {
     const items = [
       ...dl.map(l => ({t:l.dep || "", html:`<div class="pi grp"><span class="tm">${esc(hm(l.dep, l.arr))}</span><span class="tag g">Trajet groupe</span><span class="what">${esc(l.from || "?")} → ${esc(l.to || "?")}</span></div>`})),
       ...ds.map(s => ({t:s.dep || "", html:`<div class="pi srv"><span class="tm">${esc(hm(s.dep, s.arr))}</span><span class="tag s">Service</span><span class="what"><b>${esc(s.purpose || "Service")}</b>${s.place ? " · " + esc(s.place) : ""}</span>${svcChip(s)}
-        <div class="pi-sel"><select class="in ${s.driver ? "" : "miss"}" id="p-${s.id}-driver" aria-label="Conducteur" data-b="services|${s.id}|driver|str"><option value="">Conducteur ?</option>${sorted(S.orgs).map(o => `<option value="${o.id}" ${s.driver === o.id ? "selected" : ""}>${esc(o.name || "Organisateur")}</option>`).join("")}</select>
-        <select class="in ${s.veh ? "" : "miss"}" id="p-${s.id}-veh" aria-label="Véhicule" data-b="services|${s.id}|veh|str"><option value="">Véhicule ?</option>${vehicles().map(v => `<option value="${v.id}" ${s.veh === v.id ? "selected" : ""}>${esc(v.name)}</option>`).join("")}</select></div></div>`})),
+        <div class="pi-who"><span class="${s.driver ? "" : "miss-t"}">${s.driver ? esc(orgName(s.driver)) : "conducteur ?"}</span> · <span class="${s.veh ? "" : "miss-t"}">${s.veh ? esc(vehLabel(s.veh)) : "véhicule ?"}</span><button class="lnk" data-act="mvTab" data-v="services">modifier dans Services</button></div></div>`})),
     ].sort((a, b) => (a.t || "99").localeCompare(b.t || "99"));
     return `<div class="pd"><div class="pdh"><span class="j">${esc(d)}</span><span class="dt">${date ? esc(dayFmt(date)) : "date à définir"}</span><span class="city">${esc(dayCity(d))}</span></div>${items.map(i => i.html).join("") || `<div class="note">Rien de prévu.</div>`}</div>`;
   }).join("")}</div>`;
@@ -5987,8 +6389,14 @@ function servicesEditor() {
 }
 function vMoves() {
   const legs = legsSorted(), units = travelUnits(), vs = vehicles();
-  const probs = travelIssues();
+  const probs = travelIssues(), wk = showWk();
   const ppl = units.reduce((s, u) => s + u.n, 0);
+  const mvDays = [...new Set(legs.map(l => l.day).filter(Boolean))].sort((a, b) => dayNum(a) - dayNum(b));
+  if (UI.mvDay && !mvDays.includes(UI.mvDay)) UI.mvDay = "";
+  const legsV = UI.mvDay ? legs.filter(l => l.day === UI.mvDay) : legs;
+  const dayTabs = mvDays.length > 1 ? `<div class="rtabs mvdays" role="group" aria-label="Filtrer par jour"><button class="rtab ${UI.mvDay ? "" : "on"}" data-act="mvDay" data-v="" aria-pressed="${!UI.mvDay}"><span class="mono">Tous</span>${legs.length} trajets</button>${mvDays.map(d => { const n = legs.filter(l => l.day === d).length, w = legs.filter(l => l.day === d && legProblems(l, units).length).length; return `<button class="rtab ${UI.mvDay === d ? "on" : ""}" data-act="mvDay" data-v="${d}" aria-pressed="${UI.mvDay === d}"><span class="mono">${esc(d)}</span>${esc(dayCity(d) || "")}<small>${n} trajet${n > 1 ? "s" : ""}${w ? ` · ${w} à revoir` : ""}</small></button>`; }).join("")}</div>` : "";
+  const planBtn = legs.length && vs.length ? `<button class="btn sm" data-act="travelPlan" data-v="${esc(UI.mvDay || "")}" title="Remplit les moyens non définis et vide les véhicules surchargés ; tu vois la proposition avant de l'appliquer">Proposer une répartition${UI.mvDay ? " · " + esc(UI.mvDay) : ""}</button>` : "";
+  const hiddenNote = n => n ? `<div class="wkhid">${ICON.warn}<span>${n} point${n > 1 ? "s" : ""} à régler masqué${n > 1 ? "s" : ""} : ce sont des alertes de la semaine de l'EAT.</span>${wkToggle()}</div>` : "";
   const orgSeats = vs.reduce((s, v) => s + (+v.seats || 0), 0);
   if (UI.who && !units.some(u => u.key === UI.who)) UI.who = "";
   const who = units.find(u => u.key === UI.who);
@@ -6002,14 +6410,14 @@ function vMoves() {
     return opts.map(([v, l]) => `<option value="${v}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("");
   };
   const matrix = legs.length && units.length ? `<div class="scroll"><table class="tbl mx">
-    <thead><tr><th>Qui</th>${legs.map(l => `<th><span class="mono">${esc(l.day || "")}</span><br>${esc(l.from || "?")} → ${esc(l.to || "?")}</th>`).join("")}</tr></thead>
-    <tbody>${units.map(u => `<tr><td class="who-cell"><span class="typ ${u.kind === "crew" ? "c" : "o"}"></span><b>${esc(u.name)}</b><div class="note">${u.kind === "crew" ? `Équipage${u.n ? " · " + u.n + " pers." : ""}` : "Organisateur"}</div></td>${legs.map(l => {
+    <thead><tr><th>Qui</th><th class="mx-all">Tous les trajets</th>${legsV.map(l => { const pv = legs[legs.indexOf(l) - 1]; return `<th><span class="mono">${esc(l.day || "")}</span><br>${esc(l.from || "?")} → ${esc(l.to || "?")}${pv ? `<button class="lnk mx-prev" data-act="asgPrev" data-id="${l.id}" title="Reprend pour ce trajet les choix du trajet précédent (${esc(pv.from || "?")} → ${esc(pv.to || "?")})">comme le précédent</button>` : ""}</th>`; }).join("")}</tr></thead>
+    <tbody>${units.map(u => `<tr><td class="who-cell"><span class="typ ${u.kind === "crew" ? "c" : "o"}"></span><b>${esc(u.name)}</b><div class="note">${u.kind === "crew" ? `Équipage${u.n ? " · " + u.n + " pers." : ""}` : "Organisateur"}</div></td><td class="mx-all"><select class="in asg" id="aa-${u.key.replace(":", "_")}" data-asgall="${u.key}" aria-label="${esc(u.name)} : même moyen sur ${UI.mvDay ? "tous les trajets de " + esc(UI.mvDay) : "tous les trajets"}"><option value="~">Appliquer partout…</option>${unitOpts("~", u)}</select></td>${legsV.map(l => {
       const ov = l.assign && l.assign[u.key] ? l.assign[u.key] : "";
       return `<td><select class="in asg ${ov ? "set" : ""}" id="a-${l.id}-${u.key.replace(":", "_")}" data-asg="${l.id}|${u.key}" aria-label="${esc(u.name)} – ${esc(l.from)} vers ${esc(l.to)}">${unitOpts(ov, u)}</select></td>`;
     }).join("")}</tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>Rien à planifier</b>Ajoute des trajets et des équipages ou organisateurs.</div>`;
   const legRows = legs.map(l => `<div class="lr">
       <input class="in" id="g-${l.id}-day" aria-label="Jour" value="${esc(l.day || "")}" placeholder="J1" data-b="legs|${l.id}|day|str">
-      <input class="in" id="g-${l.id}-date" type="date" aria-label="Date" value="${esc(l.date || "")}" data-b="legs|${l.id}|date|str" title="${l.date ? "" : legDate(l) ? "Date reprise de l'hébergement : " + fmtDate(legDate(l)) : ""}">
+      <input class="in" id="g-${l.id}-date" type="date" aria-label="Date" value="${esc(l.date || "")}" data-b="legs|${l.id}|date|str" title="${l.date ? "" : legDate(l) ? "Date de l'étape : " + fmtDate(legDate(l)) : ""}">
       <input class="in" id="g-${l.id}-from" aria-label="Départ" value="${esc(l.from || "")}" placeholder="Départ" data-b="legs|${l.id}|from|str">
       <input class="in" id="g-${l.id}-to" aria-label="Arrivée" value="${esc(l.to || "")}" placeholder="Arrivée" data-b="legs|${l.id}|to|str">
       <input class="in" id="g-${l.id}-dep" type="time" aria-label="Heure de départ" value="${esc(l.dep || "")}" data-b="legs|${l.id}|dep|str">
@@ -6027,15 +6435,15 @@ function vMoves() {
   return `
   <div class="tiles">
     <div class="tile"><span class="lab">Trajets planifiés</span><span class="val">${legs.length}</span><span class="foot">${legs.filter(l => legDate(l)).length} avec une date</span></div>
-    <div class="tile"><span class="lab">À transporter</span><span class="val">${ppl}</span><span class="foot">${units.filter(u => u.kind === "crew").length} équipages · ${units.filter(u => u.kind === "org").length} organisateurs</span></div>
+    <div class="tile"><span class="lab">À transporter</span><span class="val">${ppl}</span><span class="foot">${units.filter(u => u.kind === "crew").length} équipages · ${units.filter(u => u.kind === "org").length} organisateurs${units.some(u => u.kind === "crew" && !u.n) ? ` · ${units.filter(u => u.kind === "crew" && !u.n).length} équipage${units.filter(u => u.kind === "crew" && !u.n).length > 1 ? "s" : ""} sans effectif` : ""}</span></div>
     <div class="tile"><span class="lab">Trajets de service</span><span class="val">${Object.keys(S.services).length}</span><span class="foot">${Object.values(S.services).filter(x => !x.driver).length} sans conducteur · ${orgSeats} places dans ${vs.length} véhicules</span></div>
-    <div class="tile"><span class="lab">Points à régler</span><span class="val">${probs.length}</span><span class="foot">${probs.filter(p => p.k === "crit").length} véhicule${probs.filter(p => p.k === "crit").length > 1 ? "s" : ""} surchargé${probs.filter(p => p.k === "crit").length > 1 ? "s" : ""} · ${probs.filter(p => p.k === "warn").length} trajet${probs.filter(p => p.k === "warn").length > 1 ? "s" : ""} incomplet${probs.filter(p => p.k === "warn").length > 1 ? "s" : ""}</span></div>
+    ${wk ? `<div class="tile"><span class="lab">Points à régler</span><span class="val">${probs.length}</span><span class="foot">${probs.filter(p => p.k === "crit").length} véhicule${probs.filter(p => p.k === "crit").length > 1 ? "s" : ""} surchargé${probs.filter(p => p.k === "crit").length > 1 ? "s" : ""} · ${probs.filter(p => p.k === "warn").length} trajet${probs.filter(p => p.k === "warn").length > 1 ? "s" : ""} incomplet${probs.filter(p => p.k === "warn").length > 1 ? "s" : ""}</span></div>` : ""}
   </div>
-  <div class="mvtabs" role="tablist" aria-label="Parties des déplacements">${Object.entries(MV_TABS).map(([k, l]) => { const n = k === "voitures" ? carIssues().length : k === "planning" ? probs.length : 0; return `<button data-act="mvTab" data-v="${k}" aria-pressed="${mv === k}">${l}${n ? `<span class="nb">${n}</span>` : ""}</button>`; }).join("")}</div>
+  <div class="mvtabs" role="tablist" aria-label="Parties des déplacements">${Object.entries(MV_TABS).map(([k, l]) => { const n = !wk ? 0 : k === "voitures" ? carIssues().length : k === "planning" ? probs.length : 0; return `<button data-act="mvTab" data-v="${k}" aria-pressed="${mv === k}">${l}${n ? `<span class="nb">${n}</span>` : ""}</button>`; }).join("")}</div>
   ${mv === "planning" ? `<section class="card">
     <div class="head-row"><h2 class="h2">Planning</h2>
-      <span class="rstyle">${Object.entries({trajets:"Par trajet", jour:"Jour par jour", vehicules:"Par véhicule"}).map(([k, l]) => `<button class="rs ${pm === k ? "on" : ""}" data-act="planMode" data-v="${k}" aria-pressed="${pm === k}">${l}</button>`).join("")}</span></div>
-    ${pm === "trajets" ? `<div class="head-row" style="margin-bottom:8px"><p class="sub" style="margin:0">Chaque carte est un trajet : quand, d'où, vers où, et qui voyage dans quel véhicule.</p>
+      <span class="acts" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${planBtn}<span class="rstyle">${Object.entries({trajets:"Par trajet", jour:"Jour par jour", vehicules:"Par véhicule"}).map(([k, l]) => `<button class="rs ${pm === k ? "on" : ""}" data-act="planMode" data-v="${k}" aria-pressed="${pm === k}">${l}</button>`).join("")}</span></span></div>
+    ${pm === "trajets" ? `${who ? "" : dayTabs}<div class="head-row" style="margin-bottom:8px"><p class="sub" style="margin:0">Chaque carte est un trajet : quand, d'où, vers où, et qui voyage dans quel véhicule.</p>
       <label class="whosel" for="who">Où est qui ?<select id="who" data-who="1"><option value="">Tout le monde</option>${units.map(u => `<option value="${u.key}" ${UI.who === u.key ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select></label></div>
     ${who ? `<div class="itin">${[
       ...legs.map(l => { const a = assignOf(l, who), b = legBoard(l, units); const mates = a && a.startsWith("veh:") ? (b.groups[a] || []).filter(x => x.key !== who.key).map(x => x.name) : []; const d = legDate(l);
@@ -6043,10 +6451,10 @@ function vMoves() {
       ...(who.kind === "org" ? servicesSorted().filter(x => x.driver === who.id).map(x => { const d = svcDate(x);
         return {k:dayNum(x.day) * 10000 + (tmin(x.dep) ?? 9999), h:`<div class="it svc"><span class="mono j">${esc(x.day || "")}</span><span class="d">${d ? esc(dayFmt(d)) : "date à définir"} · ${esc(hm(x.dep, x.arr))}</span><span class="ft"><span class="tag s">Service</span> ${esc(x.purpose || "Service")}${x.place ? " · " + esc(x.place) : ""}</span><span class="v">${x.veh ? esc(vehLabel(x.veh)) : "véhicule ?"}</span><span class="note">conducteur</span></div>`}; }) : []),
     ].sort((a, b) => a.k - b.k).map(x => x.h).join("") || `<div class="empty"><b>Aucun trajet</b>Ajoute des trajets ci-dessous.</div>`}</div>`
-      : legs.length ? `<div class="board">${legs.map(l => legCard(l, units)).join("")}</div>` : `<div class="empty"><b>Aucun trajet</b>Ajoute un premier trajet ci-dessous.</div>`}` : pm === "jour" ? `<p class="sub">Les trajets du groupe et les services (courses, nourriture, matériel…) de chaque journée, dans l'ordre horaire.</p>${programme(legs)}`
+      : legs.length ? `<div class="board">${legsV.map(l => legCard(l, units)).join("")}</div>` : `<div class="empty"><b>Aucun trajet</b>Ajoute un premier trajet ci-dessous.</div>`}` : pm === "jour" ? `<p class="sub">Les trajets du groupe et les services (courses, nourriture, matériel…) de chaque journée, dans l'ordre horaire.</p>${programme(legs)}`
       : `<p class="sub">Ce que fait chaque véhicule, jour par jour, puis heure par heure. En rouge : deux usages qui se chevauchent.</p>${vehiclePlanning()}`}
   </section>
-  ${probs.length ? `<ul class="alerts">${probs.map(p => `<li class="${p.k}">${ICON[p.k]}<div><div class="t">${esc(p.t)}</div><div class="d">${esc(p.d)}</div></div></li>`).join("")}</ul>` : ""}` : ""}
+  ${!wk ? hiddenNote(probs.length) : probs.length ? `<ul class="alerts">${probs.map(p => `<li class="${p.k}">${ICON[p.k]}<div><div class="t">${esc(p.t)}</div><div class="d">${esc(p.d)}</div></div></li>`).join("")}</ul>` : ""}` : ""}
   ${mv === "voitures" ? carsSection() : ""}
   ${mv === "services" ? `<section class="card">
     <div class="head-row"><h2 class="h2">Trajets de service</h2></div>
@@ -6055,12 +6463,13 @@ function vMoves() {
   </section>` : ""}
   ${mv === "trajets" ? `<section class="card">
       <div class="head-row"><h2 class="h2">Trajets</h2><button class="btn sm primary" data-act="addLeg">+ Ajouter un trajet</button></div>
-      <p class="sub">Si la date est vide, on reprend celle de la nuit d'hébergement du même jour.</p>
+      <p class="sub">Laisse la date vide : elle suit la date de l'étape (J0 + numéro du jour, ou la date de la nuit). Ne la remplis que pour un trajet décalé.</p>
       <div class="scroll"><div class="legs-ed"><div class="lr hd"><span>Jour</span><span>Date</span><span>Départ</span><span>Arrivée</span><span>Décollage</span><span>Arrivée</span><span>Note</span><span></span></div>${legRows || `<div class="note" style="padding:10px">Aucun trajet.</div>`}</div></div>
     </section>
   <section class="card">
-    <div class="head-row"><h2 class="h2">Qui voyage avec quoi</h2></div>
-    <p class="sub">Par défaut, un équipage vole dans son avion et un organisateur utilise son « moyen habituel » (onglet Organisateurs). Change une case pour un trajet précis ; elle passe en bleu.</p>
+    <div class="head-row"><h2 class="h2">Qui voyage avec quoi</h2>${planBtn}</div>
+    <p class="sub">Par défaut, un équipage vole dans son avion et un organisateur utilise son « moyen habituel » (onglet Organisateurs). Change une case pour un trajet précis ; elle passe en bleu. La colonne « Tous les trajets » change une ligne d'un coup ; « comme le précédent » recopie la colonne d'avant.</p>
+    ${dayTabs}
     ${matrix}
   </section>` : ""}
   ${mv === "vehicules" ? `<section class="card">
@@ -6070,11 +6479,17 @@ function vMoves() {
     </section>` : ""}`;
 }
 
+/* nuits d'un organisateur : les nuits où il a une chambre ; s'il n'y a pas encore de plan, les nuits « Tout le monde » ou « Organisateurs » */
+function orgNights(o) {
+  const k = normName(o.name); let n = 0;
+  for (const d of hebDays()) { const st = roomStats(d); if (st.rooms && k) { if (st.assigned[k]) n++; } else if (nightsOf(d).some(x => allocOf(x) !== "part")) n++; }
+  return n;
+}
 function transportOptions() {
   return [...vehicles().map(v => v.name), "Avec un équipage", "Autre"];
 }
 function vOrgs() {
-  const orgs = sorted(S.orgs), opts = transportOptions(), nights = linesOf("heb").length || 7;
+  const orgs = sorted(S.orgs), opts = transportOptions(), nights = hebDays().length || 7;
   const groups = {};
   for (const o of orgs) if (o.transport) (groups[o.transport] ||= []).push(o.name || "?");
   const rows = orgs.map(o => `<div class="strip org">
@@ -6082,7 +6497,7 @@ function vOrgs() {
       <div class="nm"><input class="in" id="o-${o.id}-name" aria-label="Nom" placeholder="Prénom Nom" value="${esc(o.name)}" data-b="orgs|${o.id}|name|str"></div>
       <label class="mini" for="o-${o.id}-role">Rôle<input class="in" id="o-${o.id}-role" list="roles" value="${esc(o.role || "")}" placeholder="Rôle" data-b="orgs|${o.id}|role|str"></label>
       <label class="mini" for="o-${o.id}-transport">Déplacement<select class="in" id="o-${o.id}-transport" data-b="orgs|${o.id}|transport|str"><option value="">—</option>${opts.map(t => `<option ${o.transport === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
-      <label class="mini" for="o-${o.id}-nights">Nuits<input class="in num" id="o-${o.id}-nights" inputmode="numeric" value="${esc(o.nights ?? nights)}" data-b="orgs|${o.id}|nights|int"></label>
+      <label class="mini" title="Calculé depuis l'hébergement : les nuits où cette personne a une chambre (ou, sans plan des chambres, les nuits prévues pour tout le monde ou les organisateurs).">Nuits<b class="ro-v">${orgNights(o)} / ${nights}</b></label>
       <label class="mini" for="o-${o.id}-note">Note<input class="in" id="o-${o.id}-note" value="${esc(o.note || "")}" placeholder="Contact, mission…" data-b="orgs|${o.id}|note|str"></label>
       <div class="acts"><button class="icon-btn" data-act="delOrg" data-id="${o.id}" aria-label="Retirer ${esc(o.name)}">${ICON.x}</button></div>
       <div class="org-x">
@@ -6094,12 +6509,12 @@ function vOrgs() {
         ${SB ? (a => a ? `<span class="chip good" title="Compte lié dans Comptes et droits">compte : ${esc(a.email || a.name || "")}</span>` : "")(PROFILES.find(x => x.org_id === o.id)) : ""}
       </div>
     </div>`).join("");
-  const partial = orgs.filter(o => (o.nights ?? nights) < nights).length;
+  const partial = orgs.filter(o => orgNights(o) < nights).length;
   return `
   
   <section class="card">
     <div class="head-row"><h2 class="h2">Organisateurs</h2><button class="btn sm primary" data-act="addOrg">+ Ajouter un organisateur</button></div>
-    <p class="sub">L'équipe qui encadre le raid : rôle, moyen de déplacement et nombre de nuits sur place.${partial ? ` ${partial} organisateur${partial > 1 ? "s" : ""} ne fai${partial > 1 ? "ont" : "t"} pas tout le séjour.` : ""}</p>
+    <p class="sub">L'équipe qui encadre le raid : rôle et moyen de déplacement. Le nombre de nuits se calcule depuis l'hébergement (plan des chambres).${partial ? ` ${partial} organisateur${partial > 1 ? "s" : ""} ne fai${partial > 1 ? "ont" : "t"} pas tout le séjour.` : ""}</p>
     <datalist id="roles">${ROLES.map(r => `<option value="${esc(r)}"></option>`).join("")}</datalist>
     <div class="strips">${rows || `<div class="empty"><b>Aucun organisateur</b>Ajoute les membres de l'équipe d'organisation.</div>`}</div>
   </section>
@@ -6215,7 +6630,7 @@ function icsSubRow() {
 }
 function vExport() {
   const can = !!DL, dis = can ? "" : "disabled";
-  const nights = linesOf("heb"), days = dayList();
+  const nights = hebDays().map(primaryNight), days = dayList();
   if (!UI.expRoomDay || (UI.expRoomDay !== "all" && !nights.some(n => n.day === UI.expRoomDay))) UI.expRoomDay = (nights[0] || {}).day || "all";
   if (!UI.expRoadDay || (UI.expRoadDay !== "all" && !days.includes(UI.expRoadDay))) UI.expRoadDay = days[1] || days[0] || "all";
   if (!UI.expPage) UI.expPage = "synthese";
@@ -6373,7 +6788,7 @@ function buildSheets() {
   for (const k of sorted(S.crews)) { const p = crewPaid(k.id); cr.push([k.name, k.origin === "eigsi" ? "EIGSI" : "Hors EIGSI", (CREW_ST[k.status] || CREW_ST.inscrit).l, +k.persons || "", k.plane || "", +k.fee, r2(p), k.status === "desiste" ? 0 : r2(Math.max(0, k.fee - p))]); }
   sh["Équipages"] = {rows:cr, cols:[26,12,12,10,12,12,12,12]};
   const og = [["Organisateur","Rôle","Déplacement","Nuits","Note"]];
-  for (const o of sorted(S.orgs)) og.push([o.name || "", o.role || "", o.transport || "", +(o.nights ?? 0), o.note || ""]);
+  for (const o of sorted(S.orgs)) og.push([o.name || "", o.role || "", o.transport || "", orgNights(o), o.note || ""]);
   og.push([], ["Organisateurs comptés dans le budget", sp.nO], ["Coût par organisateur", r2(sp.org)]);
   sh["Organisateurs"] = {rows:og, cols:[34,22,22,8,34]};
   const pp = [["Type","Équipage / rôle","Prénom Nom","Régime alimentaire","Allergies / précisions"]];
@@ -6381,7 +6796,7 @@ function buildSheets() {
   for (const x of orgPeople()) pp.push(["Organisateur", x.group, x.name, DIETS[x.diet] || "", x.allergy]);
   sh["Personnes"] = {rows:pp, cols:[13,26,28,22,34]};
   const ch = [["Nuit","Ville","Hébergement","Chambre","Places","Occupés","Occupants"]];
-  for (const n of linesOf("heb")) for (const r of roomsOf(n.day)) { const occ = (r.occ || []).filter(x => String(x || "").trim()); ch.push([n.day, n.label, n.hotel || "", r.name || "", +r.beds || 0, occ.length, occ.join(", ")]); }
+  for (const day of hebDays()) for (const r of roomsOf(day)) { const occ = (r.occ || []).filter(x => String(x || "").trim()), n = roomNight(day, r); ch.push([day, n.label, n.hotel || "", r.name || "", +r.beds || 0, occ.length, occ.join(", ")]); }
   sh["Chambres"] = {rows:ch, cols:[6,16,22,16,8,9,60]};
   const mv = [["Jour","Date","Départ","Arrivée","Heure départ","Heure arrivée","Qui","Personnes","Moyen","Note"]];
   { const units = travelUnits(); for (const l of legsSorted()) for (const u of units) mv.push([l.day || "", legDate(l) ? fmtDate(legDate(l)) : "", l.from || "", l.to || "", l.dep || "", l.arr || "", u.name, u.n || "", assignLabel(assignOf(l, u), u), l.note || ""]); }
@@ -6765,12 +7180,13 @@ const chunk = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i +=
 /* --- styles du plan des chambres --- */
 const ROOM_STYLES = {classic:"Classique", pass:"Carte d'embarquement", board:"Tableau des départs", poster:"Affiche d'étape"};
 function roomCtx(day) {
-  const n = linesOf("heb").find(x => x.day === day); if (!n) return null;
+  const n0 = primaryNight(day); if (!n0) return null;
+  const n = isSplitDay(day) ? {...n0, hotel:nightPlaces(day)} : n0;
   const st = roomStats(day), items = roomsOf(day), date = dayDate(day), people = knownPeople();
   const grp = name => { const p = people.find(x => normName(x.name) === normName(name)); return p ? p.group : ""; };
-  const rooms = items.map(r => { const occ = (r.occ || []).filter(x => String(x || "").trim()), beds = +r.beds || 0; return {name:r.name || "Chambre", beds, occ, free:Math.max(0, beds - occ.length), full:beds > 0 && occ.length >= beds}; });
+  const rooms = items.map(r => { const occ = (r.occ || []).filter(x => String(x || "").trim()), beds = +r.beds || 0, rn = roomNight(day, r); return {name:r.name || "Chambre", beds, occ, free:Math.max(0, beds - occ.length), full:beds > 0 && occ.length >= beds, where:isSplitDay(day) && rn ? (rn.hotel || nightTag(rn)) : ""}; });
   const notLodged = people.filter(p => !st.assigned[normName(p.name)]);
-  const nights = linesOf("heb");
+  const nights = hebDays().map(primaryNight);
   const code = s => fold(s).replace(/[^a-z]/g, "").slice(0, 3).toUpperCase() || "---";
   return {n, st, rooms, date, grp, notLodged, nights, code, dateTxt:date ? dayFmt(date) : "date à définir"};
 }
@@ -6799,7 +7215,7 @@ function roomsStylePages(day, style) {
       title:`Nuit ${esc(day)} <span class="ar">/</span> ${esc(n.label)}`, sub:[c.dateTxt, n.hotel ? esc(n.hotel) : "", `${st.lodged} personnes · ${st.rooms} chambres · ${Math.max(0, st.places - st.lodged)} places libres`].filter(Boolean).join(" · "), foot,
       body:`<table class="brd"><thead><tr><th>Chambre</th><th>Occupants</th><th class="n">Pl.</th><th>Statut</th></tr></thead><tbody>${part.map(r => `<tr>
           <td class="rn">${flap(r.name.replace(/^chambre\s*/i, "CH ").slice(0, 8))}</td>
-          <td>${r.occ.map(o => `<div class="oc">${esc(o)}${grp(o) ? ` <small>${esc(grp(o))}</small>` : ""}</div>`).join("") || `<span class="dim">—</span>`}</td>
+          <td>${r.where ? `<div class="oc"><small>${esc(r.where)}</small></div>` : ""}${r.occ.map(o => `<div class="oc">${esc(o)}${grp(o) ? ` <small>${esc(grp(o))}</small>` : ""}</div>`).join("") || `<span class="dim">—</span>`}</td>
           <td class="n">${r.occ.length}/${r.beds}</td>
           <td>${r.full ? `<span class="stt full">Complet</span>` : `<span class="stt">${r.free} libre${r.free > 1 ? "s" : ""}</span>`}</td></tr>`).join("") || `<tr><td colspan="4" class="dim">Aucune chambre saisie pour cette nuit.</td></tr>`}</tbody></table>
         ${pi === all.length - 1 && notLodged.length ? `<div class="brd-nl"><span>En attente de chambre</span>${notLodged.map(p => esc(p.name)).join(" · ")}</div>` : ""}`}));
@@ -6810,7 +7226,7 @@ function roomsStylePages(day, style) {
       body:`${pi === 0 ? `<div class="po-hero"><div class="po-j">${esc(day)}</div><div><div class="po-city">${esc(n.label)}</div><div class="po-sub">${esc(c.dateTxt)}${n.hotel ? " · " + esc(n.hotel) : ""}</div></div></div>${route}
         <div class="po-kf"><div><b>${st.rooms}</b>chambres</div><div><b>${st.lodged}</b>personnes logées</div><div><b>${Math.max(0, st.places - st.lodged)}</b>places libres</div></div>` : ""}
         <div class="po-grid">${part.map(r => `<div class="po-room ${r.full ? "full" : ""}"><div class="po-rh"><b>${esc(r.name.replace(/^chambre\s*/i, "") || r.name)}</b><span>${r.name.match(/^chambre/i) ? "Chambre · " : ""}${r.occ.length}/${r.beds}</span></div><ul>${r.occ.map(o => `<li>${esc(o)}${grp(o) ? `<small>${esc(grp(o))}</small>` : ""}</li>`).join("")}${Array.from({length:r.free}, () => `<li class="free">place libre</li>`).join("")}</ul></div>`).join("") || `<div class="retenir">Aucune chambre saisie pour cette nuit.</div>`}</div>
-        ${pi === all.length - 1 ? notes + `<div class="retenir"><b>Bienvenue à ${esc(n.label)}.</b> Petit-déjeuner inclus. Pour tout changement de chambre, préviens l'organisation EIGS'AERO.</div>` : ""}`}));
+        ${pi === all.length - 1 ? notes + `<div class="retenir"><b>Bienvenue à ${esc(n.label)}.</b> ${bkIn(n) ? "Petit-déjeuner inclus." : "Petit-déjeuner non compris."} Pour tout changement de chambre, préviens l'organisation EIGS'AERO.</div>` : ""}`}));
   }
   return null;
 }
@@ -6886,7 +7302,7 @@ const ROOM_CSS = `
 function roomsDocPages(day, style) {
   style = "board";   /* un seul style : le tableau des départs */
   if (style !== "classic") { const pp = roomsStylePages(day, style); if (pp) return pp; }
-  const n = linesOf("heb").find(x => x.day === day); if (!n) return [];
+  const n = primaryNight(day); if (!n) return [];
   const st = roomStats(day), items = roomsOf(day), date = dayDate(day);
   const people = knownPeople(), notLodged = people.filter(p => !st.assigned[normName(p.name)]);
   const grp = name => { const p = people.find(x => normName(x.name) === normName(name)); return p ? p.group : ""; };
@@ -6900,7 +7316,7 @@ function roomsDocPages(day, style) {
       ${part.length ? `<div class="rooms">${part.map(r => { const occ = (r.occ || []).filter(x => String(x || "").trim()), beds = +r.beds || 0;
         return `<div class="room ${occ.length >= beds && beds ? "full" : ""}"><div class="rh"><b>${esc(r.name || "Chambre")}</b><span>${occ.length} / ${beds} pl.</span></div><ol>${occ.map(o => `<li>${esc(o)}${grp(o) ? ` <small>· ${esc(grp(o))}</small>` : ""}</li>`).join("")}${Array.from({length:Math.max(0, beds - occ.length)}, () => `<li class="free">place libre</li>`).join("")}</ol></div>`; }).join("")}</div>` : `<div class="retenir">Aucune chambre saisie pour cette nuit.</div>`}</div>
       ${pi === all.length - 1 && notLodged.length ? `<div><h2>Pas encore placés (${notLodged.length})</h2><div class="chips">${notLodged.map(p => `<span>${esc(p.name)}</span>`).join("")}</div></div>` : ""}
-      ${pi === all.length - 1 ? `<div class="retenir"><b>À retenir.</b> Petit-déjeuner inclus. En cas de changement de chambre, prévenir l'organisation EIGS'AERO.</div>` : ""}`,
+      ${pi === all.length - 1 ? `<div class="retenir"><b>À retenir.</b> ${nightsOf(day).map(x => (isSplitDay(day) ? NIGHT_TAG[allocOf(x)] + " : " : "") + (bkIn(x) ? "petit-déjeuner inclus" : "petit-déjeuner non compris")).join(" · ")}. En cas de changement de chambre, prévenir l'organisation EIGS'AERO.</div>` : ""}`,
   }));
   return pages;
 }
@@ -6923,10 +7339,10 @@ function roadDocPages(day) {
       ${l.note ? `<div class="retenir" style="margin-top:8px"><b>À retenir.</b> ${esc(l.note)}</div>` : ""}</div>`;
   }).join("");
   const svcTable = svcs.length ? `<div><h2>Services de la journée</h2><table><thead><tr><th>Horaire</th><th>Objet</th><th>Lieu</th><th>Véhicule</th><th>Conducteur</th></tr></thead><tbody>${svcs.map(s => `<tr><td>${esc(hm(s.dep, s.arr))}</td><td><b>${esc(s.purpose || "Service")}</b></td><td>${esc(s.place || "—")}</td><td>${esc(vehLabel(s.veh) || "à définir")}</td><td>${esc(orgName(s.driver) || "à désigner")}</td></tr>`).join("")}</tbody></table></div>` : "";
-  const heb = linesOf("heb").find(x => x.day === day);
+  const heb = primaryNight(day);
   const st = heb ? roomStats(day) : null;
-  const evening = heb ? `<div class="two"><div><h2>Hébergement du soir</h2><p style="margin:0"><b>${esc(heb.label)}</b>${heb.hotel ? " · " + esc(heb.hotel) : ""}<br><span style="color:#4B4B68">${st.rooms ? `${st.rooms} chambres · ${st.lodged} personnes logées` : "Plan des chambres à venir"}</span></p></div>
-    <div><h2>Repas</h2><p style="margin:0">${linesOf("rep").filter(isMeal).map(m => `${esc(MEAL[m.meal] || "Repas")} : ${esc(m.label)}`).join("<br>") || "—"}</p></div></div>` : "";
+  const evening = heb ? `<div class="two"><div><h2>Hébergement du soir</h2><p style="margin:0"><b>${esc(heb.label)}</b>${isSplitDay(day) ? "<br>" + esc(nightPlaces(day)) : heb.hotel ? " · " + esc(heb.hotel) : ""}<br><span style="color:#4B4B68">${st.rooms ? `${st.rooms} chambres · ${st.lodged} personnes logées` : "Plan des chambres à venir"}</span></p></div>
+    <div><h2>Repas</h2><p style="margin:0">${Object.keys(MEALS).map(m => { const x = mealOf(day, m) || {}; if (x.place) return `${MEALS[m].l} : ${x.place}${x.time ? " · " + x.time : ""}`; if (m === "matin") return bkFrom(day).inc.length ? `${MEALS.matin.l} : compris à l'hôtel` : ""; return `${MEALS[m].l} : à définir`; }).filter(Boolean).map(esc).join("<br>") || "—"}</p></div></div>` : "";
   return [{kicker:"Feuille de route", head:`${day}${city ? " · " + city : ""}`, title, sub:[date ? dayFmt(date) : "date à définir", city ? "Nuit à " + esc(city) : ""].filter(Boolean).join(" · "), foot:`Feuille de route ${day}`,
     body:(legBlocks || `<div class="retenir">Pas de transfert du groupe ce jour-là.</div>`) + svcTable + evening + dayExtras(day)}];
 }
@@ -7003,7 +7419,7 @@ function pdfPortrait(slices) {
   return new Blob(chunks, {type:"application/pdf"});
 }
 const DOCS = {
-  rooms:{label:"Plan des chambres", file:"Plan_chambres", pages:d => d === "all" ? linesOf("heb").flatMap(n => roomsDocPages(n.day)) : roomsDocPages(d)},
+  rooms:{label:"Plan des chambres", file:"Plan_chambres", pages:d => d === "all" ? hebDays().flatMap(x => roomsDocPages(x)) : roomsDocPages(d)},
   road:{label:"Feuille de route", file:"Feuille_de_route", pages:d => d === "all" ? dayList().flatMap(x => roadDocPages(x)) : roadDocPages(d)},
   diet:{label:"Régimes alimentaires", file:"Regimes_alimentaires", pages:() => dietDocPages()},
   cars:{label:"Plans des voitures", file:"Plans_voitures", pages:d => carsDocPages(d || "all")},
@@ -7067,7 +7483,7 @@ function directory() {
 const orgHasPermis = n => sorted(S.orgs).some(o => o.permis && normName(o.name) === normName(n));
 function personData(name) {
   const k = normName(name), me = directory().find(p => normName(p.name) === k) || {name, kind:"", type:"", group:"", role:""};
-  const nights = linesOf("heb").map(n => { const r = roomsOf(n.day).find(r => (r.occ || []).some(x => normName(x) === k)); return {day:n.day, city:n.label, date:n.date || "", hotel:n.hotel || "", room:r ? (r.name || "Chambre") : "", mates:r ? (r.occ || []).filter(x => String(x || "").trim() && normName(x) !== k) : []}; });
+  const nights = hebDays().map(day => { const r = roomsOf(day).find(r => (r.occ || []).some(x => normName(x) === k)), n = roomNight(day, r); return {day, city:n.label, date:n.date || dayDate(day), hotel:n.hotel || "", room:r ? (r.name || "Chambre") : "", mates:r ? (r.occ || []).filter(x => String(x || "").trim() && normName(x) !== k) : []}; });
   const units = travelUnits();
   const unit = me.kind === "org" ? units.find(u => u.kind === "org" && normName(u.name) === k) : me.kind === "crew" ? units.find(u => u.key === "c:" + me.cid) : null;
   const legs = unit ? legsSorted().map(l => ({day:l.day, date:legDate(l), dep:l.dep, arr:l.arr, from:l.from, to:l.to, how:assignLabel(assignOf(l, unit), unit)})) : [];
@@ -7101,8 +7517,8 @@ function vAnnuaire() {
   const list = all.filter(p => (f.type === "all" || p.kind === f.type) && (f.diet === "all" || (f.diet === "special" ? ((p.diet && p.diet !== "aucun") || p.allergy) : (p.diet || "") === f.diet)) && (!q || fold(p.name + " " + p.group + " " + p.role + " " + p.allergy).includes(q)));
   const special = all.filter(p => (p.diet && p.diet !== "aucun") || p.allergy);
   const max = Math.max(1, ...Object.values(counts));
-  const nn = linesOf("heb").length;
-  const lodged = name => linesOf("heb").filter(n => roomStats(n.day).assigned[normName(name)]).length;
+  const nn = hebDays().length;
+  const lodged = name => hebDays().filter(d => roomStats(d).assigned[normName(name)]).length;
   const dietCell = p => p.kind === "crew" ? `<select class="in ${p.diet ? "" : "unset"}" id="ad-${p.cid}-${p.mid}" aria-label="Régime de ${esc(p.name)}" data-mem="${p.cid}|${p.mid}|diet">${dietOpts(p.diet)}</select>` : `<select class="in ${p.diet ? "" : "unset"}" id="ad-o-${p.oid}" aria-label="Régime de ${esc(p.name)}" data-b="orgs|${p.oid}|diet|str">${dietOpts(p.diet)}</select>`;
   const algCell = p => p.kind === "crew" ? `<input class="in" id="aa-${p.cid}-${p.mid}" aria-label="Allergies de ${esc(p.name)}" placeholder="Allergies…" value="${esc(p.allergy)}" data-mem="${p.cid}|${p.mid}|allergy">` : `<input class="in" id="aa-o-${p.oid}" aria-label="Allergies de ${esc(p.name)}" placeholder="Allergies…" value="${esc(p.allergy)}" data-b="orgs|${p.oid}|allergy|str">`;
   const nq = nameQuality();
@@ -7280,7 +7696,7 @@ function qsBox() {
     <div class="qs-btns">${[-10, -5, -1, 1, 5, 10].map(k => `<button data-q="add" data-v="${k}">${k > 0 ? "+" : "−"}${Math.abs(k)}</button>`).join("")}</div>
     <div class="qs-row"><label class="qs-l2" for="qs-pen">Pénalités<input id="qs-pen" class="qs-in sm" inputmode="decimal" placeholder="0" value="${sc.pen || ""}"></label><div class="qs-net"><span>Net</span><b>${v == null ? "—" : nf2.format(v)}</b></div></div>
     <input id="qs-note" class="qs-note" placeholder="Commentaire (facultatif)" value="${esc(sc.note || "")}">
-    <div class="qs-nav"><button data-q="prev" ${i ? "" : "disabled"}>◂ Précédent</button><button class="pri" data-q="next">${i < crews.length - 1 ? "Suivant ▸" : "Terminer ✓"}</button></div>
+    <div class="qs-nav"><button data-q="prev" ${i ? "" : "disabled"}>Précédent</button><button class="pri" data-q="next">${i < crews.length - 1 ? "Suivant" : "Terminer"}</button></div>
   </div></div>`;
   UI.qsLock = false;
   const save = (field, val) => {
@@ -7325,7 +7741,7 @@ function vSport() {
     <div class="tile hl"><span class="lab">En tête</span><span class="val">${leader && leader.done ? esc(leader.c.name) : "—"}</span><span class="foot">${leader && leader.done ? `${nf2.format(leader.tot)} pts${maxTot ? ` sur ${nf0.format(maxTot)} possibles` : ""}` : "aucun point saisi"}</span></div>
   </div>
   <section class="card">
-    <div class="head-row"><h2 class="h2">Classement général</h2><button class="btn sm primary" data-act="openBoard">▶ Grand écran</button></div>
+    <div class="head-row"><h2 class="h2">Classement général</h2><button class="btn sm primary" data-act="openBoard">Grand écran</button></div>
     <p class="sub">Total des points de chaque équipage : (points − pénalités) × coefficient, additionnés sur toutes les épreuves.</p>
     ${podium.length ? `<div class="podium">${[1, 0, 2].filter(i => podium[i]).map(i => `<div class="pod p${i + 1}"><span class="pl">${podium[i].rank}<sup>${podium[i].rank === 1 ? "er" : "e"}</sup></span><b>${esc(podium[i].c.name)}</b><span class="pt">${nf2.format(podium[i].tot)} pts</span><i style="height:${[110, 80, 60][i]}px"></i></div>`).join("")}</div>` : ""}
     <div class="scroll"><table class="tbl stand"><thead><tr><th class="n">Rang</th><th>Équipage</th>${evs.map(e => `<th class="n" title="${esc(e.name)}">${esc(e.short || e.name)}<br><span class="dimh">${esc(e.day || "")}</span></th>`).join("")}<th class="n">Total</th><th>Points</th></tr></thead>
@@ -7548,8 +7964,8 @@ function carsSection() {
   return `<section class="card" id="cars-card">
     <div class="head-row"><h2 class="h2">Plans des voitures</h2><span class="acts"><button class="btn sm primary" data-act="autoCars" data-v="${UI.carDay}">Remplir automatiquement ${esc(UI.carDay)}</button><button class="btn sm" data-act="autoCars" data-v="all">Tous les jours</button></span></div>
     <p class="sub">Les voitures se remplissent seules à partir des équipages et des organisateurs : le conducteur est toujours un organisateur (casquette EIGS'AERO), les membres d'un même équipage restent ensemble. S'il y a plus de monde que de places, les autres voitures libres à cette heure-là sont ajoutées en renfort ; s'il en manque encore, des allers-retours sont créés et signalés. Tu peux corriger une place à la main ; « Remplir automatiquement » efface ces corrections pour le jour choisi${manual ? ` (${manual} voiture${manual > 1 ? "s" : ""} modifiée${manual > 1 ? "s" : ""} ici)` : ""}. L'export se fait dans l'onglet Export.</p>
-    <div class="rtabs">${days.map(d => { const n = carTrips(d).length, w = carIssues([d]).length; return `<button class="rtab ${d === UI.carDay ? "on" : ""}" data-act="carDay" data-v="${d}"><span class="mono">${esc(d)}</span> ${esc(dayCity(d) || "")}<small>${n ? n + " trajet" + (n > 1 ? "s" : "") + " en voiture" : "aucun"}${w ? ` · ${w} alerte${w > 1 ? "s" : ""}` : ""}</small></button>`; }).join("")}</div>
-    ${alerts ? `<ul class="alerts" style="margin-top:12px">${alerts}</ul>` : ""}
+    <div class="rtabs">${days.map(d => { const n = carTrips(d).length, w = showWk() ? carIssues([d]).length : 0; return `<button class="rtab ${d === UI.carDay ? "on" : ""}" data-act="carDay" data-v="${d}"><span class="mono">${esc(d)}</span> ${esc(dayCity(d) || "")}<small>${n ? n + " trajet" + (n > 1 ? "s" : "") + " en voiture" : "aucun"}${w ? ` · ${w} alerte${w > 1 ? "s" : ""}` : ""}</small></button>`; }).join("")}</div>
+    ${!showWk() ? (issues.length ? `<div class="wkhid" style="margin-top:12px">${ICON.warn}<span>${issues.length} alerte${issues.length > 1 ? "s" : ""} masquée${issues.length > 1 ? "s" : ""} pour ce jour (semaine de l'EAT).</span>${wkToggle()}</div>` : "") : alerts ? `<ul class="alerts" style="margin-top:12px">${alerts}</ul>` : ""}
     <div class="cars">${groups.flatMap(g => g.trips).map(box).join("") || `<div class="empty" style="grid-column:1/-1"><b>Aucun trajet en voiture ce jour-là</b>Choisis une voiture pour un service ou un trajet du groupe.</div>`}</div>
   </section>`;
 }
@@ -7639,7 +8055,7 @@ function comboReattach() { if (!combo.id) return; const n = document.getElementB
 /* recherche « où dort … ? » */
 function whereSleeps(q) {
   const f = fold(q); if (!f) return "";
-  const nights = linesOf("heb");
+  const nights = hebDays().map(primaryNight);
   const names = new Map();
   for (const p of knownPeople()) if (fold(p.name + " " + p.group).includes(f)) names.set(normName(p.name), {name:p.name, group:p.group});
   for (const n of nights) for (const r of roomsOf(n.day)) for (const o of (r.occ || [])) if (o && fold(o).includes(f) && !names.has(normName(o))) names.set(normName(o), {name:o.trim(), group:"Saisi à la main"});
@@ -7668,6 +8084,7 @@ main.addEventListener("change", e => {
   if (t.dataset.media) { const tg = t.dataset.media, target = tg.startsWith("crew:") ? {crewId:tg.slice(5)} : tg === "org" ? {folder:(document.getElementById("md-folder") || {}).value || "Divers"} : {}; const fs = t.files; if (fs && fs.length) mediaSend(fs, target); t.value = ""; return; }
   if (t.dataset.mddest) { UI.mdDest = t.value; render(); return; }
   if (t.dataset.mdfolder) { UI.mdFolder = t.value; return; }
+  if (t.dataset.mdfsel) { if (t.value === "__new") { UI.mdNew = true; UI.mdFolder = ""; } else { UI.mdNew = false; UI.mdFolder = t.value; } render(); return; }
   if (t.dataset.rk) { const [rid, f] = t.dataset.rk.split("|"); saveRisks(risks().map(x => x.id === rid ? {...x, [f]:t.value} : x)); return; }
   if (t.dataset.pa) { const [pid, f] = t.dataset.pa.split("|"); savePartners(partners().map(x => x.id === pid ? {...x, [f]:f === "amount" ? (parseFloat(String(t.value).replace(",", ".")) || 0) : t.value} : x)); return; }
   if (t.dataset.di) { const [d, f] = t.dataset.di.split("|"), all = {...(S.meta.dayinfo || {})}; (DI_LOCAL[d] ||= {})[f] = t.value.trim(); for (const [x, v] of Object.entries(DI_LOCAL)) all[x] = {...(all[x] || {}), ...v}; if (!all[d][f]) delete all[d][f]; saveDoc("meta", "dayinfo", all); return; }
@@ -7681,6 +8098,7 @@ main.addEventListener("change", e => {
   if (t.dataset.rview) { const [pid, v] = t.dataset.rview.split("|"), p = PROFILES.find(x => x.id === pid); if (!p) return; const cur = new Set(Array.isArray(p.views) ? p.views : []); t.checked ? cur.add(v) : cur.delete(v); setViews(pid, VIEWS.map(x => x.id).filter(x => cur.has(x))); return; }
   if (t.dataset.rolecrew) { setRole(t.dataset.rolecrew, {crew_id:t.value || null}); return; }
   if (t.dataset.tdwho) { UI.tdWho = t.value; render(); return; }
+  if (t.dataset.alwk) { LSset("eat-alwk", t.checked); CG = {}; render(); toast(t.checked ? "Alertes de la semaine de l'EAT affichées." : "Alertes de la semaine de l'EAT masquées."); return; }
   if (t.dataset.viewas) { setViewAs(t.value); return; }
   if (t.dataset.rpdone) { UI.rpDone = t.checked; render(); return; }
   if (t.dataset.gdcrit) { UI.gdCrit = t.checked; render(); return; }
@@ -7698,6 +8116,12 @@ main.addEventListener("change", e => {
   if (t.dataset.ptdoc) { (UI.ptDraft.docsSent ||= {})[t.dataset.ptdoc] = t.checked; return; }
   if (t.dataset.cdoc) { const [cid, k] = t.dataset.cdoc.split("|"), c = S.crews[cid]; if (!c) return; saveDoc("crews", cid, {...c, docs:{...(c.docs || {}), [k]:t.checked}}); return; }
   if (t.dataset.ctq) { UI.ctQ = t.value; render(); return; }
+  if (t.dataset.asgall) {
+    const key = t.dataset.asgall, v = t.value; if (v === "~") return;
+    const ls = legsSorted().filter(l => !UI.mvDay || l.day === UI.mvDay);
+    (async () => { for (const leg of ls) { const assign = {...(leg.assign || {})}; if (v) assign[key] = v; else delete assign[key]; await saveDoc("legs", leg.id, {...leg, assign}); }
+      toast(`Appliqué à ${ls.length} trajet${ls.length > 1 ? "s" : ""}.`); })(); return;
+  }
   if (t.dataset.asg) {
     const [lid, key] = t.dataset.asg.split("|"), leg = S.legs[lid]; if (!leg) return;
     const assign = {...(leg.assign || {})};
@@ -7920,10 +8344,20 @@ document.addEventListener("click", async e => {
     setTimeout(() => { const el = document.getElementById(`f-${nid}-label`); if (el) { el.focus(); el.select(); } }, 120);
   }
   else if (act === "addDay") {
-    const ds = linesOf("heb"); const n = ds.length;
+    const ds = linesOf("heb"); const n = ds.length, nx = ds.reduce((m, d) => Math.max(m, dayNum(d.day) < 99 ? dayNum(d.day) : -1), -1) + 1;
     const nid = newId("lines");
-    await saveDoc("lines", nid, {cat:"heb", order:(n ? Math.max(...ds.map(d => d.order || 0)) : -1) + 1, day:"J" + n, label:"Nouvelle étape", qty:1, unit:"forfait", price:0, persons:+settings().people || 29, mode:"forfait", date:"", hotel:"", booking:"a_reserver"});
+    await saveDoc("lines", nid, {cat:"heb", order:(n ? Math.max(...ds.map(d => d.order || 0)) : -1) + 1, day:"J" + nx, label:"Nouvelle étape", qty:1, unit:"forfait", price:0, persons:+settings().people || 29, mode:"forfait", date:"", hotel:"", booking:"a_reserver", bk:true});
     setTimeout(() => { const el = document.getElementById(`h-${nid}-label`); if (el) { el.scrollIntoView({block:"center"}); el.focus(); el.select(); } }, 150);
+  }
+  else if (act === "wkNew") { const ds = dayList(); wkBox(null, {day:ds[1] || ds[0] || "J1", dep:"14:00", arr:"15:00"}); }
+  else if (act === "splitNight") {
+    const l = S.lines[id]; if (!l || isSplitDay(l.day)) return;
+    const nO = orgCount(), nT = +settings().people || +l.persons || 0, nid = newId("lines");
+    undoBatch = null;
+    if (allocOf(l) === "all") await saveDoc("lines", id, {...l, alloc:"part", persons:Math.max(1, (+l.persons || nT) - nO)});
+    await saveDoc("lines", nid, {cat:"heb", order:(l.order ?? 0) + .5, day:l.day, label:l.label, qty:1, unit:"forfait", price:0, persons:nO || 1, mode:"forfait", date:l.date || "", hotel:"", booking:"a_reserver", alloc:"org", bk:bkIn(l)});
+    uiSnd("add"); toast(`${l.day} : nuit des organisateurs ajoutée. Renseigne son hôtel et son prix ; la nuit d'origine passe aux participants.`, false, true);
+    setTimeout(() => { const el = document.getElementById(`h-${nid}-hotel`); if (el) { el.scrollIntoView({block:"center"}); el.focus(); } }, 150);
   }
   else if (act === "draftType") {
     const keep = UI.draft || {};
@@ -7967,10 +8401,12 @@ document.addEventListener("click", async e => {
     const ls = linesOf(l.cat), i = ls.findIndex(x => x.id === id), j = i + (+b.dataset.dir);
     if (j < 0 || j >= ls.length) return;
     [ls[i], ls[j]] = [ls[j], ls[i]];
+    /* hébergement : on renumérote les étapes J0, J1… sauf si une étape a deux nuits (participants / organisateurs) */
+    const renum = l.cat === "heb" && new Set(ls.map(x => x.day)).size === ls.length;
     ls.forEach((x, k) => {
       const {id:lid, ...rest} = x;
       const body = {...rest, order:k};
-      if (l.cat === "heb") body.day = "J" + k;
+      if (renum) body.day = "J" + k;
       if (x.order !== k || (l.cat === "heb" && x.day !== body.day)) saveDoc("lines", lid, body);
     });
   }
@@ -8241,6 +8677,14 @@ document.addEventListener("click", async e => {
   else if (act === "person") { personSheet(b.dataset.v); }
   else if (act === "alF") { UI.alF = b.dataset.v; render(); }
   else if (act === "mvTab") { UI.mv = b.dataset.v; LSset("eat-mv", UI.mv); history.replaceState(null, "", "#deplacements/" + UI.mv); render(); window.scrollTo(0, 0); }
+  else if (act === "mvDay") { UI.mvDay = b.dataset.v || ""; render(); }
+  else if (act === "travelPlan") { travelPlanBox(b.dataset.v || null); }
+  else if (act === "asgPrev") {
+    const ls = legsSorted(), i = ls.findIndex(l => l.id === b.dataset.id), l = ls[i], pv = ls[i - 1]; if (!l || !pv) return;
+    const units = travelUnits(), assign = {...(l.assign || {})}; let n = 0;
+    for (const u of units) { const a = assignOf(pv, u); if (a !== assignOf(l, u)) n++; if (a && a !== u.def) assign[u.key] = a; else delete assign[u.key]; }
+    await saveDoc("legs", l.id, {...l, assign}); toast(n ? `${l.from || "?"} → ${l.to || "?"} : ${n} choix repris du trajet précédent.` : "Ce trajet avait déjà les mêmes choix.");
+  }
   else if (act === "planMode") { UI.planMode = b.dataset.v; LSset("eat-plan", UI.planMode); render(); }
   else if (act === "carDay") { UI.carDay = b.dataset.v; render(); }
   else if (act === "resetCar") { removeDoc("carplans", id); }
@@ -8310,7 +8754,7 @@ document.addEventListener("click", async e => {
   }
   else if (act === "addOrg") {
     const os = sorted(S.orgs); const nid = newId("orgs");
-    await saveDoc("orgs", nid, {order:(os.length ? Math.max(...os.map(o => o.order || 0)) : 0) + 1, name:"", role:"", transport:"", nights:linesOf("heb").length || 7, note:""});
+    await saveDoc("orgs", nid, {order:(os.length ? Math.max(...os.map(o => o.order || 0)) : 0) + 1, name:"", role:"", transport:"", nights:hebDays().length || 7, note:""});
     setTimeout(() => { const el = document.getElementById(`o-${nid}-name`); if (el) el.focus(); }, 120);
   }
   else if (act === "delOrg") {
@@ -8424,7 +8868,7 @@ function gsGo(i) {
   });
 }
 
-setupDnD(); setupTouchDnD();
+setupDnD(); setupTouchDnD(); setupWeekDnD();
 window.addEventListener("hashchange", () => { tip.classList.remove("on"); render(); window.scrollTo(0, 0); });
 applyMode();
 render();
@@ -8434,3 +8878,5 @@ boot();
 </script>
 </body>
 </html>
+
+</body></html>
