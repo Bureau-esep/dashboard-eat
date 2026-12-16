@@ -6736,7 +6736,7 @@ function vOrgs() {
       <label class="mini" for="o-${o.id}-transport">Déplacement<select class="in" id="o-${o.id}-transport" data-b="orgs|${o.id}|transport|str"><option value="">—</option>${opts.map(t => `<option ${o.transport === t ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
       <label class="mini" title="Calculé depuis l'hébergement : les nuits où cette personne a une chambre (ou, sans plan des chambres, les nuits prévues pour tout le monde ou les organisateurs).">Nuits<b class="ro-v">${orgNights(o)} / ${nights}</b></label>
       <label class="mini" for="o-${o.id}-note">Note<input class="in" id="o-${o.id}-note" value="${esc(o.note || "")}" placeholder="Contact, mission…" data-b="orgs|${o.id}|note|str"></label>
-      <div class="acts"><button class="icon-btn" data-act="delOrg" data-id="${o.id}" aria-label="Retirer ${esc(o.name)}">${ICON.x}</button></div>
+      <div class="acts">${!SB || (PROFILE && PROFILE.role === "superadmin" && !VIEWAS) ? `<button class="icon-btn" data-act="delOrg" data-id="${o.id}" aria-label="Retirer ${esc(o.name)}" title="Retirer de l'équipe (super-administrateur)">${ICON.x}</button>` : ""}</div>
       <div class="org-x">
         <label class="mini" for="o-${o.id}-diet">Régime alimentaire<select class="in ${o.diet ? "" : "unset"}" id="o-${o.id}-diet" data-b="orgs|${o.id}|diet|str">${dietOpts(o.diet)}</select></label>
         <label class="mini" for="o-${o.id}-allergy">Allergies / précisions<input class="in" id="o-${o.id}-allergy" placeholder="Allergies, intolérances…" value="${esc(o.allergy || "")}" data-b="orgs|${o.id}|allergy|str"></label>
@@ -9030,6 +9030,7 @@ document.addEventListener("click", async e => {
   }
   else if (act === "delOrg") {
     const o = S.orgs[id];
+    if (SB && !(PROFILE && PROFILE.role === "superadmin")) { toast("Seul un super-administrateur peut retirer un organisateur.", true); return; }
     if (await confirmBox(`Retirer ${o.name ? "« " + o.name + " »" : "cet organisateur"} de l'équipe ?`, "Retirer")) removeDoc("orgs", id);
   }
   else if (act === "applyPeople") {
