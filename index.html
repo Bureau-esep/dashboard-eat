@@ -4705,7 +4705,7 @@ function vPortail(preview) {
       <label class="fld" for="pt-email">E-mail de contact<input id="pt-email" type="email" data-pt="email" value="${esc(p.email || "")}"></label>
       <label class="fld" for="pt-phone">Téléphone<input id="pt-phone" type="tel" data-pt="phone" value="${esc(p.phone || "")}"></label>
     </div>
-    <h3 class="h3" style="margin-top:16px">Membres</h3>
+    <h3 class="h3" style="margin-top:16px">Membres</h3>${typeof CREWVIEW !== "undefined" && CREWVIEW && (CREWVIEW.members || []).some(m => m.id) ? `<p class="note">Les régimes et allergies des membres déjà inscrits se modifient directement dans l'onglet « Équipage ». Ici, ajoute seulement un membre qui manque.</p>` : ""}
     <div class="ptm">${mem.map((m, i) => `<div class="ptr">
       <input class="in" id="ptm-${i}-first" data-ptm="${i}|first" value="${esc(m.first || "")}" placeholder="Prénom" aria-label="Prénom">
       <input class="in" id="ptm-${i}-last" data-ptm="${i}|last" value="${esc(m.last || "")}" placeholder="Nom" aria-label="Nom">
@@ -4717,6 +4717,14 @@ function vPortail(preview) {
     <label class="fld" for="pt-note" style="margin-top:12px">Un message pour l'organisation ?<input id="pt-note" data-pt="note" value="${esc(p.note || "")}"></label>
     <div style="margin-top:14px"><button class="btn primary" data-act="ptSave" ${preview ? "disabled title=\"Aperçu seulement\"" : ""}>Enregistrer</button></div>
   </section>`;
+}
+async function crewMemberSet(t) {
+  const [mid, f] = t.dataset.crm.split("|"), v = CREWVIEW, m = v && (v.members || []).find(x => x.id === mid); if (!m) return;
+  if (VIEWAS || !SB) { toast("Vue simulée : rien n'est enregistré."); return; }
+  const diet = f === "diet" ? t.value : m.diet || "", allergy = f === "allergy" ? t.value.trim() : m.allergy || "";
+  const {data, error} = await SB.rpc("eat_crew_member_set", {p_mid:mid, p_diet:diet, p_allergy:allergy});
+  if (error) { toast("Enregistrement impossible : " + error.message, true); render(); return; }
+  v.members = data || v.members; toast("Enregistré."); render();
 }
 async function ptSave() {
   if (VIEWAS) { toast("Vue simulée : rien n'est enregistré."); return; }
@@ -5294,7 +5302,7 @@ function crewViewData(c) {
   const members = (c.members || []).filter(m => memName(m));
   return {crew:{name:c.name || "", plane:c.plane || "", status:c.status || "", fee:+c.fee || 0, paid, start:er ? er[0] : "", end:er ? er[1] : "", payUrl:safeUrl(settings().payUrl), mediaUrl:safeUrl(c.mediaUrl), mediaDrive:!!(settings().mediaDrive || {}).linked, invite:c.invite || ""},
     planeInfo:c.planeInfo || {}, faq:(settings().faq || []).filter(f => f.q && f.a), reads:(settings().readDocs || []).filter(r => r.name && safeUrl(r.url)).map(r => ({id:r.id, name:r.name, url:safeUrl(r.url)})),
-    members:members.map(m => ({name:memName(m), diet:m.diet || "", allergy:m.allergy || ""})),
+    members:members.map(m => ({id:m.id || "", name:memName(m), diet:m.diet || "", allergy:m.allergy || ""})),
     docs:Object.fromEntries(crewDocList(c).map(d => [d.k, docOk(c, d.k)])), docNames:Object.fromEntries(crewDocList(c).map(d => [d.k, d.l])),
     docMeta:Object.fromEntries(crewDocList(c).map(d => { const x = (c.docs || {})[d.k]; return [d.k, {na:!!(x && x.src === "na"), until:(x && x.until) || ""}]; })),
     docTpl:Object.fromEntries(crewDocList(c).map(d => [d.k, safeUrl((settings().docTemplates || {})[d.base])]).filter(x => x[1])),
@@ -5346,7 +5354,7 @@ function vCrewHome() {
     </div></section>${payBox(c)}${crewStepsCard(v)}`;
   const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).filter(([k]) => !(k === "programme" && v.progOff)).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   let body = "";
-  if (tab === "equipage") body = `<section class="card"><h2>Membres</h2><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Régime</th><th>Allergies</th></tr></thead><tbody>${v.members.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(DIETS[m.diet || ""] || "")}</td><td>${esc(m.allergy || "—")}</td></tr>`).join("") || `<tr><td colspan="3" class="note">Aucun membre enregistré : complète « Modifier ma fiche ».</td></tr>`}</tbody></table></div></section>
+  if (tab === "equipage") body = `<section class="card"><h2>Membres</h2>${CREWMODE ? `<p class="sub">Choisis le régime de chaque membre et note ses allergies : c'est enregistré tout de suite.</p>` : ""}<div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Régime</th><th>Allergies</th></tr></thead><tbody>${v.members.map(m => CREWMODE && m.id ? `<tr><td><b>${esc(m.name)}</b></td><td><select class="in ${m.diet ? "" : "unset"}" data-crm="${esc(m.id)}|diet" aria-label="Régime de ${esc(m.name)}">${dietOpts(m.diet)}</select></td><td><input class="in" data-crm="${esc(m.id)}|allergy" value="${esc(m.allergy || "")}" placeholder="Aucune" aria-label="Allergies de ${esc(m.name)}"></td></tr>` : `<tr><td><b>${esc(m.name)}</b></td><td>${esc(DIETS[m.diet || ""] || "")}</td><td>${esc(m.allergy || "—")}</td></tr>`).join("") || `<tr><td colspan="3" class="note">Aucun membre enregistré : complète « Modifier ma fiche ».</td></tr>`}</tbody></table></div></section>
     ${v.people.map(p => `<section class="card"><h2>${esc(p.name)}</h2>
       <h3 class="h3">Nuits</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nuit</th><th>Étape</th><th>Chambre</th><th>Avec</th></tr></thead><tbody>${p.nights.map(n => `<tr><td class="mono">${esc(n.day)}</td><td>${esc(n.city)}${n.hotel ? `<div class="note">${esc(n.hotel)}</div>` : ""}</td><td>${n.room ? `<b>${esc(n.room)}</b>` : `<span class="note">à venir</span>`}</td><td>${esc((n.mates || []).join(", ") || "—")}</td></tr>`).join("")}</tbody></table></div>
       ${p.cars.length ? `<h3 class="h3">En voiture</h3><div class="scroll"><table class="tbl"><thead><tr><th>Jour</th><th>Trajet</th><th>Véhicule</th><th>Place</th></tr></thead><tbody>${p.cars.map(x => `<tr><td class="mono">${esc(x.day)}</td><td>${esc(hm(x.dep, x.arr))} · ${esc(x.label)}${x.voy ? `<div class="note">${esc(x.voy)}</div>` : ""}</td><td>${esc(x.veh)}</td><td>${esc(x.seat)}${x.driver && x.seat !== "Conducteur" ? `<div class="note">avec ${esc(x.driver)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
@@ -5716,8 +5724,8 @@ function crewSteps(v) {
   const named = (v.members || []).length;
   return [
     ((ms) => { const full = ms.filter(m => m.name && m.diet), noDiet = ms.filter(m => m.name && !m.diet).length, noName = ms.filter(m => !m.name).length, ok = ms.length >= 2 && full.length === ms.length;
-      return {k:"fiche", t:"Présenter ton équipage", ok, d:!ms.length ? "membres, régimes, allergies" : ok ? `${ms.length} membres complets` : [`${full.length} / ${ms.length} membre${ms.length > 1 ? "s" : ""} complet${full.length > 1 ? "s" : ""}`, ms.length < 2 ? "au moins 2 membres" : "", noName ? `${noName} sans nom` : "", noDiet ? `régime à indiquer pour ${noDiet}` : ""].filter(Boolean).join(" · ")}; })
-      ((pt.members && pt.members.length ? pt.members.map(m => ({name:memName(m), diet:m.diet || ""})) : (v.members || []).map(m => ({name:String(m.name || "").trim(), diet:m.diet || ""})))),
+      return {k:"equipage", t:"Présenter ton équipage", ok, d:!ms.length ? "membres, régimes, allergies" : ok ? `${ms.length} membres complets` : [`${full.length} / ${ms.length} membre${ms.length > 1 ? "s" : ""} complet${full.length > 1 ? "s" : ""}`, ms.length < 2 ? "au moins 2 membres" : "", noName ? `${noName} sans nom` : "", noDiet ? `régime à indiquer pour ${noDiet}` : ""].filter(Boolean).join(" · ")}; })
+      (((v.members || []).length ? v.members.map(m => ({name:String(m.name || "").trim(), diet:m.diet || ""})) : (pt.members || []).map(m => ({name:memName(m), diet:m.diet || ""})))),
     ((miss) => ({k:"fiche", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
     {k:"documents", t:"Envoyer les pièces du dossier", d:`${okDoc} / ${nDoc} validée${okDoc > 1 ? "s" : ""}`, ok:nDoc > 0 && okDoc >= nDoc},
     ...(reads.length ? [{k:"documents", t:"Lire les documents de l'organisation", d:`${acked} / ${reads.length} lu${acked > 1 ? "s" : ""}`, ok:acked >= reads.length}] : []),
@@ -8408,6 +8416,7 @@ main.addEventListener("focusout", e => { if (e.target.tagName === "SELECT") setT
 main.addEventListener("change", e => {
   if (e.target.tagName === "SELECT") { selBusy = false; pending = false; }
   const t = e.target;
+  if (t.dataset.crm) { crewMemberSet(t); return; }
   if (t.dataset.upload) { doUpload(t); return; }
   if (t.dataset.ack) { const id = t.dataset.ack, on = t.checked; portalPatch(cur => { const a = {...(cur.acks || {})}; if (on) a[id] = {at:new Date().toISOString(), name:(PROFILE && PROFILE.name) || ""}; else delete a[id]; return {acks:a}; }); return; }
   if (t.dataset.faq) { const [i, f] = t.dataset.faq.split("|"); const faq = (settings().faq || []).map((x, j) => j === +i ? {...x, [f]:t.value} : x); saveDoc("meta", "settings", {...(S.meta.settings || {}), faq}); return; }
