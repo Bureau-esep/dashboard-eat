@@ -1725,6 +1725,9 @@ main.wrap{padding-top:24px;gap:20px}
 .wkit .mono{font-size:11px;color:var(--ink-2)}.wkit small{color:var(--ink-2)}
 .wkleg{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 0}.wkleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .tourc .torg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+.rt-esc circle{fill:#071036;stroke:#FA9A06;stroke-width:3}
+.rt-esc text{fill:#C9CBDA;font:italic 600 15px "DM Sans",Arial,sans-serif;paint-order:stroke;stroke:#071036;stroke-width:4px;stroke-linejoin:round}
+.rt-esc .d{font-style:normal;fill:#FA9A06;font-size:13px}
 </style>
 </head>
 <body>
@@ -4460,7 +4463,17 @@ function tourStops() {
   raw.forEach((s, i) => { if (s.ll) [s.x, s.y] = P(s.ll); });
   raw.forEach((s, i) => { if (s.x == null) { const a = raw.slice(0, i).reverse().find(x => x.x != null), b = raw.slice(i + 1).find(x => x.x != null); const r = a || b || {x:W / 2, y:H / 2}, q = b || a || r; s.x = (r.x + q.x) / 2 + 40; s.y = (r.y + q.y) / 2 + 30; s.guess = true; } });
   const outline = "M" + FR_OUT.map(([lo, la]) => P([la, lo]).map(v => v.toFixed(1)).join(" ")).join(" L") + " Z";
-  return {stops:raw, outline, W, H, sc, P};
+  /* escales : villes des trajets d'une journée où l'on ne dort pas (ni ce soir-là, ni la veille) */
+  const escales = [], seen = new Set();
+  raw.forEach((s, i) => {
+    const nights = [s.city, i ? raw[i - 1].city : ""].map(c => fold(c || "")).filter(Boolean);
+    for (const l of legsSorted().filter(l => l.day === s.day)) for (const c of [l.from, l.to]) {
+      const k = fold(c || ""), ll = geoOf(c);
+      if (!k || !ll || nights.some(n => n.includes(k) || k.includes(n)) || seen.has(s.day + k)) continue;
+      seen.add(s.day + k); const [x, y] = P(ll); escales.push({day:s.day, city:String(c).trim(), x, y});
+    }
+  });
+  return {stops:raw, escales, outline, W, H, sc, P};
 }
 function snapDays(ds, last) {
   const evs = scoredEvents().filter(e => ds.includes(e.day) || (last && !dayList().includes(e.day)));
@@ -4470,6 +4483,8 @@ function snapDays(ds, last) {
   return {rows, evs};
 }
 const legPath = (a, b, i) => { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, bend = Math.min(70, d * .22) * (i % 2 ? -1 : 1); const cx = (a.x + b.x) / 2 - dy / d * bend, cy = (a.y + b.y) / 2 + dx / d * bend; return `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`; };
+const legVia = (m, a, b, i) => { const ex = (m.escales || []).filter(e => e.day === b.day); if (!ex.length) return legPath(a, b, i);
+  const pts = [a, ...ex, b]; let d = ""; for (let k = 1; k < pts.length; k++) d += (k === 1 ? "" : " ") + legPath(pts[k - 1], pts[k], i + k).replace(/^M[^Q]*/, k === 1 ? "$&" : ""); return d; };
 function tourMapSvg(m, withCrews) {
   const st = m.stops;
   const groups = {}; st.forEach(s => { const key = Math.round(s.x / 6) + "," + Math.round(s.y / 6); (groups[key] ||= []).push(s); });
@@ -4485,9 +4500,9 @@ function tourMapSvg(m, withCrews) {
   return `<svg viewBox="0 0 ${m.W} ${m.H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
     <defs><clipPath id="rt-clip"><rect width="${m.W}" height="${m.H}" rx="18"/></clipPath></defs>
     <g clip-path="url(#rt-clip)"><rect class="rt-sea" width="${m.W}" height="${m.H}"/><path class="rt-land" d="${m.outline}"/>
-    ${st.slice(1).map((b, i) => `<path class="rt-leg" d="${legPath(st[i], b, i)}"/>`).join("")}
-    ${st.slice(1).map((b, i) => `<path class="rt-trail" id="rt-tr-${i}" d="${legPath(st[i], b, i)}"/>`).join("")}
-    ${refs}${labels}
+    ${st.slice(1).map((b, i) => `<path class="rt-leg" d="${legVia(m, st[i], b, i)}"/>`).join("")}
+    ${st.slice(1).map((b, i) => `<path class="rt-trail" id="rt-tr-${i}" d="${legVia(m, st[i], b, i)}"/>`).join("")}
+    ${refs}${(m.escales || []).map(e => `<g class="rt-esc"><circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="5"/><text x="${e.x.toFixed(1)}" y="${(e.y - 12).toFixed(1)}" text-anchor="middle">${esc(e.city)} <tspan class="d">escale ${esc(e.day)}</tspan></text></g>`).join("")}${labels}
     ${withCrews ? `<g id="rt-crews">${boardCrews().map(c => `<g class="rt-crew" data-c="${c.id}" opacity="0"><g class="rc-pl"><g transform="translate(-9,-9)">${PLANE.replace('<svg viewBox="0 0 24 24"', '<svg width="18" height="18" viewBox="0 0 24 24"')}</g></g><g class="rc-tag" transform="translate(11,-11)"><circle r="9"/><text y="4">?</text></g><title>${esc(c.name || "")}</title></g>`).join("")}</g>` : ""}
     ${withCrews ? `<g id="rt-plane" transform="translate(${st[0].x.toFixed(1)},${st[0].y.toFixed(1)})"><g class="rt-pl"><circle r="20"/><g transform="translate(-13,-13)">${PLANE.replace('<svg viewBox="0 0 24 24"', '<svg width="26" height="26" viewBox="0 0 24 24"')}</g></g></g>` : ""}</g>
     <rect class="rt-frame" width="${m.W}" height="${m.H}" rx="18"/></svg>`;
