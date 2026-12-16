@@ -4700,8 +4700,8 @@ function vPortail(preview) {
     <div class="head-row"><h2 class="h2">Inscription de ton équipage</h2>${MYPORTAL && MYPORTAL.at ? `<span class="note">Enregistré le ${esc(new Date(MYPORTAL.at).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}))}</span>` : ""}</div>
     <p class="sub">Renseigne les membres de ton équipage, leurs régimes alimentaires et les pièces que tu as envoyées. Tu peux revenir modifier ce formulaire autant de fois que tu veux. Seule l'équipe d'organisation voit tes réponses.</p>
     <div class="pt-g">
-      <label class="fld" for="pt-crew">Nom de l'équipage<input id="pt-crew" data-pt="crewName" value="${esc(p.crewName || "")}" placeholder="ex. Équipage EIGSI 1"></label>
-      <label class="fld" for="pt-plane">Avion (type et immatriculation)<input id="pt-plane" data-pt="plane" value="${esc(p.plane || "")}" placeholder="ex. DR400 F-HAJC"></label>
+      <label class="fld" for="pt-crew">Nom de l'équipage<input id="pt-crew" data-pt="crewName" value="${esc(p.crewName || "")}" placeholder="ex. Équipage EIGSI 1" ${typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew ? 'readonly title="Pour changer le nom de l\'équipage, écris à l\'organisation (onglet Questions)."' : ""}></label>
+      ${typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew ? "" : `<label class="fld" for="pt-plane">Avion (type et immatriculation)<input id="pt-plane" data-pt="plane" value="${esc(p.plane || "")}" placeholder="ex. DR400 F-HAJC"></label>`}
       <label class="fld" for="pt-email">E-mail de contact<input id="pt-email" type="email" data-pt="email" value="${esc(p.email || "")}"></label>
       <label class="fld" for="pt-phone">Téléphone<input id="pt-phone" type="tel" data-pt="phone" value="${esc(p.phone || "")}"></label>
     </div>
@@ -4713,10 +4713,26 @@ function vPortail(preview) {
       <input class="in" id="ptm-${i}-allergy" data-ptm="${i}|allergy" value="${esc(m.allergy || "")}" placeholder="Allergies, intolérances…" aria-label="Allergies">
       <button class="icon-btn" data-act="ptDelMem" data-v="${i}" aria-label="Retirer ce membre">${ICON.x}</button></div>`).join("")}</div>
     <button class="add" data-act="ptAddMem">+ Ajouter un membre</button>
-    ${planeForm(p)}
+    ${typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew ? `<p class="note" style="margin-top:12px">L'avion se décrit dans l'onglet « Équipage » (une seule fiche pour tout l'équipage).</p>` : planeForm(p)}
     <label class="fld" for="pt-note" style="margin-top:12px">Un message pour l'organisation ?<input id="pt-note" data-pt="note" value="${esc(p.note || "")}"></label>
     <div style="margin-top:14px"><button class="btn primary" data-act="ptSave" ${preview ? "disabled title=\"Aperçu seulement\"" : ""}>Enregistrer</button></div>
   </section>`;
+}
+function crewPlaneCard(v) {
+  const pi = v.planeInfo || {}, ed = CREWMODE;
+  return `<section class="card"><h2>Notre avion</h2>${ed ? `<p class="sub">Une seule fiche pour tout l'équipage : ce que tu remplis ici est visible par tes coéquipiers et par l'organisation, et enregistré tout de suite.</p>` : ""}
+    <div class="pt-g">${PLANE_F.map(([k, l, ph]) => ed ? `<label class="fld" for="crp-${k}">${esc(l)}<input id="crp-${k}" data-crp="${k}" value="${esc(pi[k] || "")}" placeholder="${esc(ph)}"></label>` : `<div class="fld">${esc(l)}<b>${esc(pi[k] || "—")}</b></div>`).join("")}</div>
+    ${ed ? `<label class="tog" style="margin-top:8px"><input type="checkbox" data-crp="owner" ${pi.owner ? "checked" : ""}>L'avion appartient à un membre de l'équipage (l'organisation pourra te dispenser de l'accord du propriétaire)</label>
+    <label class="tog"><input type="checkbox" data-crp="modeS" ${pi.modeS ? "checked" : ""}>Transpondeur mode S</label>` : `<p class="note">${pi.owner ? "Avion d'un membre de l'équipage. " : ""}${pi.modeS ? "Transpondeur mode S." : ""}</p>`}</section>`;
+}
+async function crewPlaneSet(t) {
+  const k = t.dataset.crp, v = CREWVIEW; if (!v) return;
+  if (VIEWAS || !SB) { toast("Vue simulée : rien n'est enregistré."); return; }
+  const val = t.type === "checkbox" ? t.checked : t.value.trim();
+  const {data, error} = await SB.rpc("eat_crew_plane_set", {p:{[k]:val}});
+  if (error) { toast("Enregistrement impossible : " + error.message, true); render(); return; }
+  v.planeInfo = data || {...(v.planeInfo || {}), [k]:val}; const pl = [v.planeInfo.type, v.planeInfo.immat].filter(Boolean).join(" "); if (pl && v.crew) v.crew.plane = pl;
+  toast("Enregistré."); render();
 }
 async function crewMemberSet(t) {
   const [mid, f] = t.dataset.crm.split("|"), v = CREWVIEW, m = v && (v.members || []).find(x => x.id === mid); if (!m) return;
@@ -4762,10 +4778,16 @@ async function ptApply(pid) {
     await saveDoc("crews", newId("crews"), {order, name:p.crewName || "Équipage", plane:p.plane || "", persons:members.length, status:"pre", fee:0, members, contact:[p.email, p.phone].filter(Boolean).join(" · ")});
   } else {
     const c = S.crews[to]; if (!c) return;
-    if ((c.members || []).length && !(await confirmBox(`Remplacer les ${(c.members || []).length} membres de « ${c.name} » par ceux du portail ?`, "Remplacer"))) return;
+    const cur = (c.members || []).map(m => ({...m}));
+    for (const nm of members) {
+      const ex = cur.find(m => normName(memName(m)) === normName(memName(nm)) && memName(nm));
+      if (ex) { if (nm.diet) ex.diet = nm.diet; if (nm.allergy) ex.allergy = nm.allergy; }
+      else if (memName(nm)) cur.push(nm);
+    }
+    members.length = 0; members.push(...cur);   // fusion : les membres déjà là gardent leur e-mail, leur invitation et leurs régimes
     const pi = p.planeInfo || {}, pl = [pi.type, pi.immat].filter(Boolean).join(" ");
     const docs = pi.owner && !(c.docs || {}).proprio ? {...(c.docs || {}), proprio:{src:"na", note:"avion d'un membre de l'équipage (fiche équipage)", at:new Date().toISOString(), by:myName()}} : (c.docs || {});
-    await saveDoc("crews", to, {...c, docs, planeInfo:{...(c.planeInfo || {}), ...pi}, plane:pl || c.plane || p.plane || "", members, persons:Math.max(+c.persons || 0, members.length), contact:[p.email, p.phone].filter(Boolean).join(" · ") || c.contact || ""});
+    await saveDoc("crews", to, {...c, docs, planeInfo:{...(c.planeInfo || {}), ...Object.fromEntries(Object.entries(pi).filter(([, x]) => x !== "" && x != null))}, plane:pl || c.plane || p.plane || "", members, persons:Math.max(+c.persons || 0, members.length), contact:[p.email, p.phone].filter(Boolean).join(" · ") || c.contact || ""});
   }
   saveDoc("meta", "portal_applied", {...(S.meta.portal_applied || {}), [pid]:new Date().toISOString()});
   toast("Fiche appliquée à l'équipage.", false, true);
@@ -5359,7 +5381,7 @@ function vCrewHome() {
       <h3 class="h3">Nuits</h3><div class="scroll"><table class="tbl"><thead><tr><th>Nuit</th><th>Étape</th><th>Chambre</th><th>Avec</th></tr></thead><tbody>${p.nights.map(n => `<tr><td class="mono">${esc(n.day)}</td><td>${esc(n.city)}${n.hotel ? `<div class="note">${esc(n.hotel)}</div>` : ""}</td><td>${n.room ? `<b>${esc(n.room)}</b>` : `<span class="note">à venir</span>`}</td><td>${esc((n.mates || []).join(", ") || "—")}</td></tr>`).join("")}</tbody></table></div>
       ${p.cars.length ? `<h3 class="h3">En voiture</h3><div class="scroll"><table class="tbl"><thead><tr><th>Jour</th><th>Trajet</th><th>Véhicule</th><th>Place</th></tr></thead><tbody>${p.cars.map(x => `<tr><td class="mono">${esc(x.day)}</td><td>${esc(hm(x.dep, x.arr))} · ${esc(x.label)}${x.voy ? `<div class="note">${esc(x.voy)}</div>` : ""}</td><td>${esc(x.veh)}</td><td>${esc(x.seat)}${x.driver && x.seat !== "Conducteur" ? `<div class="note">avec ${esc(x.driver)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
     </section>`).join("")}`;
-  if (tab === "equipage") body += crewInvite(v);
+  if (tab === "equipage") body += crewPlaneCard(v) + crewInvite(v);
   if (tab === "programme") {
     const KL = {leg:"Vol / trajet", meal:"Repas", act:"Activité", ev:"Épreuve"}, sel = v.days.some(d => d.day === UI.crDay) ? UI.crDay : (v.days[0] || {}).day;
     const cal = `<section class="card"><div class="head-row"><h2 class="h2">La semaine en un coup d'œil</h2><span class="note">Clique sur un jour pour voir ses détails</span></div>
@@ -5379,7 +5401,7 @@ function vCrewHome() {
     ${c.mediaDrive ? `<div style="margin-top:12px">${mediaUploader("crew")}</div>${MEDIA.length ? `<h3 class="h3" style="margin-top:16px">Déjà envoyés par ton équipage</h3>${mediaList()}` : ""}` : c.mediaUrl ? `<a class="btn primary" style="margin-top:12px;text-decoration:none" href="${esc(c.mediaUrl)}" target="_blank" rel="noopener noreferrer">Déposer mes photos et vidéos ↗</a><p class="note" style="margin-top:8px">Le dépôt s'ouvre sur OneDrive : indique ton nom, choisis tes fichiers, puis envoie. Aucun compte n'est nécessaire.</p>` : `<div class="empty" style="margin-top:12px"><b>Le lien de dépôt arrive bientôt</b>L'organisation prépare le dossier de ton équipage.</div>`}</section>`;
   if (tab === "fiche") body = vPortail(false);
   const fresh = v.at ? `<p class="note crewfresh">Infos de l'organisation mises à jour le ${esc(new Date(v.at).toLocaleString("fr-FR", {day:"numeric", month:"long", hour:"2-digit", minute:"2-digit"}))}.</p>` : "";
-  const mini = v.minimal ? `<div class="flag info" style="margin-bottom:12px">${ICON.info}<span><b>Inscription reçue.</b> L'organisation va la confirmer et fixer le montant. En attendant, complète « Modifier ma fiche » (régimes, allergies, avion) et dépose tes documents. Le programme et les chambres apparaîtront ensuite.</span></div>` : "";
+  const mini = v.minimal ? `<div class="flag info" style="margin-bottom:12px">${ICON.info}<span><b>Inscription reçue.</b> L'organisation va la confirmer et fixer le montant. En attendant, renseigne les régimes et l'avion dans l'onglet « Équipage » et dépose tes documents. Le programme et les chambres apparaîtront ensuite.</span></div>` : "";
   return mini + head + tabs + body + fresh;
 }
 /* pièces des équipages dans le Google Drive (fonction eat-docs) ; les anciens dépôts restent dans Supabase */
@@ -5718,7 +5740,7 @@ function rexPages() {
 /* ================= espace équipage : parcours, questions, lectures, invitation, médias ================= */
 const PLANE_F = [["type", "Type d'avion", "ex. DR400-120"], ["immat", "Immatriculation", "ex. F-HAJC"], ["club", "Aéroclub ou propriétaire", "ex. Aéroclub de La Rochelle"], ["cruise", "Vitesse de croisière (kt)", "ex. 105"], ["fuel", "Consommation (L/h)", "ex. 28"], ["endur", "Autonomie (h)", "ex. 4"], ["equip", "Équipements (GPS, EFB…)", "ex. SkyDemon sur tablette"]];
 function crewSteps(v) {
-  const c = v.crew || {}, pt = MYPORTAL || {}, pi = pt.planeInfo || v.planeInfo || {};
+  const c = v.crew || {}, pt = MYPORTAL || {}, pi = (v.planeInfo && Object.keys(v.planeInfo).length ? v.planeInfo : pt.planeInfo) || {};
   const nDoc = Object.keys(v.docNames || {}).length, okDoc = Object.values(v.docs || {}).filter(Boolean).length;
   const reads = v.reads || [], acked = reads.filter(r => (pt.acks || {})[r.id]).length;
   const named = (v.members || []).length;
@@ -5726,7 +5748,7 @@ function crewSteps(v) {
     ((ms) => { const full = ms.filter(m => m.name && m.diet), noDiet = ms.filter(m => m.name && !m.diet).length, noName = ms.filter(m => !m.name).length, ok = ms.length >= 2 && full.length === ms.length;
       return {k:"equipage", t:"Présenter ton équipage", ok, d:!ms.length ? "membres, régimes, allergies" : ok ? `${ms.length} membres complets` : [`${full.length} / ${ms.length} membre${ms.length > 1 ? "s" : ""} complet${full.length > 1 ? "s" : ""}`, ms.length < 2 ? "au moins 2 membres" : "", noName ? `${noName} sans nom` : "", noDiet ? `régime à indiquer pour ${noDiet}` : ""].filter(Boolean).join(" · ")}; })
       (((v.members || []).length ? v.members.map(m => ({name:String(m.name || "").trim(), diet:m.diet || ""})) : (pt.members || []).map(m => ({name:memName(m), diet:m.diet || ""})))),
-    ((miss) => ({k:"fiche", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
+    ((miss) => ({k:"equipage", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
     {k:"documents", t:"Envoyer les pièces du dossier", d:`${okDoc} / ${nDoc} validée${okDoc > 1 ? "s" : ""}`, ok:nDoc > 0 && okDoc >= nDoc},
     ...(reads.length ? [{k:"documents", t:"Lire les documents de l'organisation", d:`${acked} / ${reads.length} lu${acked > 1 ? "s" : ""}`, ok:acked >= reads.length}] : []),
     {k:"pay", t:"Régler l'inscription", d:c.fee ? (c.paid >= c.fee - .005 ? "réglée" : `reste ${eur(c.fee - c.paid)}`) : "montant à venir", ok:!!c.fee && c.paid >= c.fee - .005},
@@ -8417,6 +8439,7 @@ main.addEventListener("change", e => {
   if (e.target.tagName === "SELECT") { selBusy = false; pending = false; }
   const t = e.target;
   if (t.dataset.crm) { crewMemberSet(t); return; }
+  if (t.dataset.crp) { crewPlaneSet(t); return; }
   if (t.dataset.upload) { doUpload(t); return; }
   if (t.dataset.ack) { const id = t.dataset.ack, on = t.checked; portalPatch(cur => { const a = {...(cur.acks || {})}; if (on) a[id] = {at:new Date().toISOString(), name:(PROFILE && PROFILE.name) || ""}; else delete a[id]; return {acks:a}; }); return; }
   if (t.dataset.faq) { const [i, f] = t.dataset.faq.split("|"); const faq = (settings().faq || []).map((x, j) => j === +i ? {...x, [f]:t.value} : x); saveDoc("meta", "settings", {...(S.meta.settings || {}), faq}); return; }
