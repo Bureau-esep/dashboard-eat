@@ -2148,6 +2148,7 @@ function setSync(kind, text) {
   const el = $("#sync"); el.className = "sync " + kind; el.querySelector("span").textContent = text;
 }
 
+const ONLINE_CFG = () => { const c = window.EAT_CONFIG; return !!(c && c.supabaseUrl && !/XXXX/.test(c.supabaseUrl) && !(window.claude && typeof window.claude.use === "function")); };
 async function boot() {
   const c = window.claude, cfg = window.EAT_CONFIG;
   if (cfg && cfg.supabaseUrl && !/XXXX/.test(cfg.supabaseUrl) && (!c || typeof c.use !== "function")) return bootSupa(cfg);
@@ -2254,6 +2255,13 @@ function doRender() {
   document.documentElement.classList.toggle("auth-mode", !!(SB && AUTHVIEW));
   if (SB && AUTHVIEW) { $("#main").innerHTML = authScreen(); setTimeout(() => { const f = document.querySelector("#authf input"); if (f && !document.activeElement.closest?.("#authf")) f.focus(); }, 30); return; }
   if (CREWMODE) { $("#main").innerHTML = vaBanner() + vCrewHome(); if (VIEWAS) $("#tabs").innerHTML = ""; return; }
+  /* version en ligne : rien de l'outil n'est affiché tant que le compte et ses données ne sont pas chargés
+     (sinon on voyait un instant l'écran organisateur rempli des données d'exemple intégrées à la page) */
+  if (ONLINE_CFG() && S.src !== "db" && S.src !== "local") {
+    document.documentElement.classList.add("auth-mode"); $("#tabs").innerHTML = "";
+    $("#main").innerHTML = `<section class="card auth"><span class="eyebrow">Dashboard EAT · EIGS'AERO</span><h2 class="h2" style="margin:6px 0 4px">Chargement…</h2><p class="note">${esc(($("#sync span") || {}).textContent || "Connexion à ton compte en cours.")}</p></section>`;
+    return;
+  }
   if (PORTAL || location.hash === "#portail") {
     $("#main").innerHTML = vPortail(!PORTAL);
     if (!PORTAL) { const sp = SPACES[2]; $("#tabs").innerHTML = `<div class="spaces">${SPACES.map((x, i) => `<a href="#${x.views[0]}" ${x.id === "personnes" ? 'aria-current="page"' : ""}><span class="n">0${i + 1}</span>${x.l}</a>`).join("")}</div>`; }
