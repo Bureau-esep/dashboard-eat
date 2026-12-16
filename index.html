@@ -5266,7 +5266,7 @@ function vCrewHome() {
 /* pièces des équipages dans le Google Drive (fonction eat-docs) ; les anciens dépôts restent dans Supabase */
 const isDriveUp = u => !!u && String(u.path || "").startsWith("drive:") && u.path !== "drive:deleted";
 const upGone = u => !!u && (u.path === "drive:deleted" || u.path === "deleted");
-const driveDocsOn = () => !!(settings().mediaDrive || {}).linked;
+const driveDocsOn = () => CREWMODE ? !!(CREWVIEW && CREWVIEW.crew && CREWVIEW.crew.mediaDrive) : !!(settings().mediaDrive || {}).linked;   // un compte équipage ne lit pas les réglages : il suit son espace
 async function docsFetch(route, body, raw) {
   const {data} = await SB.auth.getSession(), tok = data && data.session ? data.session.access_token : "";
   const r = await fetch(`${SBCFG.url}/functions/v1/eat-docs/${route}`, {method:body ? "POST" : "GET", headers:{Authorization:`Bearer ${tok}`, apikey:SBCFG.key, "Content-Type":"application/json"}, body:body ? JSON.stringify(body) : undefined});
