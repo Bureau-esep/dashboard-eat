@@ -358,7 +358,9 @@ button.chip:hover{border-color:currentColor}
 .crewbox.open .strip{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .btn.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .mem{background:var(--sheet-2);border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:10px 12px 6px 18px;display:flex;flex-direction:column;gap:4px}
-.mrow{display:grid;grid-template-columns:1fr 1fr 190px 1.6fr 28px;gap:6px;align-items:center}
+.mrow{display:grid;grid-template-columns:1fr 1fr 1.4fr 170px 1.3fr 28px;gap:6px;align-items:center}
+.mrow .mem-em{position:relative}
+.mrow .mem-em small{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--good-ink);pointer-events:none}
 .mrow.hd{font:600 10.5px/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:2px 0}
 .mrow .in,.org-x .in{background:var(--sheet);border-color:var(--line)}
 select.in.unset{color:var(--muted)}
@@ -5250,6 +5252,13 @@ async function docsFetch(route, body, raw) {
   if (!r.ok) throw new Error(j.error || ("Erreur " + r.status));
   return j;
 }
+async function fnFetch(fn, route, body) {
+  const {data} = await SB.auth.getSession(), tok = data && data.session ? data.session.access_token : "";
+  const r = await fetch(`${SBCFG.url}/functions/v1/${fn}/${route}`, {method:"POST", headers:{Authorization:`Bearer ${tok}`, apikey:SBCFG.key, "Content-Type":"application/json"}, body:JSON.stringify(body || {})});
+  const j = await r.json().catch(() => ({error:"Réponse illisible (" + r.status + ")"}));
+  if (!r.ok) { const e = new Error(j.error || ("Erreur " + r.status)); e.data = j; throw e; }
+  return j;
+}
 async function upUrl(u, ttl) {
   if (upGone(u)) throw new Error("fichier supprimé après refus");
   if (isDriveUp(u)) { const r = await docsFetch("file?id=" + encodeURIComponent(u.id), null, true); return URL.createObjectURL(await r.blob()); }
@@ -6238,15 +6247,16 @@ function orgPeople() { return sorted(S.orgs).map(o => ({name:o.name || "Sans nom
 function membersPanel(c) {
   const ms = c.members || [];
   return `<div class="mem">
-    <div class="mrow hd"><span>Prénom</span><span>Nom</span><span>Régime alimentaire</span><span>Allergies / précisions</span><span></span></div>
+    <div class="mrow hd"><span>Prénom</span><span>Nom</span><span>E-mail</span><span>Régime alimentaire</span><span>Allergies / précisions</span><span></span></div>
     ${ms.map(m => `<div class="mrow">
       <input class="in" id="m-${c.id}-${m.id}-first" aria-label="Prénom" placeholder="Prénom" value="${esc(m.first || "")}" data-mem="${c.id}|${m.id}|first">
       <input class="in" id="m-${c.id}-${m.id}-last" aria-label="Nom" placeholder="Nom" value="${esc(m.last || "")}" data-mem="${c.id}|${m.id}|last">
+      <span class="mem-em"><input class="in" id="m-${c.id}-${m.id}-email" type="email" aria-label="E-mail" placeholder="e-mail (pour l'invitation)" value="${esc(m.email || "")}" data-mem="${c.id}|${m.id}|email" ${m.invitedAt ? `title="Invité le ${esc(fmtDate(String(m.invitedAt).slice(0, 10)))}"` : ""}>${m.invitedAt ? `<small aria-hidden="true">✓ invité</small>` : ""}</span>
       <select class="in ${m.diet ? "" : "unset"}" id="m-${c.id}-${m.id}-diet" aria-label="Régime alimentaire" data-mem="${c.id}|${m.id}|diet">${dietOpts(m.diet)}</select>
       <input class="in" id="m-${c.id}-${m.id}-allergy" aria-label="Allergies ou précisions" placeholder="Allergies, intolérances…" value="${esc(m.allergy || "")}" data-mem="${c.id}|${m.id}|allergy">
       <button class="icon-btn" data-act="delMember" data-id="${c.id}|${m.id}" aria-label="Retirer ${esc(memName(m) || "ce membre")}">${ICON.x}</button>
     </div>`).join("") || `<div class="note" style="padding:6px 2px">Aucun membre saisi.</div>`}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><button class="add" data-act="addMember" data-id="${c.id}">+ Ajouter un membre</button>${ms.length ? `<span class="note">Le nombre de personnes de l'équipage suit cette liste (${ms.length}).</span>` : ""}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="add" data-act="addMember" data-id="${c.id}">+ Ajouter un membre</button>${SB && canWrite() && ms.some(m => /@/.test(m.email || "")) ? (n => `<button class="btn sm ${n ? "primary" : "ghost"}" data-act="crewInvite" data-id="${c.id}" title="Chaque participant reçoit par e-mail un lien pour choisir son mot de passe et accéder à l'espace de l'équipage">${n ? `Inviter les participants (${n})` : "Renvoyer les invitations"}</button>`)(ms.filter(m => /@/.test(m.email || "") && !m.invitedAt).length) : ""}</span>${ms.length ? `<span class="note">Le nombre de personnes de l'équipage suit cette liste (${ms.length}).</span>` : ""}</div>
   </div>`;
 }
 function vCrews() {
@@ -6262,14 +6272,14 @@ function vCrews() {
     const open = !!(UI.openCrews && UI.openCrews[c.id]), nm = (c.members || []).length;
     return `<div class="crewbox${open ? " open" : ""}"><div class="strip${out ? " out" : ""}">
       <span class="band ${c.origin === "eigsi" ? "eigsi" : "hors"}"></span>
-      <div class="nm"><input class="in" id="c-${c.id}-name" aria-label="Nom de l'équipage" value="${esc(c.name)}" data-b="crews|${c.id}|name|str">${c.web ? `<span class="chip ${c.status === "pre" ? "warn" : "info"}" title="${esc("Inscrit en ligne" + (c.webAt ? " le " + fmtDate(String(c.webAt).slice(0, 10)) : "") + (c.contact ? " · " + c.contact : ""))}">en ligne</span>` : ""}</div>
+      <div class="nm"><input class="in" id="c-${c.id}-name" aria-label="Nom de l'équipage" value="${esc(c.name)}" data-b="crews|${c.id}|name|str">${c.web ? `<span class="chip ${c.status === "pre" ? "warn" : "info"}" title="${esc((c.form ? "Pré-inscrit par le formulaire" : "Inscrit en ligne") + (c.webAt ? " le " + fmtDate(String(c.webAt).slice(0, 10)) : "") + (c.school ? " · " + c.school : "") + (c.contact ? " · " + c.contact : ""))}">${c.form ? "formulaire" : "en ligne"}</span>` : ""}</div>
       <label class="mini" for="c-${c.id}-origin">Origine<select class="in" id="c-${c.id}-origin" data-b="crews|${c.id}|origin|origin"><option value="eigsi" ${c.origin === "eigsi" ? "selected" : ""}>EIGSI</option><option value="hors" ${c.origin !== "eigsi" ? "selected" : ""}>Hors EIGSI</option></select></label>
       <label class="mini" for="c-${c.id}-status">Statut<select class="in" id="c-${c.id}-status" data-b="crews|${c.id}|status|str">${Object.entries(CREW_ST).map(([k, v]) => `<option value="${k}" ${(c.status || "inscrit") === k ? "selected" : ""}>${v.l}</option>`).join("")}</select></label>
       <label class="mini" for="c-${c.id}-persons">Pers.<input class="in num" id="c-${c.id}-persons" inputmode="numeric" value="${esc(c.persons || "")}" placeholder="—" data-b="crews|${c.id}|persons|int"></label>
       <label class="mini reg" for="c-${c.id}-plane">Avion<input class="in" id="c-${c.id}-plane" value="${esc(c.plane || "")}" placeholder="F-XXXX" data-b="crews|${c.id}|plane|str"></label>
       <label class="mini" for="c-${c.id}-fee">Inscription €<input class="in num" id="c-${c.id}-fee" inputmode="decimal" value="${esc(fmtIn(c.fee))}" data-b="crews|${c.id}|fee|num"></label>
       <div class="pay"><div style="display:flex;justify-content:space-between;gap:8px"><span>${eur(paid)} / ${eur(c.fee)}</span>${chip(s)}</div>${meter(paid, +c.fee || 0, "good")}<span>${out ? (paid ? "À rembourser ou conserver : " + eur(paid) : "Hors budget") : rest > 0 ? "Reste " + eur(rest) : "Soldé"}</span></div>
-      <div class="acts"><button class="btn sm ${open ? "on" : ""}" data-act="toggleMembers" data-id="${c.id}" aria-expanded="${open}">Membres (${nm})</button>${rest > 0 ? `<button class="btn sm primary" data-act="payCrew" data-id="${c.id}">Encaisser</button>` : ""}<button class="icon-btn" data-act="delCrew" data-id="${c.id}" aria-label="Supprimer ${esc(c.name)}">${ICON.x}</button></div>
+      <div class="acts"><button class="btn sm ${open ? "on" : ""}" data-act="toggleMembers" data-id="${c.id}" aria-expanded="${open}">Membres (${nm})</button>${rest > 0 ? `<button class="btn sm primary" data-act="payCrew" data-id="${c.id}">Encaisser</button>` : ""}${SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS ? `<button class="icon-btn" data-act="delCrew" data-id="${c.id}" aria-label="Supprimer ${esc(c.name)}" title="Supprimer définitivement (super-administrateur)">${ICON.x}</button>` : ""}</div>
     </div>${open ? membersPanel(c) : ""}</div>`;
   }).join("");
   return `
@@ -6287,6 +6297,9 @@ function vCrews() {
     <div class="head-row" style="margin-bottom:8px"><span class="note">« Membres » ouvre la liste des personnes de l'équipage : prénom, nom, régime alimentaire et allergies.</span><button class="btn sm ghost" data-act="toggleAllMembers">${all.length && all.every(c => UI.openCrews && UI.openCrews[c.id]) ? "Tout replier" : "Tout déplier"}</button></div>
     <div class="strips">${strips || `<div class="empty"><b>Aucun équipage</b>Ajoute le premier équipage inscrit.</div>`}</div>
   </section>
+  ${SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS ? `<section class="card"><details class="cmhow"><summary><b>Formulaire de pré-inscription (feuille Google)</b> · réservé au super-administrateur</summary>
+    <p class="note" style="margin:8px 0">Chaque nouvelle ligne de la feuille « Formulaire_equipages » crée ici un équipage <b>pré-inscrit</b> avec la pastille « formulaire », ses participants et leurs e-mails. Vérifie-le, passe-le en « Inscrit », puis ouvre « Membres » et clique sur « Inviter les participants ». La colonne « Dashboard » de la feuille indique ce qui est passé.</p>
+    ${UI.formKey ? `<div class="icsbox"><div class="icsurl"><code>${esc(UI.formKey)}</code></div></div><p class="note" style="margin:6px 0 0">Clé à coller dans la feuille : menu <b>EAT Dashboard → Configurer</b>. Ne la partage pas.</p>` : `<button class="btn sm" data-act="formKey">Afficher la clé du formulaire</button>`}</details></section>` : ""}
   ${crewDocsSection()}
   ${uploadsSection()}
   ${portalSection()}
@@ -8561,11 +8574,33 @@ document.addEventListener("click", async e => {
     setTimeout(() => { const el = document.getElementById(`c-${nid}-name`); if (el) { el.focus(); el.select(); } }, 120);
   }
   else if (act === "delCrew") {
-    const c = S.crews[id];
-    if (await confirmBox(`Retirer « ${c.name} » de la liste ? Ses paiements restent dans le journal. Pour garder une trace, tu peux plutôt le passer en « désisté ».`, "Retirer")) {
-      const rest = {...S.crews}; delete rest[id];
-      removeDoc("crews", id); syncInscriptions(rest);
-    }
+    const c = S.crews[id]; if (!c) return;
+    if (SB && !(PROFILE && PROFILE.role === "superadmin")) { toast("Seul un super-administrateur peut supprimer un équipage. Passe-le plutôt en « désisté ».", true); return; }
+    if (!SB) { if (await confirmBox(`Retirer « ${c.name} » de la liste ?`, "Retirer")) { const rest = {...S.crews}; delete rest[id]; removeDoc("crews", id); syncInscriptions(rest); } return; }
+    const paid = crewPaid(id);
+    if (!(await confirmBox(`Supprimer définitivement « ${c.name} » ? Tout part : membres, comptes d'équipage, pièces déposées (et leurs fichiers dans le Drive), photos, scores et vols. Les dossiers Drive vont dans la corbeille du Drive.${paid ? ` Ses paiements (${eur(paid)}) restent dans le journal.` : ""} Pour garder une trace, passe-le plutôt en « désisté ».`, "Supprimer"))) return;
+    try {
+      toast("Suppression en cours…");
+      const r = await fnFetch("eat-crew", "delete", {crewId:id});
+      const rest = {...S.crews}; delete rest[id]; delete S.crews[id]; syncInscriptions(rest); loadUploads();
+      toast(`« ${r.name} » supprimé${r.accounts ? ` · ${r.accounts} compte${r.accounts > 1 ? "s" : ""} d'équipage` : ""}${r.files ? ` · ${r.files} fichier${r.files > 1 ? "s" : ""}` : ""}.`);
+    } catch (e) { toast("Suppression impossible : " + e.message, true); }
+  }
+  else if (act === "crewInvite") {
+    const c = S.crews[id]; if (!c) return;
+    const todo = (c.members || []).filter(m => /@/.test(m.email || "") && !m.invitedAt), all = (c.members || []).filter(m => /@/.test(m.email || ""));
+    const list = todo.length ? todo : all;
+    if (!(await confirmBox(`${todo.length ? "Inviter" : "Renvoyer une invitation à"} ${list.length} participant${list.length > 1 ? "s" : ""} de « ${c.name} » ? Chacun reçoit par e-mail un lien personnel pour choisir son mot de passe et accéder à l'espace de l'équipage.`, "Envoyer"))) return;
+    try {
+      toast("Envoi des invitations…");
+      const r = await fnFetch("eat-crew", "invite", {crewId:id, members:list.map(m => m.id)});
+      const ko = (r.results || []).filter(x => x.st !== "invité");
+      toast(`${r.sent} invitation${r.sent > 1 ? "s" : ""} envoyée${r.sent > 1 ? "s" : ""}${ko.length ? " · " + ko.map(x => x.email + " : " + x.st).join(" · ") : ""}.`, !!ko.length && !r.sent);
+    } catch (e) { toast("Invitations impossibles : " + e.message, true); }
+  }
+  else if (act === "formKey") {
+    const {data, error} = await SB.rpc("eat_form_key"); if (error) { toast(error.message, true); return; }
+    UI.formKey = data; render();
   }
   else if (act === "moveLine") {
     const l = S.lines[id]; if (!l) return;
