@@ -2502,7 +2502,7 @@ function peopleIssues() {
 }
 function allIssues() {
   if (CG.__issues) return CG.__issues;
-  const c = calc(), out = [...budgetIssues(c), ...geoIssues(), ...consistencyIssues(), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
+  const c = calc(), out = [...budgetIssues(c), ...geoIssues(), ...consistencyIssues(), ...superIssues(), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
   { const nj = Object.values(S.entries).filter(e => e.type === "depense" && !e.just).length; if (nj) out.push({k:"info", t:`${nj} dépense${nj > 1 ? "s" : ""} sans justificatif`, d:"Factures et reçus à récupérer pour le bilan.", area:"budget", href:"#saisie"}); }
   for (const x of travelIssues()) out.push({...x, area:x.car ? "voitures" : "deplacements", href:x.car ? "#deplacements/voitures" : "#deplacements/planning", wk:true});
   const rank = {crit:0, warn:1, info:2, good:3};
@@ -3095,6 +3095,19 @@ function meetingDocPages(id) {
 }
 const eatRange = () => { const ds = dayList().map(dayDate).filter(Boolean).sort(); return ds.length ? [ds[0], ds[ds.length - 1]] : null; };
 /* incohérences de données qui faussent les compteurs */
+function superIssues() {
+  if (!isSuper()) return [];
+  const out = [], t = tourTeam(), off = sorted(S.orgs).filter(o => t[o.id] === false);
+  if (PRIV.mailErr.length) { const e = PRIV.mailErr; out.push({k:"crit", t:`${e.length} e-mail${e.length > 1 ? "s" : ""} non parti${e.length > 1 ? "s" : ""}`, d:`Dernier échec le ${new Date(e[0].at).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"})} : ${e[0].to_email || "envoi automatique"} (${String(e[0].error || "").slice(0, 90)}). Détail dans Comptes et droits · visible des super admins seulement.`, area:"communication", href:"#droits"}); }
+  if (off.length) {
+    const rooms = new Set(), cars = new Set();
+    for (const d of hebDays()) { const a = roomStats(d).assigned; for (const o of off) if (a[normName(o.name)]) rooms.add(`${o.name} (${d})`); }
+    for (const d of dayList()) for (const g of carGroups(d)) for (const x of g.trips) for (const v of tripVoyages(x)) for (const n of v) if (n && notGoing(n)) cars.add(`${n} (${d})`);
+    if (rooms.size) out.push({k:"warn", t:`${rooms.size} nuit${rooms.size > 1 ? "s" : ""} en chambre pour des organisateurs qui ne partent pas`, d:[...rooms].slice(0, 5).join(", ") + " · d'après « Qui part sur la semaine » · visible des super admins seulement.", area:"chambres", href:"#hebergement"});
+    if (cars.size) out.push({k:"warn", t:`${cars.size} place${cars.size > 1 ? "s" : ""} en voiture pour des organisateurs qui ne partent pas`, d:[...cars].slice(0, 5).join(", ") + " · relance le placement automatique ou retire-les · visible des super admins seulement.", area:"voitures", href:"#deplacements/voitures"});
+  }
+  return out;
+}
 function consistencyIssues() {
   const out = [];
   const orphan = sorted(S.tasks).filter(t => !t.done && !(t.who && S.orgs[t.who]));
@@ -4940,6 +4953,19 @@ let SB = null, PROFILE = null, PROFILES = [], CREWMODE = false, AUTHVIEW = "", C
 const ROLES_L = {superadmin:"Super-administrateur", admin:"Organisateur", lecteur:"Lecteur superviseur", lecteur_simple:"Lecteur simple", equipage:"Équipage", attente:"En attente"};
 const ROLES_D = {superadmin:"Tout voir, tout modifier, et gérer les droits de chacun (désigné depuis Supabase).", admin:"Tout voir et tout modifier.", lecteur:"Tout voir, sans rien pouvoir modifier.", lecteur_simple:"Voir uniquement les onglets que tu lui ouvres, sans rien modifier. Aucun onglet au départ.", equipage:"Voir uniquement les informations de son équipage et déposer ses documents.", attente:"Aucun accès tant que les droits ne sont pas attribués."};
 const isStaff = () => !!PROFILE && ["superadmin", "admin", "lecteur"].includes(effRole());
+/* données réservées aux super admins : tables eat_private et eat_mail_errors, illisibles pour les autres rôles (même par l'API) */
+const isSuper = () => !!(SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS);
+const PRIV = {tourTeam:null, mailErr:[]};
+async function loadPriv() {
+  if (!(SB && PROFILE && PROFILE.role === "superadmin")) return;
+  const [a, b] = await Promise.all([SB.from("eat_private").select("data").eq("key", "tour_team").maybeSingle(), SB.from("eat_mail_errors").select("*").eq("seen", false).order("at", {ascending:false}).limit(100)]);
+  PRIV.tourTeam = (a.data && a.data.data) || {}; PRIV.mailErr = b.data || [];
+  render();
+}
+const tourTeam = () => isSuper() ? (PRIV.tourTeam || {}) : {};
+const orgByName = n => sorted(S.orgs).find(o => normName(o.name) === normName(n));
+/* vrai seulement pour un super admin, et seulement si l'organisateur est explicitement marqué « ne part pas » */
+const notGoing = n => { if (!isSuper()) return false; const o = orgByName(n); return !!o && tourTeam()[o.id] === false; };
 /* --- lecteur simple : onglets ouverts un par un --- */
 const ALL_COLS = ["lines","entries","crews","orgs","legs","services","rooms","carplans","events","tasks","decisions","meetings","agenda","meals","airfields","contacts","logbook","flights","schedule","portal","meta","history"];
 const BUD_COLS = ["lines","entries","crews","orgs","schedule","legs","services","rooms","events"];
@@ -5102,7 +5128,7 @@ async function afterLogin(session) {
   DB = supaDB(SB);
   USER = {id:async () => ME, canEdit:() => canWrite(), isOwner:() => PROFILE.role === "superadmin", profiles:async ids => Object.fromEntries(ids.map(id => [id, {name:(PROFILES.find(p => p.id === id) || {}).name || (PROFILES.find(p => p.id === id) || {}).email || ""}]))};
   if (PROFILE.role === "lecteur" || PROFILE.role === "lecteur_simple") { RO = true; document.documentElement.classList.add("lecteur"); }
-  await loadProfiles().catch(() => {}); loadUploads(); loadHa(); startPresence();
+  await loadProfiles().catch(() => {}); loadUploads(); loadHa(); loadPriv().catch(() => {}); startPresence();
   SB.channel("staff-rt").on("postgres_changes", {event:"*", schema:"public", table:"uploads"}, () => loadUploads()).on("postgres_changes", {event:"*", schema:"public", table:"profiles"}, () => loadProfiles().then(render)).subscribe();
   startData();
 }
@@ -5191,7 +5217,7 @@ function vDroits() {
       <td>${p.role === "equipage" ? `<select class="in" id="rc-${p.id}" data-rolecrew="${p.id}" aria-label="Équipage de ${esc(p.name || "")}"><option value="">Choisir…</option>${crews.map(c => `<option value="${c.id}" ${p.crew_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : p.role === "lecteur_simple" ? viewsPicker(p) : p.role === "lecteur" ? `<span class="note">tous les onglets, en lecture</span>` : `<span class="note">—</span>`}</td>
       <td>${p.created_at ? esc(new Date(p.created_at).toLocaleDateString("fr-FR")) : ""}${p.id !== ME && p.role !== "superadmin" ? `<div><button class="lnk danger-t" data-act="delUser" data-id="${p.id}">Supprimer le compte</button></div>` : ""}</td></tr>`).join("")}</tbody></table></div>
   </section>
-  ${mailsCard()}`;
+  ${mailErrCard()}${mailsCard()}`;
 }
 function viewsPicker(p) {
   const on = new Set(Array.isArray(p.views) ? p.views : []), n = [...on].filter(v => !SA_ONLY.includes(v)).length;
@@ -5225,6 +5251,13 @@ function meteoPicker() {
   const sel = new Set((settings().meteo || []).map(x => String(x).toLowerCase())), all = meteoRecipients();
   return `<div class="fld" style="margin:10px 0 4px"><span><b>Météo du projet</b> en plus, pour : <small class="note">${sel.size ? sel.size + " personne" + (sel.size > 1 ? "s" : "") : "personne pour l'instant"} · avancement, retards, inscriptions, état de chaque pôle et les 3 priorités</small></span>
     <div class="chipset">${all.map(([e, n]) => `<button class="chipb ${sel.has(e) ? "on" : ""}" data-act="meteoTog" data-v="${esc(e)}" title="${esc(e)}">${sel.has(e) ? "✓ " : ""}${esc(n)}</button>`).join("") || `<span class="note">Aucun destinataire avec une adresse e-mail.</span>`}</div></div>`;
+}
+function mailErrCard() {
+  if (!isSuper() || !PRIV.mailErr.length) return "";
+  return `<section class="card"><div class="head-row"><h2 class="h2">E-mails non partis (${PRIV.mailErr.length})</h2><span class="chip crit">super admins seulement</span></div>
+    <p class="sub">Gmail a refusé ces envois. Causes les plus fréquentes : mot de passe d'application de eigsiaerotour@gmail.com changé ou révoqué (secret GMAIL_APP_PASSWORD dans Supabase), ou limite d'envoi quotidienne de Gmail atteinte.</p>
+    <ul class="note" style="margin:6px 0 10px 18px">${PRIV.mailErr.slice(0, 12).map(e => `<li>${esc(new Date(e.at).toLocaleString("fr-FR", {dateStyle:"short", timeStyle:"short"}))} · ${esc(e.subject || "")} · ${esc(e.to_email || "—")} : ${esc(String(e.error || "").slice(0, 160))}</li>`).join("")}</ul>
+    <button class="btn" data-act="mailErrSeen">Marquer comme vus</button></section>`;
 }
 function mailsCard() {
   const P = UI.mailPrev;
@@ -6197,7 +6230,7 @@ function roomsSection() {
   if (!days.length) return "";
   if (!UI.rday || !days.includes(UI.rday)) UI.rday = days[0];
   const day = UI.rday, night = primaryNight(day), ns = nightsOf(day), split = ns.length > 1, st = roomStats(day);
-  const people = knownPeople(), notLodged = people.filter(p => !st.assigned[normName(p.name)]);
+  const people = knownPeople(), notLodged = people.filter(p => !st.assigned[normName(p.name)] && !notGoing(p.name));
   const expected = ns.reduce((s, n) => s + (+n.persons || 0), 0);
   const tabs = days.map(d => { const s = roomStats(d), n = primaryNight(d); return `<button class="rtab ${d === day ? "on" : ""}" data-act="rday" data-v="${d}"><span class="mono">${esc(d)}</span> ${esc(n.label)}<small>${s.rooms ? `${s.rooms} ch. · ${s.lodged}/${s.places}` : "aucune chambre"}${isSplitDay(d) ? " · 2 hébergements" : ""}</small></button>`; }).join("");
   const cards = roomsOf(day).map(r => {
@@ -6780,9 +6813,9 @@ function transportOptions() {
 }
 function tourTeamCard() {
   if (!(SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS)) return "";
-  const t = settings().tourTeam || {}, orgs = sorted(S.orgs), n = orgs.filter(o => t[o.id] === true).length, und = orgs.filter(o => t[o.id] === undefined).length;
+  const t = tourTeam(), orgs = sorted(S.orgs), n = orgs.filter(o => t[o.id] === true).length, und = orgs.filter(o => t[o.id] === undefined).length;
   return `<section class="card tourc"><div class="head-row"><h2 class="h2">Qui part sur la semaine du tour</h2><span class="chip info">visible par les super-administrateurs seulement</span></div>
-    <p class="sub">Coche les organisateurs présents pendant la semaine. Pour l'instant, ce choix ne change rien ailleurs (hébergement, voitures, repas, budget) et personne d'autre ne le voit.</p>
+    <p class="sub">Coche les organisateurs présents pendant la semaine. Ce choix est enregistré à part : aucun autre rôle ne peut le lire, même en passant par la base. Il sert, pour toi seulement : à ne pas proposer en voiture ceux qui ne partent pas (placement automatique), à les retirer de la liste « sans chambre », et à t'alerter s'ils ont encore une chambre ou une place en voiture. Le budget et les effectifs ne changent pas.</p>
     <div class="torg">${orgs.map(o => `<label class="tck"><input type="checkbox" data-act="tourOrg" data-id="${o.id}" ${t[o.id] === true ? "checked" : ""}>${esc(o.name || "Sans nom")}${t[o.id] === false ? ` <span class="note">(ne part pas)</span>` : ""}</label>`).join("")}</div>
     <p class="note">${n} organisateur${n > 1 ? "s" : ""} sur ${orgs.length} cochés${und ? ` · ${und} pas encore décidé${und > 1 ? "s" : ""}` : ""}.</p></section>`;
 }
@@ -8135,7 +8168,7 @@ function mixPax(list) {
 }
 /* placement automatique : conducteurs = organisateurs, passagers répartis, voyages en plus si besoin */
 function autoGroup(trips) {
-  const demand = groupDemand(trips), used = new Set(), drivers = [];
+  const demand = groupDemand(trips).filter(n => !notGoing(n)), used = new Set(), drivers = [];
   for (const t of trips) { const d = t.drv || ""; drivers.push(d); if (d) used.add(normName(d)); }
   drivers.forEach((d, i) => {
     if (d) return;
@@ -8232,10 +8265,10 @@ function carWidget(t, editable, v) {
   v = v || 0;
   const seats = tripSeats(t, v), nv = tripVoyages(t).length, g = carGeom(seats.length), grp = name => { const p = knownPeople().find(x => normName(x.name) === normName(name)); return p ? p.group : ""; };
   const labels = g.seats.map((s, i) => {
-    const val = seats[i] || "", bad = i === 0 && val && !isOrgName(val);
+    const val = seats[i] || "", bad = (i === 0 && val && !isOrgName(val)) || !!(val && notGoing(val));
     const pos = `left:${s.x}%;top:${s.y / g.H * 100}%`;
     if (editable) return `<div class="seat ${i === 0 ? "drv" : ""} ${bad ? "bad" : ""}" style="${pos}">${i === 0 ? CAP : ""}<input class="in slot" id="cs-${t.key}-${v}-${i}" data-seat="${t.key}|${v}|${i}" autocomplete="off" placeholder="${i === 0 ? "Conducteur" : "Place " + (i + 1)}" value="${esc(val)}" ${bad ? `title="Le conducteur doit être un organisateur"` : ""}></div>`;
-    return `<div class="seat ${i === 0 ? "drv" : ""} ${val ? "" : "free"}" style="${pos}">${i === 0 ? CAP : ""}<b>${esc(val || (i === 0 ? "Conducteur ?" : "libre"))}</b>${val && grp(val) ? `<small>${esc(grp(val))}</small>` : i === 0 ? `<small>Conducteur</small>` : ""}</div>`;
+    return `<div class="seat ${i === 0 ? "drv" : ""} ${val ? "" : "free"} ${val && notGoing(val) ? "bad" : ""}" style="${pos}">${i === 0 ? CAP : ""}<b>${esc(val || (i === 0 ? "Conducteur ?" : "libre"))}</b>${val && notGoing(val) ? `<small>ne part pas</small>` : val && grp(val) ? `<small>${esc(grp(val))}</small>` : i === 0 ? `<small>Conducteur</small>` : ""}</div>`;
   }).join("");
   const filled = seats.filter(Boolean).length;
   return `<div class="car" style="width:${g.W}px;height:${g.H}px">${carSvg(seats.length, {voy:nv > 1 ? `Voyage ${v + 1}/${nv}` : `${filled}/${seats.length}`})}${labels}</div>`;
@@ -8821,7 +8854,9 @@ document.addEventListener("click", async e => {
   else if (act === "account") { accountBox(); }
   else if (act === "reloadPage") { location.reload(); }
   else if (act === "authView") { AUTHVIEW = b.dataset.v; UI.authMsg = null; render(); }
-  else if (act === "tourOrg") { const t = {...(settings().tourTeam || {})}; t[id] = !!b.checked; await saveDoc("meta", "settings", {...settings(), tourTeam:t}); render(); }
+  else if (act === "mailErrSeen") { if (!isSuper()) return; const ids = PRIV.mailErr.map(e => e.id); const {error} = await SB.from("eat_mail_errors").update({seen:true}).in("id", ids); if (error) return toast(error.message, true); PRIV.mailErr = []; render(); toast("Marqués comme vus."); }
+  else if (act === "tourOrg") { if (!isSuper()) return; const t = {...tourTeam()}; t[id] = !!b.checked; PRIV.tourTeam = t; CG = {};
+      const {error} = await SB.from("eat_private").upsert({key:"tour_team", data:t, updated_at:new Date().toISOString()}); if (error) toast("Enregistrement impossible : " + error.message, true); render(); }
   else if (act === "crDay") { UI.crDay = b.dataset.v; render(); }
   else if (act === "crTab") { UI.crTab = b.dataset.v; render(); requestAnimationFrame(() => requestAnimationFrame(() => { const t = document.querySelector("#main .crtabs"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); })); }
   else if (act === "openUp") { openUp(id); }
