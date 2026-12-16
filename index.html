@@ -2502,7 +2502,7 @@ function peopleIssues() {
 }
 function allIssues() {
   if (CG.__issues) return CG.__issues;
-  const c = calc(), out = [...budgetIssues(c), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
+  const c = calc(), out = [...budgetIssues(c), ...geoIssues(), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
   { const nj = Object.values(S.entries).filter(e => e.type === "depense" && !e.just).length; if (nj) out.push({k:"info", t:`${nj} dépense${nj > 1 ? "s" : ""} sans justificatif`, d:"Factures et reçus à récupérer pour le bilan.", area:"budget", href:"#saisie"}); }
   for (const x of travelIssues()) out.push({...x, area:x.car ? "voitures" : "deplacements", href:x.car ? "#deplacements/voitures" : "#deplacements/planning", wk:true});
   const rank = {crit:0, warn:1, info:2, good:3};
@@ -4449,7 +4449,39 @@ function podiumShow(skip) {
 const CITY_GEO = {"biscarrosse":[44.39,-1.16],"biscarosse":[44.39,-1.16],"parentis":[44.35,-1.09],"mimizan":[44.2,-1.23],"mont-de-marsan":[43.89,-.5],"mont de marsan":[43.89,-.5],"dax":[43.71,-1.05],"la rochelle":[46.16,-1.15],"angouleme":[45.65,.16],"carcassonne":[43.21,2.35],"toulouse":[43.6,1.44],"auch":[43.65,.59],"royan":[45.62,-1.03],"cognac":[45.7,-.33],"bordeaux":[44.84,-.58],"rochefort":[45.94,-.96],"niort":[46.32,-.46],"poitiers":[46.58,.34],"limoges":[45.83,1.26],"perigueux":[45.18,.72],"bergerac":[44.85,.48],"agen":[44.2,.62],"pau":[43.3,-.37],"tarbes":[43.23,.08],"biarritz":[43.48,-1.56],"arcachon":[44.66,-1.17],"albi":[43.93,2.15],"rodez":[44.35,2.57],"cahors":[44.45,1.44],"montauban":[44.02,1.35],"perpignan":[42.7,2.9],"beziers":[43.34,3.22],"montpellier":[43.61,3.88],"nimes":[43.84,4.36],"brive":[45.16,1.53],"nantes":[47.22,-1.55],"paris":[48.86,2.35],"lyon":[45.76,4.84],"marseille":[43.3,5.37],"saintes":[45.75,-.63],"mont-de-marsan":[43.89,-.5],"castres":[43.61,2.24],"millau":[44.1,3.08],"tours":[47.39,.69],"lille":[50.63,3.06],"oleron":[45.93,-1.31],"ile de re":[46.2,-1.4],"chateauroux":[46.81,1.69],"clermont":[45.78,3.08],"aurillac":[44.93,2.44],"figeac":[44.61,2.03],"saint-gaudens":[43.11,.72],"lourdes":[43.09,-.05],"dax":[43.71,-1.05],"rennes":[48.11,-1.68],"brest":[48.39,-4.49],"caen":[49.18,-.37],"rouen":[49.44,1.1],"orleans":[47.9,1.9],"dijon":[47.32,5.04],"strasbourg":[48.58,7.75],"nice":[43.7,7.27],"grenoble":[45.19,5.72],"le mans":[48.0,.2],"angers":[47.47,-.55],"vannes":[47.66,-2.76],"montlucon":[46.34,2.6],"vichy":[46.13,3.43],"le puy":[45.04,3.88]};
 /* contour simplifié de la France métropolitaine (longitude, latitude) */
 const FR_OUT = [[2.37,51.05],[1.85,50.95],[1.6,50.73],[1.58,50.4],[1.6,50.2],[1.08,49.93],[.37,49.76],[.1,49.49],[.23,49.42],[-.3,49.33],[-1.05,49.39],[-1.26,49.67],[-1.62,49.65],[-1.94,49.72],[-1.8,49.38],[-1.6,48.84],[-1.51,48.64],[-1.85,48.68],[-2.02,48.65],[-2.32,48.68],[-2.73,48.53],[-3.05,48.78],[-3.45,48.83],[-3.98,48.73],[-4.6,48.6],[-4.78,48.36],[-4.55,48.25],[-4.73,48.04],[-4.37,47.8],[-3.92,47.87],[-3.37,47.73],[-3.12,47.48],[-2.75,47.5],[-2.52,47.29],[-2.2,47.27],[-2.1,47.11],[-2.25,46.95],[-1.94,46.69],[-1.78,46.5],[-1.43,46.34],[-1.17,46.15],[-1.1,45.95],[-1.15,45.82],[-1.05,45.62],[-1.07,45.57],[-1.13,45.5],[-1.2,45.0],[-1.25,44.63],[-1.25,44.4],[-1.3,44.2],[-1.45,43.65],[-1.56,43.48],[-1.78,43.37],[-1.4,43.25],[-.7,42.95],[0,42.7],[.7,42.85],[1.4,42.6],[1.8,42.45],[2.5,42.35],[3.17,42.44],[3.05,42.55],[3.04,42.73],[3.05,42.9],[3.17,43.17],[3.47,43.28],[3.7,43.4],[3.95,43.53],[4.13,43.53],[4.5,43.42],[4.9,43.42],[5.3,43.3],[5.6,43.17],[5.93,43.1],[6.15,43.05],[6.65,43.25],[6.75,43.42],[7.0,43.55],[7.27,43.7],[7.5,43.78],[7.6,44.15],[6.95,44.4],[6.9,44.85],[7.1,45.2],[6.8,45.5],[7.0,45.85],[6.8,46.15],[6.5,46.4],[6.15,46.2],[6.1,46.6],[6.45,46.95],[7.0,47.45],[7.6,47.6],[7.55,48.1],[7.8,48.6],[8.2,48.97],[7.6,49.15],[6.7,49.2],[6.4,49.47],[6.0,49.5],[5.8,49.55],[5.4,49.62],[4.85,50.15],[4.2,49.95],[3.7,50.35],[3.1,50.78],[2.6,50.82]];
-const geoOf = city => { const k = fold(city || ""); let best = null; for (const [n, ll] of Object.entries(CITY_GEO)) if (k.includes(n) && (!best || n.length > best[0].length)) best = [n, ll]; return best ? best[1] : null; };
+const geoLocal = city => { const k = fold(city || ""); let best = null; for (const [n, ll] of Object.entries(CITY_GEO)) if (k.includes(n) && (!best || n.length > best[0].length)) best = [n, ll]; return best ? best[1] : null; };
+/* villes inconnues : recherche dans la Base adresse nationale (api-adresse.data.gouv.fr), résultat gardé pour tout le monde dans meta/geo */
+const GEO_ASK = new Set();
+const geoKey = city => fold(String(city || "").replace(/^(a[eé]rodrome|a[eé]roport|a[eé]roclub)\s+(de\s+|d['’]\s*)?/i, "")).trim();
+function geoOf(city) {
+  const loc = geoLocal(city); if (loc) return loc;
+  const k = geoKey(city); if (!k) return null;
+  const c = ((S.meta.geo || {}).cities || {})[k];
+  if (c !== undefined) return c && c.ll ? c.ll : null;
+  if (!GEO_ASK.has(k) && typeof fetch === "function") { GEO_ASK.add(k); geoAsk(k, String(city).trim()); }
+  return null;
+}
+async function geoAsk(k, city) {
+  let ll = null, label = "";
+  try {
+    const r = await fetch("https://api-adresse.data.gouv.fr/search/?type=municipality&limit=1&q=" + encodeURIComponent(city.replace(/^(a[eé]rodrome|a[eé]roport|a[eé]roclub)\s+(de\s+|d['’]\s*)?/i, "")));
+    const j = await r.json(), f = j && j.features && j.features[0];
+    if (f && f.properties && f.properties.score > .5) { ll = [+f.geometry.coordinates[1].toFixed(3), +f.geometry.coordinates[0].toFixed(3)]; label = f.properties.city || f.properties.label || city; }
+  } catch (_) { GEO_ASK.delete(k); return; }   // hors ligne : on réessaiera plus tard
+  const cities = {...((S.meta.geo || {}).cities || {}), [k]:{ll, label, q:city, at:new Date().toISOString().slice(0, 10)}};
+  S.meta.geo = {...(S.meta.geo || {}), cities};
+  if (SB && canWrite()) saveDoc("meta", "geo", S.meta.geo);
+  if (typeof CG === "object") for (const x of Object.keys(CG)) delete CG[x];
+  render();
+}
+/* villes du tour (nuits et trajets) que la carte ne sait pas placer */
+function geoIssues() {
+  const names = new Set();
+  for (const d of dayList()) { const c = dayCity(d); if (c) names.add(c); }
+  for (const l of legsSorted()) for (const c of [l.from, l.to]) if (c && String(c).trim()) names.add(String(c).trim());
+  const bad = [...names].filter(n => !geoLocal(n) && ((S.meta.geo || {}).cities || {})[geoKey(n)] && !((S.meta.geo || {}).cities || {})[geoKey(n)].ll);
+  return bad.length ? [{k:"warn", t:`${bad.length} ville${bad.length > 1 ? "s" : ""} introuvable${bad.length > 1 ? "s" : ""} sur la carte`, d:`${bad.join(", ")} : vérifie l'orthographe dans l'hébergement ou les trajets (la carte les place au hasard en attendant).`, area:"deplacements", href:"#deplacements/planning"}] : [];
+}
 function tourStops() {
   const raw = dayList().map(d => ({day:d, city:dayCity(d) || d, ll:geoOf(dayCity(d))}));
   const known = raw.filter(s => s.ll);
