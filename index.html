@@ -5639,7 +5639,7 @@ function crewSteps(v) {
   const named = (v.members || []).length;
   return [
     {k:"fiche", t:"Présenter ton équipage", d:named ? `${named} membre${named > 1 ? "s" : ""} renseigné${named > 1 ? "s" : ""}` : "membres, régimes, allergies", ok:named >= 2},
-    {k:"fiche", t:"Décrire ton avion", d:pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") : "type, immatriculation, performances", ok:!!(pi.type && pi.immat)},
+    ((miss) => ({k:"fiche", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
     {k:"documents", t:"Envoyer les pièces du dossier", d:`${okDoc} / ${nDoc} validée${okDoc > 1 ? "s" : ""}`, ok:nDoc > 0 && okDoc >= nDoc},
     ...(reads.length ? [{k:"documents", t:"Lire les documents de l'organisation", d:`${acked} / ${reads.length} lu${acked > 1 ? "s" : ""}`, ok:acked >= reads.length}] : []),
     {k:"pay", t:"Régler l'inscription", d:c.fee ? (c.paid >= c.fee - .005 ? "réglée" : `reste ${eur(c.fee - c.paid)}`) : "montant à venir", ok:!!c.fee && c.paid >= c.fee - .005},
