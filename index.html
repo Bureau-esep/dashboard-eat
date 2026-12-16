@@ -1708,6 +1708,12 @@ main.wrap{padding-top:24px;gap:20px}
 @media (max-width:640px){.sv-tbl th:nth-child(n+6),.sv-tbl tr.sv-r td:nth-child(n+6),.sv-tbl th:nth-child(2),.sv-tbl tr.sv-r td:nth-child(2){display:none}.sv-fiche .note,.sv-ul li .sv-m{overflow-wrap:anywhere}.sv-tbl th,.sv-tbl td{padding:7px 5px}.sv-tbl th{letter-spacing:.04em}.sv-fr td{padding:4px 0 12px}.sv-fiche{padding:10px}}
 .sv-pre{white-space:pre-wrap;font:13px/1.45 var(--sans);background:var(--sheet-2);border-radius:8px;padding:10px 12px;margin:0 0 12px;max-height:50vh;overflow:auto}
 .crtabs{scroll-margin-top:96px}
+.drtile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--sheet-2);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;border:1.5px solid transparent}
+.drtile:hover{border-color:var(--line)}
+.drtile.on{border-color:var(--accent);background:var(--accent-soft)}
+.drtile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.drbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.drbar .tq{min-width:240px;flex:1}
 </style>
 </head>
 <body>
@@ -5095,14 +5101,21 @@ function vDroits() {
   if (!SB) return `<section class="card"><h2>Comptes et droits</h2><div class="empty"><b>Disponible dans la version en ligne</b>Les comptes personnels et les droits se gèrent sur le site du Dashboard (Netlify), pas dans l'aperçu Claude.</div></section>`;
   if (!PROFILE || PROFILE.role !== "superadmin") return `<section class="card"><h2>Comptes et droits</h2><div class="empty"><b>Réservé au super-administrateur</b>Seul le responsable du Dashboard peut modifier les droits.</div></section>`;
   const crews = sorted(S.crews), pend = PROFILES.filter(p => p.role === "attente").length;
+  const RORD = Object.keys(ROLES_L), dq = normKey(UI.drQ || "");
+  const DRL = PROFILES.filter(p => (!UI.drRole || p.role === UI.drRole) && (!dq || normKey([p.name, p.email, p.org_id && S.orgs[p.org_id] ? S.orgs[p.org_id].name : "", p.crew_id && S.crews[p.crew_id] ? S.crews[p.crew_id].name : ""].join(" ")).includes(dq)))
+    .sort((a, b) => RORD.indexOf(a.role) - RORD.indexOf(b.role) || String(a.name || a.email || "").localeCompare(String(b.name || b.email || ""), "fr"));
   return `
-  <div class="tiles">${Object.keys(ROLES_L).map(r => `<div class="tile"><span class="lab">${ROLES_L[r]}</span><span class="val">${PROFILES.filter(p => p.role === r).length}</span></div>`).join("")}</div>
+  <div class="tiles">${Object.keys(ROLES_L).map(r => `<button class="tile drtile ${UI.drRole === r ? "on" : ""}" data-act="drRole" data-v="${r}" aria-pressed="${UI.drRole === r}" title="Afficher seulement : ${esc(ROLES_L[r])}"><span class="lab">${ROLES_L[r]}</span><span class="val">${PROFILES.filter(p => p.role === r).length}</span></button>`).join("")}</div>
   <section class="card">
     <div class="head-row"><h2 class="h2">Comptes et droits</h2>${pend ? `<span class="chip warn">${pend} compte${pend > 1 ? "s" : ""} à valider</span>` : ""}</div>
     <p class="sub">Chacun crée son compte depuis l'écran de connexion. Il arrive « En attente » : choisis ici son rôle, et pour un équipage, l'équipage auquel il est rattaché. Lie aussi chaque compte à sa fiche d'organisateur : ses tâches, ses rappels et « Mes tâches » s'afficheront automatiquement. Tu es le seul à pouvoir modifier les droits.</p>
     <ul class="roles">${Object.entries(ROLES_D).map(([k, d]) => `<li><b>${ROLES_L[k]}</b> : ${esc(d)}</li>`).join("")}</ul>
+    <div class="tbar drbar"><input class="tsel tq" id="dr-q" data-drq="1" type="search" value="${esc(UI.drQ || "")}" placeholder="Chercher un nom ou une adresse…" aria-label="Chercher un compte">
+      <select class="tsel" id="dr-role" data-drrole="1" aria-label="Filtrer par rôle"><option value="">Tous les rôles</option>${Object.entries(ROLES_L).map(([k, l]) => `<option value="${k}" ${UI.drRole === k ? "selected" : ""}>${l}</option>`).join("")}</select>
+      <span class="note">${DRL.length} compte${DRL.length > 1 ? "s" : ""}${DRL.length !== PROFILES.length ? ` sur ${PROFILES.length}` : ""}</span>${UI.drRole || UI.drQ ? ` <button class="lnk" data-act="drReset">Tout afficher</button>` : ""}</div>
+    ${DRL.length ? "" : `<div class="empty"><b>Aucun compte</b>Aucun compte ne correspond à ce filtre.</div>`}
     <div class="scroll"><table class="tbl"><thead><tr><th>Compte</th><th>Personne du Dashboard</th><th>Rôle</th><th>Équipage ou onglets ouverts</th><th>Créé le</th></tr></thead><tbody>
-    ${PROFILES.map(p => `<tr class="${p.role === "attente" ? "pend" : ""}"><td><b>${esc(p.name || "—")}</b><div class="note">${esc(p.email || "")}</div></td>
+    ${DRL.map(p => `<tr class="${p.role === "attente" ? "pend" : ""}"><td><b>${esc(p.name || "—")}</b><div class="note">${esc(p.email || "")}</div></td>
       <td>${linkCell(p)}</td>
       <td>${p.id === ME ? `<b>${ROLES_L[p.role]}</b><div class="note">toi</div>` : p.role === "superadmin" ? `<b>${ROLES_L.superadmin}</b><div class="note">modifiable depuis Supabase</div>` : `<select class="in" id="rl-${p.id}" data-role="${p.id}" aria-label="Rôle de ${esc(p.name || p.email || "")}">${Object.entries(ROLES_L).filter(([k]) => k !== "superadmin").map(([k, l]) => `<option value="${k}" ${p.role === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}</td>
       <td>${p.role === "equipage" ? `<select class="in" id="rc-${p.id}" data-rolecrew="${p.id}" aria-label="Équipage de ${esc(p.name || "")}"><option value="">Choisir…</option>${crews.map(c => `<option value="${c.id}" ${p.crew_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : p.role === "lecteur_simple" ? viewsPicker(p) : p.role === "lecteur" ? `<span class="note">tous les onglets, en lecture</span>` : `<span class="note">—</span>`}</td>
@@ -5843,6 +5856,7 @@ function vComMedia() {
   const cats = [...new Set([...MEDIA_CATS, ...dirs.map(d => d.cat).filter(Boolean)])];
   const byCat = cats.map(c => [c, dirs.filter(d => (d.cat || "Autre") === c)]).filter(([, l]) => l.length);
   const linked = !!(settings().mediaDrive || {}).linked;
+  if (linked) return comHead() + driveCard();   // ancien système OneDrive retiré une fois le Drive relié
   return comHead() + driveCard() + (linked ? `<details class="card odold"><summary><b>Liens OneDrive (ancien système)</b><span class="note">Plus nécessaires : les photos et vidéos partent maintenant dans le Google Drive du club, depuis la carte ci-dessus et depuis l'espace de chaque équipage.</span></summary>` : "") + `
   <div class="cmgrid">
     <section class="card"><div class="head-row"><h2 class="h2">Équipages</h2><span class="note">${ready} / ${crews.length} lien${crews.length > 1 ? "s" : ""} prêt${ready > 1 ? "s" : ""}</span></div>
@@ -8294,6 +8308,7 @@ main.addEventListener("change", e => {
   if (t.dataset.rview) { const [pid, v] = t.dataset.rview.split("|"), p = PROFILES.find(x => x.id === pid); if (!p) return; const cur = new Set(Array.isArray(p.views) ? p.views : []); t.checked ? cur.add(v) : cur.delete(v); setViews(pid, VIEWS.map(x => x.id).filter(x => cur.has(x))); return; }
   if (t.dataset.rolecrew) { setRole(t.dataset.rolecrew, {crew_id:t.value || null}); return; }
   if (t.dataset.tdwho) { UI.tdWho = t.value; render(); return; }
+  if (t.dataset.drrole) { UI.drRole = t.value; render(); return; }
   if (t.dataset.alwk) { LSset("eat-alwk", t.checked); CG = {}; render(); toast(t.checked ? "Alertes de la semaine de l'EAT affichées." : "Alertes de la semaine de l'EAT masquées."); return; }
   if (t.dataset.viewas) { setViewAs(t.value); return; }
   if (t.dataset.rpdone) { UI.rpDone = t.checked; render(); return; }
@@ -8453,6 +8468,7 @@ main.addEventListener("change", e => {
 main.addEventListener("input", e => {
   const t = e.target;
   if (t.dataset.tdq) { UI.tdQ = t.value; render(); return; }
+  if (t.dataset.drq) { UI.drQ = t.value; render(); return; }
   if (t.dataset.df === "q") { (UI.dietF ||= {diet:"all", q:""}).q = t.value; render(); return; }
   if (t.id === "rsearch") { UI.rsearch = t.value; const o = document.getElementById("rsearch-out"); if (o) o.innerHTML = whereSleeps(t.value); markHits(); return; }
   if (t.closest("#svcf") && t.name) { UI.svcDraft[t.name] = t.value; return; }
@@ -8836,6 +8852,8 @@ document.addEventListener("click", async e => {
   else if (act === "mtOpen") { UI.mtTab = ""; meetingBox(id); }
   else if (act === "taskTpl") { templatesBox(); }
   else if (act === "taskEdit") { taskBox(id); }
+  else if (act === "drRole") { UI.drRole = UI.drRole === b.dataset.v ? "" : b.dataset.v; render(); }
+  else if (act === "drReset") { UI.drRole = ""; UI.drQ = ""; render(); }
   else if (act === "suiviOpen") { UI.svOpen = UI.svOpen === id ? "" : id; render(); }
   else if (act === "suiviF") { UI.svF = b.dataset.v; render(); }
   else if (act === "suiviPlan") { UI.tdWho = id; UI.tdF = "afaire"; UI.tdV = "liste"; location.hash = "#planning"; }
