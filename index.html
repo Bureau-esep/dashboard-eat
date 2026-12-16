@@ -1714,6 +1714,17 @@ main.wrap{padding-top:24px;gap:20px}
 .drtile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .drbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .drbar .tq{min-width:240px;flex:1}
+.wkcal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;overflow-x:auto}
+@media (max-width:640px){.wkcal{display:flex;scroll-snap-type:x mandatory}.wkday{min-width:72vw;scroll-snap-align:start}}
+.wkday{background:var(--sheet-2);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;border:1.5px solid transparent}
+.wkday.on{border-color:var(--accent)}
+.wkhd{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:1px;padding:2px 2px 6px;border-bottom:1px solid var(--line)}
+.wkhd b{font:700 15px/1.1 var(--display);letter-spacing:.04em}.wkhd span{font-size:12px;color:var(--ink-2)}.wkhd em{font-style:normal;font-weight:700;font-size:13px}
+.wkhd:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wkit{background:var(--sheet);border-left:4px solid var(--line);border-radius:6px;padding:5px 7px;display:flex;flex-direction:column;gap:1px;font-size:12.5px;line-height:1.3}
+.wkit .mono{font-size:11px;color:var(--ink-2)}.wkit small{color:var(--ink-2)}
+.wkleg{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 0}.wkleg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tourc .torg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
 </style>
 </head>
 <body>
@@ -5249,10 +5260,18 @@ function vCrewHome() {
       ${p.cars.length ? `<h3 class="h3">En voiture</h3><div class="scroll"><table class="tbl"><thead><tr><th>Jour</th><th>Trajet</th><th>Véhicule</th><th>Place</th></tr></thead><tbody>${p.cars.map(x => `<tr><td class="mono">${esc(x.day)}</td><td>${esc(hm(x.dep, x.arr))} · ${esc(x.label)}${x.voy ? `<div class="note">${esc(x.voy)}</div>` : ""}</td><td>${esc(x.veh)}</td><td>${esc(x.seat)}${x.driver && x.seat !== "Conducteur" ? `<div class="note">avec ${esc(x.driver)}</div>` : ""}</td></tr>`).join("")}</tbody></table></div>` : ""}
     </section>`).join("")}`;
   if (tab === "equipage") body += crewInvite(v);
-  if (tab === "programme") body = v.days.map(d => `<section class="card"><div class="head-row"><h2 class="h2">${esc(d.day)} · ${esc(d.city)}</h2><span class="note">${d.date ? esc(dayFmt(d.date)) : ""}</span></div>
+  if (tab === "programme") {
+    const KL = {leg:"Vol / trajet", meal:"Repas", act:"Activité", ev:"Épreuve"}, sel = v.days.some(d => d.day === UI.crDay) ? UI.crDay : (v.days[0] || {}).day;
+    const cal = `<section class="card"><div class="head-row"><h2 class="h2">La semaine en un coup d'œil</h2><span class="note">Clique sur un jour pour voir ses détails</span></div>
+      <div class="wkcal" role="list">${v.days.map(d => `<div class="wkday ${d.day === sel ? "on" : ""}" role="listitem">
+        <button class="wkhd" data-act="crDay" data-v="${esc(d.day)}" aria-pressed="${d.day === sel}"><b>${esc(d.day)}</b><span>${d.date ? esc(dayFmt(d.date)) : ""}</span><em>${esc(d.city || "")}</em></button>
+        ${d.items.length ? d.items.map(x => `<div class="wkit" style="border-left-color:${WK_COL[x.k] || "var(--line)"}"><span class="mono">${esc(tmin(x.dep) != null ? hm(x.dep, x.arr) : "journée")}</span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</div>`).join("") : `<p class="note">À venir</p>`}</div>`).join("")}</div>
+      <p class="note wkleg">${Object.entries(KL).map(([k, l]) => `<span><i style="background:${WK_COL[k]}"></i>${l}</span>`).join("")}</p></section>`;
+    body = cal + v.days.filter(d => d.day === sel).map(d => `<section class="card"><div class="head-row"><h2 class="h2">${esc(d.day)} · ${esc(d.city)}</h2><span class="note">${d.date ? esc(dayFmt(d.date)) : ""}</span></div>
     ${d.info && Object.keys(d.info).length ? `<dl class="dinfo-v">${DAYINFO_F.filter(([f]) => d.info[f]).map(([f, l]) => `<dt>${l}</dt><dd>${f === "addr" ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.info[f])}" target="_blank" rel="noopener noreferrer">${esc(d.info[f])}</a>` : f === "contact" ? esc(d.info[f]).replace(/(\+?\d[\d .]{8,}\d)/g, m => `<a href="tel:${m.replace(/[ .]/g, "")}">${m}</a>`) : esc(d.info[f])}</dd>`).join("")}</dl>` : ""}
     ${d.items.length ? `<ul class="prog">${d.items.map(x => `<li><span class="mono">${esc(tmin(x.dep) != null ? hm(x.dep, x.arr) : "journée")}</span><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span></li>`).join("")}</ul>` : `<p class="note">Programme à venir.</p>`}
     ${d.af.map(a => `<div class="flag info">${ICON.info}<span><b>${esc([a.oaci, a.name].filter(Boolean).join(" · "))}</b> ${esc([a.freq && "fréq. " + a.freq, a.rwy, a.fuel, a.hours].filter(Boolean).join(" · "))}${a.note ? " · " + esc(a.note) : ""}</span></div>`).join("")}</section>`).join("");
+  }
   if (tab === "documents") body = crewReads(v) + crewDocsUpload(v);
   if (tab === "questions") body = crewQA(v);
   if (tab === "medias") body = `<section class="card"><h2>Photos et vidéos</h2><p class="sub">Partage tes photos et vidéos de la préparation et du Tour : elles serviront aux capsules du jour, aux réseaux et à l'aftermovie. Tu ne vois pas les fichiers des autres équipages.</p>
@@ -6698,6 +6717,14 @@ function orgNights(o) {
 function transportOptions() {
   return [...vehicles().map(v => v.name), "Avec un équipage", "Autre"];
 }
+function tourTeamCard() {
+  if (!(SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS)) return "";
+  const t = settings().tourTeam || {}, orgs = sorted(S.orgs), n = orgs.filter(o => t[o.id] === true).length, und = orgs.filter(o => t[o.id] === undefined).length;
+  return `<section class="card tourc"><div class="head-row"><h2 class="h2">Qui part sur la semaine du tour</h2><span class="chip info">visible par les super-administrateurs seulement</span></div>
+    <p class="sub">Coche les organisateurs présents pendant la semaine. Pour l'instant, ce choix ne change rien ailleurs (hébergement, voitures, repas, budget) et personne d'autre ne le voit.</p>
+    <div class="torg">${orgs.map(o => `<label class="tck"><input type="checkbox" data-act="tourOrg" data-id="${o.id}" ${t[o.id] === true ? "checked" : ""}>${esc(o.name || "Sans nom")}${t[o.id] === false ? ` <span class="note">(ne part pas)</span>` : ""}</label>`).join("")}</div>
+    <p class="note">${n} organisateur${n > 1 ? "s" : ""} sur ${orgs.length} cochés${und ? ` · ${und} pas encore décidé${und > 1 ? "s" : ""}` : ""}.</p></section>`;
+}
 function vOrgs() {
   const orgs = sorted(S.orgs), opts = transportOptions(), nights = hebDays().length || 7;
   const groups = {};
@@ -6721,7 +6748,7 @@ function vOrgs() {
     </div>`).join("");
   const partial = orgs.filter(o => orgNights(o) < nights).length;
   return `
-  
+  ${tourTeamCard()}
   <section class="card">
     <div class="head-row"><h2 class="h2">Organisateurs</h2><button class="btn sm primary" data-act="addOrg">+ Ajouter un organisateur</button></div>
     <p class="sub">L'équipe qui encadre le raid : rôle et moyen de déplacement. Le nombre de nuits se calcule depuis l'hébergement (plan des chambres).${partial ? ` ${partial} organisateur${partial > 1 ? "s" : ""} ne fai${partial > 1 ? "ont" : "t"} pas tout le séjour.` : ""}</p>
@@ -8733,6 +8760,8 @@ document.addEventListener("click", async e => {
   else if (act === "account") { accountBox(); }
   else if (act === "reloadPage") { location.reload(); }
   else if (act === "authView") { AUTHVIEW = b.dataset.v; UI.authMsg = null; render(); }
+  else if (act === "tourOrg") { const t = {...(settings().tourTeam || {})}; t[id] = !!b.checked; await saveDoc("meta", "settings", {...settings(), tourTeam:t}); render(); }
+  else if (act === "crDay") { UI.crDay = b.dataset.v; render(); }
   else if (act === "crTab") { UI.crTab = b.dataset.v; render(); requestAnimationFrame(() => requestAnimationFrame(() => { const t = document.querySelector("#main .crtabs"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); })); }
   else if (act === "openUp") { openUp(id); }
   else if (act === "rkAdd") { const g = x => document.getElementById(x), tt = (g("rk-t").value || "").trim(); if (!tt) { toast("Décris le risque.", true); g("rk-t").focus(); return; }
