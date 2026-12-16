@@ -1728,6 +1728,7 @@ main.wrap{padding-top:24px;gap:20px}
 .rt-esc circle{fill:#071036;stroke:#FA9A06;stroke-width:3}
 .rt-esc text{fill:#C9CBDA;font:italic 600 15px "DM Sans",Arial,sans-serif;paint-order:stroke;stroke:#071036;stroke-width:4px;stroke-linejoin:round}
 .rt-esc .d{font-style:normal;fill:#FA9A06;font-size:13px}
+.focusbar{position:sticky;top:var(--fb-top,86px);z-index:15;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;align-items:center;padding:8px 10px;margin:0 0 14px;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}.focusbar .fb-l{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);margin-right:4px}.focusbar .rtab small{display:block;font-size:10px;opacity:.75;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.focusbar .fb-nav{margin-left:auto;display:flex;gap:4px}
 </style>
 </head>
 <body>
@@ -1846,6 +1847,24 @@ const spaceOf = v => SPACES.find(s => s.views.includes(v)) || SPACES[0];
 const MV_TABS = {planning:"Planning", voitures:"Voitures", services:"Services", trajets:"Trajets et affectations", vehicules:"Véhicules"};
 const LS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } };
 const LSset = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+/* focus sur un jour : un seul jour à la fois dans toute la logistique (hébergement, déplacements, voitures, vols, repas, semaine, aérodromes) */
+const FOCUS_PAGES = ["hebergement", "deplacements", "repas", "vols", "semaine", "aerodromes"];
+const focusDay = () => { if (UI.focus === undefined) UI.focus = LS("eat-focus", ""); const f = UI.focus; return f && dayList().includes(f) ? f : ""; };
+const inFocus = d => !focusDay() || d === focusDay();
+function focusBar(v) {
+  if (!FOCUS_PAGES.includes(v)) return "";
+  const days = dayList(); if (days.length < 2) return "";
+  const f = focusDay(), i = days.indexOf(f);
+  return `<div class="focusbar" role="group" aria-label="Afficher un seul jour"><span class="fb-l">Jour</span>
+    <button class="rtab ${f ? "" : "on"}" data-act="focusDay" data-v="" aria-pressed="${!f}">Tous</button>
+    ${days.map(d => `<button class="rtab ${d === f ? "on" : ""}" data-act="focusDay" data-v="${esc(d)}" aria-pressed="${d === f}"><span class="mono">${esc(d)}</span>${dayCity(d) ? `<small>${esc(dayCity(d))}</small>` : ""}</button>`).join("")}
+    ${f ? `<span class="fb-nav"><button class="icon-btn" data-act="focusDay" data-v="${esc(days[i - 1] || "")}" ${i > 0 ? "" : "disabled"} aria-label="Jour précédent">‹</button><button class="icon-btn" data-act="focusDay" data-v="${esc(days[i + 1] || "")}" ${i < days.length - 1 ? "" : "disabled"} aria-label="Jour suivant">›</button></span>` : ""}</div>`;
+}
+/* le jour en focus pilote les sélecteurs de jour de chaque section */
+function applyFocus() {
+  const f = focusDay(); if (!f) return;
+  UI.rday = f; UI.vday = f; UI.carDay = f; UI.flDay = f; UI.mvDay = f;
+}
 
 /* Budget de référence (document « Budget prévisionnel EAT 2027 ») — affiché pendant le chargement
    et en mode démo quand l'enregistrement en ligne n'est pas disponible. */
@@ -2260,7 +2279,8 @@ function doRender() {
   const sy = window.scrollY;
   const banner = S.src === "local" ? `<div class="banner">${window.EAT_CONFIG ? "Mode démo : la connexion au serveur a échoué. Recharge la page ; si le message reste, vérifie ta connexion internet." : "Mode démo : l'enregistrement en ligne n'est pas disponible dans cette vue (connecte-toi à claude.ai). Tes modifications ne seront pas conservées."}</div>` : "";
   const bar = v === "export" ? (canViewAs() || VIEWAS ? `<div class="pagebar"><span></span>${viewAsSelect()}</div>` : "") : `<div class="pagebar"><span class="eyebrow">${esc(viewLabel(v))}<span class="foldall"><button class="lnk" data-act="foldAll" data-v="1">Tout replier</button> · <button class="lnk" data-act="foldAll" data-v="0">Tout déplier</button></span></span><span class="pb-r">${viewAsSelect()}${viewOk("export") ? `<a class="lnk exp-lnk" href="#export">Exports</a>` : ""}</span></div>`;
-  $("#main").innerHTML = vaBanner() + banner + bar + ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, suivi:vSuivi, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn, export:vExport}[v])();
+  applyFocus();
+  $("#main").innerHTML = vaBanner() + banner + bar + focusBar(v) + ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, suivi:vSuivi, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn, export:vExport}[v])();
   if (fid) { const n = document.getElementById(fid); if (n) { n.focus({preventScroll:true}); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch (_) {} } }
   decorateCards(v);
   applyRo();
@@ -3513,7 +3533,7 @@ function weekItems(day) {
 const WK_COL = {leg:"var(--s1)", svc:"var(--s2)", meal:"var(--s3)", act:"var(--s4)", ev:"var(--nuit)"};
 const WK_L = {leg:"Trajet du groupe", svc:"Service", meal:"Repas", act:"Activité", ev:"Épreuve"};
 function weekGrid() {
-  const days = dayList(), H0 = 6, H1 = 24, PX = 34;
+  const days = dayList().filter(inFocus), H0 = 6, H1 = 24, PX = 34;
   /* même hauteur de bandeau « journée » partout, pour que les heures soient alignées d'un jour à l'autre */
   const AD = Math.max(30, 6 + 23 * Math.max(0, ...days.map(d => weekItems(d).filter(x => tmin(x.dep) == null).length)));
   const cols = days.map(d => {
@@ -3659,7 +3679,7 @@ function vSemaine() {
       <input class="in" id="agn-place" value="${esc(d.place)}" placeholder="Lieu" data-agn="place" aria-label="Lieu">
       <button class="btn sm primary" data-act="addAgenda">+ Ajouter</button>
     </div>
-    <div class="agl">${acts.map(a => `<div class="agr">
+    <div class="agl">${acts.filter(a => inFocus(a.day)).map(a => `<div class="agr">
       <select class="in" id="ag-${a.id}-day" data-b="agenda|${a.id}|day|str" aria-label="Jour">${dayOpts(a.day)}</select>
       <input class="in" type="time" id="ag-${a.id}-dep" value="${esc(a.dep || "")}" data-b="agenda|${a.id}|dep|str" aria-label="Début">
       <input class="in" type="time" id="ag-${a.id}-arr" value="${esc(a.arr || "")}" data-b="agenda|${a.id}|arr|str" aria-label="Fin">
@@ -3711,7 +3731,7 @@ function vRepas() {
       <input class="in" id="ml-${id}-note" value="${esc(x.note || "")}" placeholder="Note, menu, contact…" data-b="meals|${id}|note|str" data-init="${init}" aria-label="Note">
     </div>`;
   };
-  const html = days.map(d => `<div class="mday"><div class="mday-h"><b>${esc(d)}</b> ${esc(dayCity(d) || "")}${dayDate(d) ? ` <span class="note">${esc(dayFmt(dayDate(d)))}</span>` : ""}</div>${row(d, "matin")}${row(d, "midi")}${row(d, "soir")}</div>`).join("");
+  const html = days.map(d => [d, `<div class="mday"><div class="mday-h"><b>${esc(d)}</b> ${esc(dayCity(d) || "")}${dayDate(d) ? ` <span class="note">${esc(dayFmt(dayDate(d)))}</span>` : ""}</div>${row(d, "matin")}${row(d, "midi")}${row(d, "soir")}</div>`]).filter(([d]) => inFocus(d)).map(x => x[1]).join("");   // totaux calculés sur tous les jours
   const budget = linesOf("rep").reduce((s, l) => s + lineAmt(l), 0);
   return `
   <div class="tiles">
@@ -3756,7 +3776,7 @@ function vAerodromes() {
     <div class="head-row"><h2 class="h2">Aérodromes d'étape</h2><span class="acts">${missing.length ? `<button class="btn sm" data-act="afFromRoute">Créer les fiches des étapes (${missing.length})</button>` : ""}<button class="btn sm primary" data-act="addItem" data-col="airfields">+ Ajouter un aérodrome</button></span></div>
     <p class="sub">Les infos utiles aux pilotes pour chaque terrain. Elles sont reprises dans la feuille de route du jour.</p>
     <datalist id="fuels">${FUELS.map(f => `<option value="${f}"></option>`).join("")}</datalist>
-    <div class="afl">${list.map(card).join("") || `<div class="empty"><b>Aucun aérodrome</b>Crée les fiches à partir des étapes ou ajoute-les une par une.</div>`}</div>
+    <div class="afl">${list.filter(a => !a.day || inFocus(a.day)).map(card).join("") || `<div class="empty"><b>Aucun aérodrome</b>Crée les fiches à partir des étapes ou ajoute-les une par une.</div>`}</div>
   </section>`;
 }
 /* ---------- contacts utiles ---------- */
@@ -6185,7 +6205,7 @@ function vHeb() {
   const top = pn.slice().sort((a, b) => b.v - a.v)[0];
   const booked = days.filter(d => d.booking === "reserve" || d.booking === "paye").length;
   const nBk = days.filter(bkIn).length, nSplit = hebDays().filter(isSplitDay).length;
-  const cards = days.map(d => {
+  const cards = days.filter(d => inFocus(d.day)).map(d => {
     const a = lineAmt(d), p = Math.max(1, +d.persons || 1), b = c.byLine[d.id] || {eng:0, paid:0};
     const pp = d.mode === "pp", split = isSplitDay(d.day), tag = nightTag(d);
     return `<article class="day ${split ? "nsplit " + (allocOf(d) === "org" ? "n-org" : "n-part") : ""}" id="day-${d.id}">
@@ -8473,7 +8493,7 @@ main.addEventListener("change", e => {
   if (t.dataset.agn) { (UI.agDraft ||= {})[t.dataset.agn] = t.value; return; }
   if (t.dataset.lgn) { (UI.lgDraft ||= {})[t.dataset.lgn] = t.value; return; }
   if (t.dataset.scn) { (UI.scDraft ||= {})[t.dataset.scn] = t.value; return; }
-  if (t.dataset.flday) { UI.flDay = t.value; render(); return; }
+  if (t.dataset.flday) { UI.flDay = t.value; if (focusDay()) UI.focus = t.value; render(); return; }
   if (t.dataset.pt) { UI.ptDraft[t.dataset.pt] = t.value; return; }
   if (t.dataset.pp) { (UI.ptDraft.planeInfo ||= {})[t.dataset.pp] = t.type === "checkbox" ? t.checked : t.value; return; }
   if (t.dataset.ptm) { const [i, f] = t.dataset.ptm.split("|"); UI.ptDraft.members[+i][f] = t.value; return; }
@@ -8567,7 +8587,7 @@ main.addEventListener("change", e => {
     return;
   }
   if (t.dataset.who) { UI.who = t.value; render(); return; }
-  if (t.dataset.vday) { UI.vday = t.value; render(); return; }
+  if (t.dataset.vday) { UI.vday = t.value; if (focusDay()) UI.focus = t.value; render(); return; }
   if (t.closest("#svcf") && t.name) { UI.svcDraft[t.name] = t.value; return; }
   if (t.dataset.mv) {
     const id = t.dataset.mv, to = t.value; if (!to || !S.lines[id] || !CAT[to]) return;
@@ -9085,7 +9105,8 @@ document.addEventListener("click", async e => {
     await saveDoc("legs", l.id, {...l, assign}); toast(n ? `${l.from || "?"} → ${l.to || "?"} : ${n} choix repris du trajet précédent.` : "Ce trajet avait déjà les mêmes choix.");
   }
   else if (act === "planMode") { UI.planMode = b.dataset.v; LSset("eat-plan", UI.planMode); render(); }
-  else if (act === "carDay") { UI.carDay = b.dataset.v; render(); }
+  else if (act === "carDay") { UI.carDay = b.dataset.v; if (focusDay()) UI.focus = b.dataset.v; render(); }
+  else if (act === "focusDay") { UI.focus = b.dataset.v || ""; LSset("eat-focus", UI.focus); render(); window.scrollTo(0, 0); }
   else if (act === "resetCar") { removeDoc("carplans", id); }
   else if (act === "carVoy") { (UI.carVoy ||= {})[id] = +b.dataset.v; render(); }
   else if (act === "addVoy" || act === "delVoy") {
@@ -9110,7 +9131,7 @@ document.addEventListener("click", async e => {
     toast(`${vehLabel(b.dataset.v)} ajoutée à ce trajet : le conducteur est choisi parmi les organisateurs.`);
   }
   else if (act === "rday") {
-    e.preventDefault(); UI.rday = b.dataset.v; render();
+    e.preventDefault(); UI.rday = b.dataset.v; if (focusDay()) UI.focus = b.dataset.v; render();
     if (b.dataset.scroll) setTimeout(() => document.getElementById("rooms-card")?.scrollIntoView({behavior:"smooth", block:"start"}), 80);
   }
   else if (act === "addRoom") {
