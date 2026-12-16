@@ -1707,6 +1707,7 @@ main.wrap{padding-top:24px;gap:20px}
 .sv-dlg{max-width:640px;width:calc(100vw - 32px)}
 @media (max-width:640px){.sv-tbl th:nth-child(n+6),.sv-tbl tr.sv-r td:nth-child(n+6),.sv-tbl th:nth-child(2),.sv-tbl tr.sv-r td:nth-child(2){display:none}.sv-fiche .note,.sv-ul li .sv-m{overflow-wrap:anywhere}.sv-tbl th,.sv-tbl td{padding:7px 5px}.sv-tbl th{letter-spacing:.04em}.sv-fr td{padding:4px 0 12px}.sv-fiche{padding:10px}}
 .sv-pre{white-space:pre-wrap;font:13px/1.45 var(--sans);background:var(--sheet-2);border-radius:8px;padding:10px 12px;margin:0 0 12px;max-height:50vh;overflow:auto}
+.crtabs{scroll-margin-top:96px}
 </style>
 </head>
 <body>
@@ -5226,7 +5227,7 @@ function vCrewHome() {
       <div class="tile"><span class="lab">Documents reçus</span><span class="val">${Object.values(v.docs).filter(Boolean).length} / ${Object.keys(v.docNames || CREW_DOCS).length}</span></div>
       <div class="tile"><span class="lab">Départ</span><span class="val">${c.start ? (daysBetween(todayISO(), c.start) >= 0 ? "J-" + daysBetween(todayISO(), c.start) : "en cours") : "—"}</span><span class="foot">${c.start ? esc(dayFmt(c.start)) : "date à venir"}</span></div>
     </div></section>${payBox(c)}${crewStepsCard(v)}`;
-  const tabs = `<div class="mvtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (tab === "equipage") body = `<section class="card"><h2>Membres</h2><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Régime</th><th>Allergies</th></tr></thead><tbody>${v.members.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(DIETS[m.diet || ""] || "")}</td><td>${esc(m.allergy || "—")}</td></tr>`).join("") || `<tr><td colspan="3" class="note">Aucun membre enregistré : complète « Modifier ma fiche ».</td></tr>`}</tbody></table></div></section>
     ${v.people.map(p => `<section class="card"><h2>${esc(p.name)}</h2>
@@ -8713,7 +8714,7 @@ document.addEventListener("click", async e => {
   else if (act === "account") { accountBox(); }
   else if (act === "reloadPage") { location.reload(); }
   else if (act === "authView") { AUTHVIEW = b.dataset.v; UI.authMsg = null; render(); }
-  else if (act === "crTab") { UI.crTab = b.dataset.v; render(); window.scrollTo(0, 0); }
+  else if (act === "crTab") { UI.crTab = b.dataset.v; render(); requestAnimationFrame(() => requestAnimationFrame(() => { const t = document.querySelector("#main .crtabs"); if (t) t.scrollIntoView({behavior:"smooth", block:"start"}); })); }
   else if (act === "openUp") { openUp(id); }
   else if (act === "rkAdd") { const g = x => document.getElementById(x), tt = (g("rk-t").value || "").trim(); if (!tt) { toast("Décris le risque.", true); g("rk-t").focus(); return; }
     await saveRisks([...risks(), {id:"rk" + Date.now().toString(36), t:tt, p:+g("rk-p").value, i:+g("rk-i").value, st:"ouvert", par:"", who:""}]); uiSnd("add"); }
