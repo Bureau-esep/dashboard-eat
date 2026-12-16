@@ -4714,6 +4714,7 @@ let PORTAL = false, MYPORTAL = null;
 function vPortail(preview) {
   const p = UI.ptDraft ||= JSON.parse(JSON.stringify(MYPORTAL || {crewName:(typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew && CREWVIEW.crew.name) || "", plane:(CREWVIEW && CREWVIEW.crew && CREWVIEW.crew.plane) || "", email:"", phone:"", members:[{first:"", last:"", diet:"", allergy:""}], docsSent:{}, note:""}));
   const mem = p.members || [];
+  if (typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew && CREWVIEW.crew.name) p.crewName = CREWVIEW.crew.name;
   return `
   ${preview ? `<div class="banner">Aperçu du portail tel que le voient les équipages. Partage l'outil avec eux en leur donnant le droit de contribuer : ils ne verront que ce formulaire.</div>` : ""}
   <section class="card portal">
@@ -4765,6 +4766,7 @@ async function crewMemberSet(t) {
 async function ptSave() {
   if (VIEWAS) { toast("Vue simulée : rien n'est enregistré."); return; }
   const p = UI.ptDraft; if (!p) return;
+  if (typeof CREWVIEW !== "undefined" && CREWVIEW && CREWVIEW.crew && CREWVIEW.crew.name) p.crewName = CREWVIEW.crew.name;
   if (!String(p.crewName || "").trim()) { toast("Indique le nom de l'équipage.", true); return; }
   const fresh = await portalFresh();
   const body = {...p, qa:fresh.qa || p.qa || [], acks:fresh.acks || p.acks || {}, members:(p.members || []).filter(m => (m.first || m.last)), at:new Date().toISOString()};
