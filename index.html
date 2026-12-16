@@ -2502,7 +2502,7 @@ function peopleIssues() {
 }
 function allIssues() {
   if (CG.__issues) return CG.__issues;
-  const c = calc(), out = [...budgetIssues(c), ...geoIssues(), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
+  const c = calc(), out = [...budgetIssues(c), ...geoIssues(), ...consistencyIssues(), ...peopleIssues(), ...uploadIssues(), ...crewDocIssues(), ...depIssues(), ...partnerIssues(), ...webCrewIssues(), ...haIssues(), ...roomIssues(), ...taskIssues(), ...decisionIssues(), ...logIssues(), ...flightIssues(), ...tresoIssues()];
   { const nj = Object.values(S.entries).filter(e => e.type === "depense" && !e.just).length; if (nj) out.push({k:"info", t:`${nj} dépense${nj > 1 ? "s" : ""} sans justificatif`, d:"Factures et reçus à récupérer pour le bilan.", area:"budget", href:"#saisie"}); }
   for (const x of travelIssues()) out.push({...x, area:x.car ? "voitures" : "deplacements", href:x.car ? "#deplacements/voitures" : "#deplacements/planning", wk:true});
   const rank = {crit:0, warn:1, info:2, good:3};
@@ -2537,7 +2537,7 @@ function vAlertes() {
   </section>`;
 }
 function checklist() {
-  const items = [], add = (l, v, max, href) => items.push({l, v, max, p:max ? Math.min(1, v / max) : 1, href});
+  const items = [], add = (l, v, max, href) => items.push({l, v, max, p:max ? Math.min(1, v / max) : 0, href});   // rien de prévu = pas encore fait
   const crews = sorted(S.crews).filter(c => c.status !== "desiste");
   add("Équipages inscrits", crews.filter(c => c.status === "inscrit").length, crews.length, "#equipages");
   const persons = crews.reduce((s, c) => s + (+c.persons || 0), 0), named = crews.reduce((s, c) => s + Math.min(+c.persons || 0, (c.members || []).filter(m => memName(m)).length), 0);
@@ -2550,14 +2550,14 @@ function checklist() {
   add("Chambres attribuées", hebDays().reduce((s, d) => s + Math.min(exp, roomStats(d).lodged), 0), hebDays().length * exp, "#hebergement");
   const trips = dayList().flatMap(d => carGroups(d).flatMap(g => g.trips));
   add("Voitures avec un conducteur", trips.filter(t => tripVoyages(t).every(v => v[0] && isOrgName(v[0]))).length, trips.length, "#deplacements/voitures");
-  add("Inscriptions réglées", crews.filter(c => crewPaid(c.id) >= (+c.fee || 0) - .005).length, crews.length, "#equipages");
+  add("Inscriptions réglées", crews.filter(c => +c.fee > 0 && crewPaid(c.id) >= +c.fee - .005).length, crews.length, "#equipages");
   const prod = CATS.filter(x => x.kind === "produit").flatMap(x => linesOf(x.id));
   add("Recettes confirmées", prod.filter(l => (l.status || "confirme") === "confirme").length, prod.length, "#budget");
   { const ts = Object.values(S.tasks); if (ts.length) add("Tâches terminées", ts.filter(t => t.done).length, ts.length, "#planning"); }
   { add("Dossiers d'équipage complets", crews.filter(c => crewDocsDone(c) === crewDocsN(c)).length, crews.length, "#equipages"); }
   const tot = items.reduce((s, i) => s + i.p, 0) / items.length;
   return `<div class="ready"><div class="ready-top"><span class="hero-fig">${Math.round(tot * 100)} %</span><span class="note">prêt pour l'EAT</span></div>${meter(tot, 1, tot >= .999 ? "good" : "")}
-    <ul class="chk">${items.map(i => `<li class="${i.p >= .999 ? "ok" : ""}"><a href="${i.href}"><span class="ck">${i.p >= .999 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : ""}</span><span class="l">${esc(i.l)}</span><span class="v">${i.max ? `${i.v} / ${i.max}` : "—"}</span></a>${meter(i.v, i.max || 1, i.p >= .999 ? "good" : "")}</li>`).join("")}</ul></div>`;
+    <ul class="chk">${items.map(i => `<li class="${i.p >= .999 ? "ok" : ""}"><a href="${i.href}"><span class="ck">${i.p >= .999 ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : ""}</span><span class="l">${esc(i.l)}</span><span class="v">${i.max ? `${i.v} / ${i.max}` : "à prévoir"}</span></a>${meter(i.v, i.max || 1, i.p >= .999 ? "good" : "")}</li>`).join("")}</ul></div>`;
 }
 function countdown() {
   const days = dayList(), d0 = days.map(dayDate).find(Boolean), today = todayISO();
@@ -3094,6 +3094,17 @@ function meetingDocPages(id) {
   return [{kicker:cr ? "Compte rendu" : "Ordre du jour", head:"EAT " + settings().exercice, title:esc(m.title || "Réunion"), sub:esc([m.kind, m.date ? fmtDate(m.date) : ""].filter(Boolean).join(" · ")), foot:`${cr ? "Compte rendu" : "Ordre du jour"} · ${m.title || "Réunion"}`, body}];
 }
 const eatRange = () => { const ds = dayList().map(dayDate).filter(Boolean).sort(); return ds.length ? [ds[0], ds[ds.length - 1]] : null; };
+/* incohérences de données qui faussent les compteurs */
+function consistencyIssues() {
+  const out = [];
+  const orphan = sorted(S.tasks).filter(t => !t.done && !(t.who && S.orgs[t.who]));
+  if (orphan.length) out.push({k:"warn", t:`${orphan.length} tâche${orphan.length > 1 ? "s" : ""} sans responsable`, d:orphan.slice(0, 3).map(t => t.t || "Tâche").join(", ") + (orphan.length > 3 ? "…" : "") + " : personne ne reçoit de rappel pour elles.", area:"planning", href:"#planning"});
+  const noSt = sorted(S.crews).filter(c => !CREW_ST[c.status]);
+  if (noSt.length) out.push({k:"warn", t:`${noSt.length} équipage${noSt.length > 1 ? "s" : ""} sans statut`, d:noSt.map(c => c.name || "?").join(", ") + " : choisis Inscrit, Pré-inscrit ou Désisté.", area:"personnes", href:"#equipages"});
+  const noFee = activeCrews().filter(c => CREW_ST[c.status] && !(+c.fee > 0));
+  if (noFee.length) out.push({k:"warn", t:`${noFee.length} équipage${noFee.length > 1 ? "s" : ""} sans montant d'inscription`, d:noFee.map(c => c.name || "?").join(", ") + " : sans montant, le paiement ne peut pas être suivi.", area:"budget", href:"#equipages"});
+  return out;
+}
 function taskIssues() {
   const today = todayISO(), out = [];
   const late = sorted(S.tasks).filter(t => !t.done && t.due && t.due < today);
@@ -3789,7 +3800,8 @@ function crewDocsAgg(c) {
   return docs;
 }
 const crewDocsN = c => crewDocList(c).length;
-const crewDocsDone = c => crewDocList(c).filter(d => (c.docs || {})[d.k]).length;
+const docOk = (c, k) => { const v = (c.docs || {})[k]; if (!v) return false; const end = eatEnd(); return !(v.until && end && v.until < end); };   // expirée avant la fin de l'EAT = à renouveler
+const crewDocsDone = c => crewDocList(c).filter(d => docOk(c, d.k)).length;
 const eatEnd = () => { const er = eatRange(); return er ? er[1] : ""; };
 /* --- dossiers : une pièce n'est reçue que si un organisateur l'a validée --- */
 const crewUps = (cid, k) => (UPLOADS || []).filter(u => u.crew_id === cid && (!k || u.doc_key === k));
@@ -5250,7 +5262,7 @@ function crewViewData(c) {
   return {crew:{name:c.name || "", plane:c.plane || "", status:c.status || "", fee:+c.fee || 0, paid, start:er ? er[0] : "", end:er ? er[1] : "", payUrl:safeUrl(settings().payUrl), mediaUrl:safeUrl(c.mediaUrl), mediaDrive:!!(settings().mediaDrive || {}).linked, invite:c.invite || ""},
     planeInfo:c.planeInfo || {}, faq:(settings().faq || []).filter(f => f.q && f.a), reads:(settings().readDocs || []).filter(r => r.name && safeUrl(r.url)).map(r => ({id:r.id, name:r.name, url:safeUrl(r.url)})),
     members:members.map(m => ({name:memName(m), diet:m.diet || "", allergy:m.allergy || ""})),
-    docs:Object.fromEntries(crewDocList(c).map(d => [d.k, !!(c.docs || {})[d.k]])), docNames:Object.fromEntries(crewDocList(c).map(d => [d.k, d.l])),
+    docs:Object.fromEntries(crewDocList(c).map(d => [d.k, docOk(c, d.k)])), docNames:Object.fromEntries(crewDocList(c).map(d => [d.k, d.l])),
     docMeta:Object.fromEntries(crewDocList(c).map(d => { const x = (c.docs || {})[d.k]; return [d.k, {na:!!(x && x.src === "na"), until:(x && x.until) || ""}]; })),
     docTpl:Object.fromEntries(crewDocList(c).map(d => [d.k, safeUrl((settings().docTemplates || {})[d.base])]).filter(x => x[1])),
     progOff:!settings().crewProg,
@@ -5670,7 +5682,9 @@ function crewSteps(v) {
   const reads = v.reads || [], acked = reads.filter(r => (pt.acks || {})[r.id]).length;
   const named = (v.members || []).length;
   return [
-    {k:"fiche", t:"Présenter ton équipage", d:named ? `${named} membre${named > 1 ? "s" : ""} renseigné${named > 1 ? "s" : ""}` : "membres, régimes, allergies", ok:named >= 2},
+    ((ms) => { const full = ms.filter(m => m.name && m.diet), noDiet = ms.filter(m => m.name && !m.diet).length, noName = ms.filter(m => !m.name).length, ok = ms.length >= 2 && full.length === ms.length;
+      return {k:"fiche", t:"Présenter ton équipage", ok, d:!ms.length ? "membres, régimes, allergies" : ok ? `${ms.length} membres complets` : [`${full.length} / ${ms.length} membre${ms.length > 1 ? "s" : ""} complet${full.length > 1 ? "s" : ""}`, ms.length < 2 ? "au moins 2 membres" : "", noName ? `${noName} sans nom` : "", noDiet ? `régime à indiquer pour ${noDiet}` : ""].filter(Boolean).join(" · ")}; })
+      ((pt.members && pt.members.length ? pt.members.map(m => ({name:memName(m), diet:m.diet || ""})) : (v.members || []).map(m => ({name:String(m.name || "").trim(), diet:m.diet || ""})))),
     ((miss) => ({k:"fiche", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
     {k:"documents", t:"Envoyer les pièces du dossier", d:`${okDoc} / ${nDoc} validée${okDoc > 1 ? "s" : ""}`, ok:nDoc > 0 && okDoc >= nDoc},
     ...(reads.length ? [{k:"documents", t:"Lire les documents de l'organisation", d:`${acked} / ${reads.length} lu${acked > 1 ? "s" : ""}`, ok:acked >= reads.length}] : []),
