@@ -4998,6 +4998,14 @@ async function bootSupa(cfg) {
   DL = blobSaver();
   document.documentElement.classList.add("online");
   SB.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { AUTHVIEW = "newpwd"; render(); } if (ev === "SIGNED_OUT") location.reload(); });
+  /* invitation d'équipage : le lien du mail pointe vers le Dashboard lui-même (moins de risque de spam), le jeton est validé ici */
+  { const qs = new URLSearchParams(location.search), inv = qs.get("bienvenue");
+    if (inv) {
+      qs.delete("bienvenue"); history.replaceState(null, "", location.pathname + (qs.toString() ? "?" + qs : "") + location.hash);
+      try { const {error} = await SB.auth.verifyOtp({type:"recovery", token_hash:inv});
+        if (error) UI.authMsg = {t:"Ce lien d'invitation a expiré ou a déjà servi. Utilise « Mot de passe oublié » avec ton adresse pour en recevoir un nouveau.", k:"crit"};
+        else AUTHVIEW = "newpwd"; } catch (_) {}
+    } }
   let data = null; try { ({data} = await SB.auth.getSession()); } catch (_) {}
   if ((!data || !data.session) && !navigator.onLine) { const u = storedSbUser(); if (u) { await afterLogin({user:u}); return; } }
   if (!data || !data.session) { AUTHVIEW = AUTHVIEW || "login"; setSync("warn", "Non connecté"); render(); return; }
