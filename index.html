@@ -5182,8 +5182,9 @@ function crewViewData(c) {
     docs:Object.fromEntries(crewDocList(c).map(d => [d.k, !!(c.docs || {})[d.k]])), docNames:Object.fromEntries(crewDocList(c).map(d => [d.k, d.l])),
     docMeta:Object.fromEntries(crewDocList(c).map(d => { const x = (c.docs || {})[d.k]; return [d.k, {na:!!(x && x.src === "na"), until:(x && x.until) || ""}]; })),
     docTpl:Object.fromEntries(crewDocList(c).map(d => [d.k, safeUrl((settings().docTemplates || {})[d.base])]).filter(x => x[1])),
-    people:members.map(m => { const d = personData(memName(m)); return {name:memName(m), nights:d.nights.map(n => ({day:n.day, city:n.city, date:n.date, hotel:n.hotel, room:n.room, mates:n.mates})), legs:d.legs, cars:d.cars.map(x => ({day:x.day, dep:x.dep, arr:x.arr, label:x.label, veh:x.veh, seat:x.seat, voy:x.voy, driver:x.driver}))}; }),
-    days:dayList().map(d => ({day:d, city:dayCity(d) || "", date:dayDate(d) || "", info:Object.fromEntries(Object.entries(dayInfo(d)).filter(([, x]) => x)), items:weekItems(d).filter(x => x.k !== "svc" && !x.tbd).map(x => ({k:x.k, dep:x.dep, arr:x.arr, t:x.t, s:x.k === "meal" ? "" : x.s})), af:sorted(S.airfields).filter(a => a.day === d).map(a => ({oaci:a.oaci, name:a.name, freq:a.freq, rwy:a.rwy, fuel:a.fuel, hours:a.hours, note:a.note}))})),
+    progOff:!settings().crewProg,
+    people:!settings().crewProg ? [] : members.map(m => { const d = personData(memName(m)); return {name:memName(m), nights:d.nights.map(n => ({day:n.day, city:n.city, date:n.date, hotel:n.hotel, room:n.room, mates:n.mates})), legs:d.legs, cars:d.cars.map(x => ({day:x.day, dep:x.dep, arr:x.arr, label:x.label, veh:x.veh, seat:x.seat, voy:x.voy, driver:x.driver}))}; }),
+    days:!settings().crewProg ? [] : dayList().map(d => ({day:d, city:dayCity(d) || "", date:dayDate(d) || "", info:Object.fromEntries(Object.entries(dayInfo(d)).filter(([, x]) => x)), items:weekItems(d).filter(x => x.k !== "svc" && !x.tbd).map(x => ({k:x.k, dep:x.dep, arr:x.arr, t:x.t, s:x.k === "meal" ? "" : x.s})), af:sorted(S.airfields).filter(a => a.day === d).map(a => ({oaci:a.oaci, name:a.name, freq:a.freq, rwy:a.rwy, fuel:a.fuel, hours:a.hours, note:a.note}))})),
     at:new Date().toISOString()};
 }
 function scheduleCrewViews() {
@@ -5219,7 +5220,7 @@ function vCrewHome() {
   if (!v) return `<section class="card"><div class="empty"><b>Chargement…</b></div></section>`;
   if (v.none) return `<section class="card"><h2>Bienvenue</h2><div class="empty"><b>Ton compte n'est rattaché à aucun équipage</b>Préviens le responsable du Dashboard pour qu'il te rattache à ton équipage.</div></section>`;
   if (v.pending) return `<section class="card"><h2>Bienvenue</h2><div class="empty"><b>Ta fiche d'équipage n'est pas encore prête</b>Elle apparaîtra dès qu'un organisateur aura ouvert le Dashboard. Tu peux déjà déposer tes documents ci-dessous.</div></section>${crewDocsUpload({docs:{}})}`;
-  const c = v.crew, tab = UI.crTab || "equipage";
+  const c = v.crew, tab = (v.progOff && UI.crTab === "programme") ? "equipage" : (UI.crTab || "equipage");
   v.members ||= []; v.people ||= []; v.days ||= []; v.docs ||= {};
   const head = `<section class="card hero crewhero"><div class="hero-main"><span class="eyebrow">Mon équipage</span><span class="hero-fig">${esc(c.name)}</span><span class="hero-sub">${esc([c.plane, (CREW_ST[c.status] || {}).l].filter(Boolean).join(" · "))}</span></div>
     <div class="tiles">
@@ -5227,7 +5228,7 @@ function vCrewHome() {
       <div class="tile"><span class="lab">Documents reçus</span><span class="val">${Object.values(v.docs).filter(Boolean).length} / ${Object.keys(v.docNames || CREW_DOCS).length}</span></div>
       <div class="tile"><span class="lab">Départ</span><span class="val">${c.start ? (daysBetween(todayISO(), c.start) >= 0 ? "J-" + daysBetween(todayISO(), c.start) : "en cours") : "—"}</span><span class="foot">${c.start ? esc(dayFmt(c.start)) : "date à venir"}</span></div>
     </div></section>${payBox(c)}${crewStepsCard(v)}`;
-  const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).filter(([k]) => !(k === "programme" && v.progOff)).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (tab === "equipage") body = `<section class="card"><h2>Membres</h2><div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Régime</th><th>Allergies</th></tr></thead><tbody>${v.members.map(m => `<tr><td><b>${esc(m.name)}</b></td><td>${esc(DIETS[m.diet || ""] || "")}</td><td>${esc(m.allergy || "—")}</td></tr>`).join("") || `<tr><td colspan="3" class="note">Aucun membre enregistré : complète « Modifier ma fiche ».</td></tr>`}</tbody></table></div></section>
     ${v.people.map(p => `<section class="card"><h2>${esc(p.name)}</h2>
@@ -5654,6 +5655,8 @@ function crewSpaceAdmin() {
   const qs = portals.flatMap(([id, d]) => (d.qa || []).map(x => ({...x, uid:id}))).sort((a, b) => (!!a.a - !!b.a) || (b.at || "").localeCompare(a.at || ""));
   const open = qs.filter(x => !x.a).length;
   return `<section class="card"><div class="head-row"><h2 class="h2">Espace équipage : questions, lectures, invitations</h2>${open ? `<span class="chip warn">${open} question${open > 1 ? "s" : ""} sans réponse</span>` : ""}</div>
+    <label class="tck" style="margin:6px 0 12px"><input type="checkbox" id="set-crewprog" data-b="meta|settings|crewProg|bool" ${st.crewProg ? "checked" : ""}>Montrer aux équipages le programme de la semaine, leurs nuits et leurs places en voiture</label>
+    ${st.crewProg ? "" : `<p class="note" style="margin:-6px 0 12px">Masqué pour l'instant : les équipages ne voient ni l'onglet Programme, ni les chambres et les trajets. Coche la case quand le planning est prêt à être partagé.</p>`}
     <h3 class="h3">Questions des équipages</h3>
     ${qs.length ? `<div class="qal">${qs.map(x => `<div class="qar"><b>${esc(x.q)}</b><small>${esc(who(x.uid))}${crewOf(x.uid) ? " · " + esc(crewOf(x.uid)) : ""} · ${esc(new Date(x.at).toLocaleDateString("fr-FR"))}</small>
       ${x.a ? `<p class="qaa">${esc(x.a)}<small>${esc(x.aBy || "")}</small></p>` : canWrite() || !SB ? `<div class="tdnew" style="grid-template-columns:1fr auto;margin-top:6px"><input class="in" id="qa-a-${esc(x.id)}" placeholder="Ta réponse" aria-label="Réponse"><button class="btn sm primary" data-act="qaAnswer" data-id="${esc(x.uid)}" data-v="${esc(x.id)}">Répondre</button></div>` : ""}
