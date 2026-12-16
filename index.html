@@ -1676,6 +1676,35 @@ main.wrap{padding-top:24px;gap:20px}
 
 /* icônes au trait dans les libellés */
 .ico{display:inline-block;vertical-align:-2px;flex:none}
+/* suivi des organisateurs (super-administrateur) */
+.sv-tbl td{vertical-align:top}
+.sv-nmb{all:unset;cursor:pointer;font-weight:700;color:var(--ink)}
+.sv-nmb:hover{color:var(--accent)}
+.sv-nmb:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.sv-r.on td{background:var(--sheet-2)}
+.sv-fr td{background:var(--sheet-2);padding:4px 10px 14px}
+.sv-pv{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35}
+.sv-pv li{white-space:nowrap}
+.sv-pv li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.sv-pv li.lt{color:var(--crit-ink)}
+.sv-pv li.lt span{color:var(--crit-ink)}
+.sv-pv li.more{color:var(--muted)}
+.sv-fiche{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.sv-fh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-start}
+.sv-nm{font:700 16px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.sv-act{display:flex;gap:6px;flex-wrap:wrap}
+.sv-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 18px}
+.sv-ul{list-style:none;margin:0;padding:0}
+.sv-ul li{display:grid;grid-template-columns:1fr auto;gap:0 8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.sv-ul li:last-child{border-bottom:0}
+.sv-ul li .sv-t{min-width:0}
+.sv-ul li .sv-m{grid-column:1;font-size:12px;color:var(--ink-2)}
+.sv-ul li .lnk{grid-column:2;grid-row:1/3;align-self:center;margin:0;white-space:nowrap}
+.sv-ul li.lt .sv-m b{color:var(--crit-ink)}
+.sv-ul li.dn .sv-t{color:var(--ink-2);text-decoration:line-through;text-decoration-color:var(--line)}
+.sv-dlg{max-width:640px;width:calc(100vw - 32px)}
+@media (max-width:640px){.sv-tbl th:nth-child(n+6),.sv-tbl tr.sv-r td:nth-child(n+6),.sv-tbl th:nth-child(2),.sv-tbl tr.sv-r td:nth-child(2){display:none}.sv-fiche .note,.sv-ul li .sv-m{overflow-wrap:anywhere}.sv-tbl th,.sv-tbl td{padding:7px 5px}.sv-tbl th{letter-spacing:.04em}.sv-fr td{padding:4px 0 12px}.sv-fiche{padding:10px}}
+.sv-pre{white-space:pre-wrap;font:13px/1.45 var(--sans);background:var(--sheet-2);border-radius:8px;padding:10px 12px;margin:0 0 12px;max-height:50vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -1759,6 +1788,7 @@ const VIEWS = [
   {id:"saisie", l:"Saisie"},
   {id:"equipages", l:"Équipages"},
   {id:"organisateurs", l:"Organisateurs"},
+  {id:"suivi", l:"Suivi des organisateurs"},
   {id:"deplacements", l:"Déplacements"},
   {id:"sportif", l:"Sportif"},
   {id:"scenarios", l:"Scénarios"},
@@ -1770,10 +1800,12 @@ const VIEWS = [
   {id:"commedia", l:"Photos et vidéos"},
   {id:"compresse", l:"Presse"},
 ];
+/* onglets réservés au super-administrateur */
+const SA_ONLY = ["droits", "suivi"];
 const SPACES = [
   {id:"pilotage", l:"Pilotage", views:["synthese","planning","alertes","historique","scenarios","rex"]},
   {id:"budget", l:"Budget", views:["budget","saisie","tresorerie","bilan"]},
-  {id:"personnes", l:"Personnes", views:["annuaire","equipages","organisateurs","contacts","droits"]},
+  {id:"personnes", l:"Personnes", views:["annuaire","equipages","organisateurs","suivi","contacts","droits"]},
   {id:"logistique", l:"Logistique", views:["semaine","hebergement","deplacements","repas","aerodromes","vols","maincourante"]},
   {id:"communication", l:"Communication", views:["complan","comcal","commedia","compart","compresse"]},
   {id:"sportif", l:"Sportif", views:["sportif"]},
@@ -2194,7 +2226,7 @@ function doRender() {
     const nPl = viewOk("planning") ? planBadge() : 0;
     const badge = id => id === "alertes" && nAl ? `<span class="nb">${nAl}</span>` : id === "planning" && nPl ? `<span class="nb pl" title="Tâches qui t'attendent dans les 7 jours (retards compris)">${nPl}</span>` : "";
     $("#tabs").innerHTML = `<div class="spaces">${SP.map(x => `<a href="#${x.views.includes(last[x.id]) ? last[x.id] : x.views[0]}" ${x.id === sp.id ? 'aria-current="page"' : ""} aria-label="${esc(x.l)}${x.id === "pilotage" && nAl ? ` (${nAl} alertes)` : ""}"><span class="n">0${SPACES.findIndex(y => y.id === x.id) + 1}</span><i class="sp-ic" aria-hidden="true">${SP_IC[x.id] || ""}</i><span class="sp-l">${x.l}</span><span class="sp-s" aria-hidden="true">${({communication:"Com", logistique:"Logist.", personnes:"Annuaire"})[x.id] || x.l}</span>${x.id === "pilotage" && nAl ? `<span class="nb">${nAl}</span>` : ""}</a>`).join("")}</div>`
-      + (sp.views.length > 1 ? `<div class="subs">${sp.views.filter(id => id !== "droits" || (SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS)).map(id => `<a href="#${id}" ${id === v ? 'aria-current="page"' : ""}>${esc(viewLabel(id))}${badge(id)}</a>`).join("")}</div>` : ""); }
+      + (sp.views.length > 1 ? `<div class="subs">${sp.views.filter(id => !SA_ONLY.includes(id) || (SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS)).map(id => `<a href="#${id}" ${id === v ? 'aria-current="page"' : ""}>${esc(viewLabel(id))}${badge(id)}</a>`).join("")}</div>` : ""); }
   { const x = document.getElementById("exo"); if (x) x.textContent = st.exercice || ""; }
   { const ls = $("#logo-esep"), bl = brand().esep; if (bl) { if (ls.dataset.src !== bl.slice(0, 64) + bl.length) { ls.innerHTML = `<img src="${bl}" alt="ESEP">`; ls.dataset.src = bl.slice(0, 64) + bl.length; } ls.classList.add("on"); } else { ls.innerHTML = ""; ls.classList.remove("on"); } }
   document.title = "Dashboard EAT " + (st.exercice || "");
@@ -2205,7 +2237,7 @@ function doRender() {
   const sy = window.scrollY;
   const banner = S.src === "local" ? `<div class="banner">${window.EAT_CONFIG ? "Mode démo : la connexion au serveur a échoué. Recharge la page ; si le message reste, vérifie ta connexion internet." : "Mode démo : l'enregistrement en ligne n'est pas disponible dans cette vue (connecte-toi à claude.ai). Tes modifications ne seront pas conservées."}</div>` : "";
   const bar = v === "export" ? (canViewAs() || VIEWAS ? `<div class="pagebar"><span></span>${viewAsSelect()}</div>` : "") : `<div class="pagebar"><span class="eyebrow">${esc(viewLabel(v))}<span class="foldall"><button class="lnk" data-act="foldAll" data-v="1">Tout replier</button> · <button class="lnk" data-act="foldAll" data-v="0">Tout déplier</button></span></span><span class="pb-r">${viewAsSelect()}${viewOk("export") ? `<a class="lnk exp-lnk" href="#export">Exports</a>` : ""}</span></div>`;
-  $("#main").innerHTML = vaBanner() + banner + bar + ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn, export:vExport}[v])();
+  $("#main").innerHTML = vaBanner() + banner + bar + ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, suivi:vSuivi, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn, export:vExport}[v])();
   if (fid) { const n = document.getElementById(fid); if (n) { n.focus({preventScroll:true}); if (sel) try { n.setSelectionRange(sel[0], sel[1]); } catch (_) {} } }
   decorateCards(v);
   applyRo();
@@ -4840,11 +4872,11 @@ const VIEW_COLS = {synthese:"all", alertes:"all", historique:"all", export:"all"
   deplacements:["legs","services","carplans","crews","orgs","lines"], repas:["meals","lines","crews","orgs"], aerodromes:["airfields","lines"],
   vols:["flights","crews","legs","lines","airfields"], maincourante:["logbook","orgs","lines","crews"], sportif:["events","crews","lines"],
   complan:["meta"], comcal:["meta"], commedia:["meta","crews"], compresse:["meta"], compart:["meta","orgs"],
-  equipe:["tasks","orgs","meta"], rex:["meta"]};
+  equipe:["tasks","orgs","meta"], suivi:["tasks","orgs"], rex:["meta"]};
 const VIEW_ALL_NOTE = {synthese:1, alertes:1, historique:1, export:1};
 const colsForViews = views => { const set = new Set(["meta"]); for (const v of views) { const c = VIEW_COLS[v]; if (c === "all") return ALL_COLS.slice(); for (const x of c || []) set.add(x); } return [...set]; };
 const isSimple = () => VIEWAS ? VIEWAS.role === "lecteur_simple" : !!(SB && PROFILE && PROFILE.role === "lecteur_simple");
-const allowedViews = () => isSimple() ? (VIEWAS ? VIEWAS.views || [] : Array.isArray(PROFILE.views) ? PROFILE.views : []).filter(v => v !== "droits" && VIEWS.some(x => x.id === v)) : null;
+const allowedViews = () => isSimple() ? (VIEWAS ? VIEWAS.views || [] : Array.isArray(PROFILE.views) ? PROFILE.views : []).filter(v => !SA_ONLY.includes(v) && VIEWS.some(x => x.id === v)) : null;
 const viewOk = v => { const a = allowedViews(); return !a || a.includes(v); };
 const effRole = () => VIEWAS ? VIEWAS.role : PROFILE && PROFILE.role;
 const canWrite = () => !!PROFILE && ["superadmin", "admin"].includes(effRole());
@@ -5027,7 +5059,7 @@ async function authSubmit(form) {
   try {
     if (kind === "login") { const {data, error} = await SB.auth.signInWithPassword({email:f.email, password:f.password}); if (error) return say(/confirm/i.test(error.message) ? "Confirme d'abord ton adresse grâce à l'e-mail reçu." : "E-mail ou mot de passe incorrect.", "crit"); UI.authMsg = null; await afterLogin(data.session); }
     else if (kind === "signup") { if (String(f.password || "").length < 8) return say("Le mot de passe doit faire au moins 8 caractères.", "crit"); const {data, error} = await SB.auth.signUp({email:f.email, password:f.password, options:{data:{name:f.name}, emailRedirectTo:location.origin + location.pathname}}); if (error) return say(error.message, "crit"); if (data.session) { UI.authMsg = null; await afterLogin(data.session); } else { AUTHVIEW = "login"; say("Compte créé. Ouvre l'e-mail de confirmation, puis connecte-toi.", "good"); } }
-    else if (kind === "forgot") { const {error} = await SB.auth.resetPasswordForEmail(f.email, {redirectTo:location.origin + location.pathname}); if (error) return say(error.message, "crit"); AUTHVIEW = "login"; say("Si cette adresse a un compte, un lien vient d'être envoyé.", "good"); }
+    else if (kind === "forgot") { const {error} = await SB.auth.resetPasswordForEmail(f.email, {redirectTo:location.origin + location.pathname}); if (error) return say(/rate limit|over_email_send_rate_limit|429/i.test(error.message + (error.code || "") + (error.status || "")) ? "Trop d'e-mails envoyés en peu de temps : le lien n'est pas parti. Réessaie dans une heure, ou préviens le responsable du Dashboard." : error.message, "crit"); AUTHVIEW = "login"; say("Si cette adresse a un compte, un lien vient d'être envoyé.", "good"); }
     else if (kind === "newpwd") { const {error} = await SB.auth.updateUser({password:f.password}); if (error) return say(error.message, "crit"); AUTHVIEW = ""; UI.authMsg = null; const {data} = await SB.auth.getSession(); if (data.session) await afterLogin(data.session); }
   } catch (e) { say("Le service ne répond pas. Réessaie dans un instant.", "crit"); }
 }
@@ -5068,11 +5100,11 @@ function vDroits() {
   ${mailsCard()}`;
 }
 function viewsPicker(p) {
-  const on = new Set(Array.isArray(p.views) ? p.views : []), n = [...on].filter(v => v !== "droits").length;
+  const on = new Set(Array.isArray(p.views) ? p.views : []), n = [...on].filter(v => !SA_ONLY.includes(v)).length;
   const open = UI.vpOpen === p.id;
   return `<div class="vp"><button class="btn sm ${n ? "" : "ghost"}" data-act="vpOpen" data-id="${p.id}" aria-expanded="${open}">${n ? `${n} onglet${n > 1 ? "s" : ""} ouvert${n > 1 ? "s" : ""}` : "Aucun onglet"} · modifier</button>
-    ${n && !open ? `<div class="note">${[...on].filter(v => v !== "droits").map(v => esc(viewLabel(v))).join(", ")}</div>` : ""}
-    ${open ? `<div class="vp-box">${SPACES.map(sp => { const vs = sp.views.filter(v => v !== "droits"); return vs.length ? `<fieldset><legend>${esc(sp.l)}</legend>${vs.map(v => `<label class="tog"><input type="checkbox" id="vp-${p.id}-${v}" data-rview="${p.id}|${v}" ${on.has(v) ? "checked" : ""}>${esc(viewLabel(v))}${VIEW_ALL_NOTE[v] ? ` <small title="Cet onglet a besoin de toutes les données">· toutes les données</small>` : ""}</label>`).join("")}</fieldset>` : ""; }).join("")}
+    ${n && !open ? `<div class="note">${[...on].filter(v => !SA_ONLY.includes(v)).map(v => esc(viewLabel(v))).join(", ")}</div>` : ""}
+    ${open ? `<div class="vp-box">${SPACES.map(sp => { const vs = sp.views.filter(v => !SA_ONLY.includes(v)); return vs.length ? `<fieldset><legend>${esc(sp.l)}</legend>${vs.map(v => `<label class="tog"><input type="checkbox" id="vp-${p.id}-${v}" data-rview="${p.id}|${v}" ${on.has(v) ? "checked" : ""}>${esc(viewLabel(v))}${VIEW_ALL_NOTE[v] ? ` <small title="Cet onglet a besoin de toutes les données">· toutes les données</small>` : ""}</label>`).join("")}</fieldset>` : ""; }).join("")}
       <div class="row"><button class="lnk" data-act="vpNone" data-id="${p.id}">Tout fermer</button><button class="btn sm primary" data-act="vpOpen" data-id="">Terminé</button></div>
       <p class="note">Il ne voit que les données utiles à ces onglets, sans pouvoir rien modifier. « Toutes les données » : l'onglet affiche des chiffres de tout l'outil, donc il lui donne accès à tout.</p></div>` : ""}</div>`;
 }
@@ -5321,6 +5353,109 @@ function riskCard() {
       <input class="in rkpar" value="${esc(x.par || "")}" placeholder="Parade : ce qu'on fait pour l'éviter ou le limiter" data-rk="${esc(x.id)}|par" aria-label="Parade"></div>`; }).join("") || `<div class="empty"><b>Aucun risque noté</b>Commence par les grands : météo, avion indisponible, désistement d'un équipage, hébergement, budget.</div>`}</div></section>`;
 }
 function vEquipe() { return phaseCard(false) + loadCard() + riskCard(); }
+/* ---------- suivi des organisateurs (super-administrateur) ---------- */
+let REMIND = null;
+async function loadReminders() {
+  if (!SB || !PROFILE || PROFILE.role !== "superadmin") return;
+  const {data, error} = await SB.from("eat_reminders").select("org_id,at,to_email").order("at", {ascending:false}).limit(500);
+  REMIND = error ? [] : (data || []); render();
+}
+const svCut = (s, n) => { s = String(s || "Tâche"); return s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s; };
+function suiviRows() {
+  const today = todayISO(), all = sorted(S.tasks);
+  return sorted(S.orgs).map(o => {
+    const own = all.filter(t => t.who === o.id), co = all.filter(t => t.who !== o.id && Array.isArray(t.co) && t.co.includes(o.id));
+    const open = own.filter(t => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+    const late = open.filter(t => t.due && t.due < today), next = open.filter(t => !(t.due && t.due < today));
+    const help = co.filter(t => !t.done).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+    const done = [...own, ...co].filter(t => t.done).sort((a, b) => String(b.doneAt || "").localeCompare(String(a.doneAt || "")));
+    const lastDone = done.find(t => t.doneAt);
+    const acct = (PROFILES || []).find(p => p.org_id === o.id && p.role !== "attente");
+    const rem = (REMIND || []).find(r => r.org_id === o.id);
+    return {o, open, late, next, help, done, lastDone, acct, rem};
+  }).sort((a, b) => b.late.length - a.late.length || b.open.length - a.open.length || b.help.length - a.help.length || (a.o.name || "").localeCompare(b.o.name || ""));
+}
+function suiviState(r) {
+  if (r.late.length) return `<span class="chip crit">${r.late.length} en retard</span>`;
+  if (r.open.length) return `<span class="chip good">À jour</span>`;
+  if (r.help.length) return `<span class="chip info">En appui seulement</span>`;
+  return `<span class="chip">Rien en cours</span>`;
+}
+function suiviTaskLine(t, today, opt = {}) {
+  const lt = !t.done && t.due && t.due < today;
+  const resp = opt.resp && S.orgs[t.who] ? ` · responsable : ${esc(S.orgs[t.who].name || "?")}` : "";
+  const when = t.done ? (t.doneAt ? `faite le ${esc(fmtDate(String(t.doneAt).slice(0, 10)))}` : "faite")
+    : t.due ? (lt ? `échéance ${esc(fmtDate(t.due))} · <b>${daysBetween(t.due, today)} j de retard</b>` : t.due === today ? "aujourd'hui" : `échéance ${esc(fmtDate(t.due))}`) : "sans échéance";
+  return `<li class="${lt ? "lt" : ""} ${t.done ? "dn" : ""}"><span class="sv-t">${t.ms ? "◆ " : ""}${esc(t.t || "Tâche")}</span><span class="sv-m">${esc(t.phase || "Autre")} · ${when}${resp}</span><button class="lnk" data-act="taskEdit" data-id="${t.id}">Ouvrir</button></li>`;
+}
+function suiviFiche(r) {
+  const today = todayISO(), o = r.o;
+  const sec = (title, list, opt, empty) => `<div class="sv-sec"><h4 class="h4">${title} (${list.length})</h4>${list.length ? `<ul class="sv-ul">${list.map(t => suiviTaskLine(t, today, opt)).join("")}</ul>` : `<p class="note">${empty}</p>`}</div>`;
+  const acct = r.acct ? `compte ${esc(r.acct.email || "")}${r.acct.mail_ok === false ? " · <b>e-mails désactivés</b>" : ""}` : o.email ? `pas de compte · e-mail de la fiche : ${esc(o.email)}` : "<b>pas de compte ni d'e-mail</b> : impossible de le relancer";
+  const canMail = (r.open.length || r.help.length) && (r.acct ? r.acct.mail_ok !== false && /@/.test(r.acct.email || "") : /@/.test(o.email || ""));
+  return `<div class="sv-fiche">
+    <div class="sv-fh"><div><b class="sv-nm">${esc(o.name || "Organisateur")}</b>${o.role ? ` <span class="note">· ${esc(o.role)}</span>` : ""}
+      <div class="note">${acct}${r.lastDone ? ` · dernière tâche cochée le ${esc(fmtDate(String(r.lastDone.doneAt).slice(0, 10)))}` : r.done.length ? "" : " · aucune tâche cochée"}${r.rem ? ` · relancé le ${esc(fmtDate(String(r.rem.at).slice(0, 10)))}` : ""}</div></div>
+      <div class="sv-act"><button class="btn sm" data-act="suiviPlan" data-id="${o.id}">Voir dans le planning</button><button class="btn sm primary" data-act="suiviMail" data-id="${o.id}" ${canMail ? "" : "disabled"} title="${canMail ? "Aperçu du mail avant envoi" : "Rien à relancer, ou pas d'adresse e-mail utilisable"}">Relancer par e-mail</button></div></div>
+    <div class="sv-g">
+      ${sec("En retard", r.late, {}, "Rien en retard.")}
+      ${sec("À venir", r.next, {}, "Aucune autre tâche dont il est responsable.")}
+      ${sec("En appui", r.help, {resp:true}, "Il n'est co-responsable d'aucune tâche en cours.")}
+      ${sec("Faites", r.done.slice(0, 8), {resp:true}, "Aucune tâche faite pour l'instant.")}
+    </div>${r.done.length > 8 ? `<p class="note" style="margin:6px 0 0">Les 8 plus récentes sur ${r.done.length}.</p>` : ""}</div>`;
+}
+function vSuivi() {
+  if (!PROFILE || PROFILE.role !== "superadmin" || VIEWAS) return `<section class="card"><h2>Suivi des organisateurs</h2><div class="empty"><b>Réservé au super-administrateur</b>Cette page n'est visible que par le responsable du Dashboard.</div></section>`;
+  if (REMIND === null) { REMIND = []; loadReminders(); }
+  const today = todayISO(), rows = suiviRows(), f = UI.svF || "tous";
+  const orphans = sorted(S.tasks).filter(t => !t.done && !taskWho(t).length).sort((a, b) => (a.due || "9").localeCompare(b.due || "9"));
+  const nBusy = rows.filter(r => r.open.length).length, nIdle = rows.filter(r => !r.open.length && !r.help.length).length, nLateP = rows.filter(r => r.late.length).length;
+  const shown = rows.filter(r => f === "tous" || (f === "retard" ? r.late.length : !r.open.length));
+  const preview = r => { const l = [...r.late, ...r.next].slice(0, 3); return l.length ? `<ul class="sv-pv">${l.map(t => `<li class="${t.due && t.due < today ? "lt" : ""}">${esc(svCut(t.t, 46))}${t.due ? ` <span>${esc(fmtDate(t.due).slice(0, 5))}</span>` : ""}</li>`).join("")}${r.open.length > 3 ? `<li class="more">+ ${r.open.length - 3} autre${r.open.length - 3 > 1 ? "s" : ""}</li>` : ""}</ul>` : `<span class="note">—</span>`; };
+  return `<div class="tiles">
+    <div class="tile"><span class="lab">Avec des tâches en cours</span><span class="val">${nBusy}</span><span class="foot">sur ${rows.length} organisateurs</span></div>
+    <div class="tile"><span class="lab">Avec du retard</span><span class="val">${nLateP}</span><span class="foot">${rows.reduce((s, r) => s + r.late.length, 0)} tâches en retard</span></div>
+    <div class="tile"><span class="lab">Sans tâche</span><span class="val">${nIdle}</span><span class="foot">ni responsable, ni en appui</span></div>
+    <div class="tile"><span class="lab">Sans responsable</span><span class="val">${orphans.length}</span><span class="foot">${orphans.length ? "tâches à réattribuer" : "toutes attribuées"}</span></div>
+  </div>
+  <section class="card"><div class="head-row"><h2 class="h2">Suivi des organisateurs</h2>
+    <span class="seg" role="group" aria-label="Filtre">${Object.entries({tous:"Tous", retard:`Avec retard (${nLateP})`, libre:"Sans tâche en cours"}).map(([k, l]) => `<button class="${f === k ? "on" : ""}" data-act="suiviF" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</span></div>
+    <p class="sub">Qui a quoi en cours, d'un coup d'œil. « En cours » compte les tâches non cochées dont la personne est responsable ; « En appui » celles où elle est co-responsable. Clique sur un nom pour ouvrir sa fiche. Visible uniquement par toi.</p>
+    ${shown.length ? `<div class="scroll"><table class="tbl sv-tbl"><thead><tr><th>Organisateur</th><th>État</th><th class="n">En cours</th><th class="n">En retard</th><th class="n">En appui</th><th class="n">Faites</th><th>Prochaines tâches</th></tr></thead>
+    <tbody>${shown.map(r => { const op = UI.svOpen === r.o.id; return `<tr class="sv-r ${op ? "on" : ""}">
+      <td><button class="sv-nmb" data-act="suiviOpen" data-id="${r.o.id}" aria-expanded="${op}">${op ? "▾" : "▸"} ${esc(r.o.name || "Organisateur")}</button>${r.o.role ? `<div class="note">${esc(svCut(r.o.role, 30))}</div>` : ""}</td>
+      <td>${suiviState(r)}</td>
+      <td class="n">${r.open.length || ""}</td><td class="n ${r.late.length ? "late" : ""}">${r.late.length || ""}</td><td class="n">${r.help.length || ""}</td><td class="n">${r.done.length || ""}</td>
+      <td>${preview(r)}</td></tr>${op ? `<tr class="sv-fr"><td colspan="7">${suiviFiche(r)}</td></tr>` : ""}`; }).join("")}</tbody></table></div>`
+    : `<div class="empty"><b>Personne dans ce filtre</b>${f === "retard" ? "Aucun organisateur n'a de tâche en retard." : "Tout le monde a au moins une tâche en cours."}</div>`}
+  </section>
+  ${orphans.length ? `<section class="card"><div class="head-row"><h2 class="h2">Tâches sans responsable</h2><span class="note">${orphans.length} tâche${orphans.length > 1 ? "s" : ""}</span></div>
+    <p class="sub">Ces tâches ne sont pas cochées et personne ne les suit : aucun responsable, ou un organisateur retiré de la liste. Ouvre-les pour les réattribuer.</p>
+    <ul class="sv-ul">${orphans.map(t => suiviTaskLine(t, today)).join("")}</ul></section>` : ""}`;
+}
+function mailPreviewBox(mail) {
+  return new Promise(res => {
+    const m = $("#modal"), prevClick = m.onclick, prevKey = m.onkeydown, prevChange = m.onchange;
+    m.onkeydown = null;
+    m.innerHTML = `<div class="scrim"><div class="dlg sv-dlg" role="dialog" aria-modal="true" aria-label="Aperçu de la relance"><h2 class="h2" style="margin:0 0 6px">Relancer par e-mail</h2>
+      <p class="note" style="margin:0 0 8px">À : <b>${esc(mail.to)}</b><br>Objet : <b>${esc(mail.subject)}</b></p><pre class="sv-pre">${esc(mail.text)}</pre>
+      <div class="row"><button class="btn ghost" data-m="0">Annuler</button><button class="btn primary" data-m="1">Envoyer</button></div></div></div>`;
+    const done = v => { m.innerHTML = ""; document.removeEventListener("keydown", key); m.onclick = prevClick; m.onkeydown = prevKey; m.onchange = prevChange; res(v); };
+    const key = e => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", key);
+    m.onclick = e => { const b = e.target.closest("[data-m]"); if (b) done(b.dataset.m === "1"); else if (e.target.classList.contains("scrim")) done(false); };
+    m.querySelector('[data-m="1"]').focus();
+  });
+}
+async function suiviMail(oid) {
+  const p = await SB.rpc("eat_remind_preview", {p_org:oid});
+  if (p.error) return toast(/eat_remind_preview|function|PGRST20/i.test(p.error.message + (p.error.code || "")) ? "La relance n'est pas encore installée dans Supabase." : p.error.message, true);
+  if (!(await mailPreviewBox(p.data.mail))) return;
+  const {data, error} = await SB.rpc("eat_remind_org", {p_org:oid});
+  if (error) return toast("Envoi impossible : " + error.message, true);
+  toast(`Relance envoyée à ${data.name} (${data.to}).`);
+  loadReminders();
+}
 /* --- partenaires --- */
 const PART_ST = {contacter:{l:"À contacter", k:""}, contacte:{l:"Contacté", k:"info"}, discussion:{l:"En discussion", k:"warn"}, confirme:{l:"Confirmé", k:"good"}, refuse:{l:"Refusé", k:"crit"}};
 const PART_T = ["Entreprise", "Collectivité", "Média", "Fédération / institution", "Association", "Autre"];
@@ -6833,7 +6968,7 @@ async function exportXlsx(names, fname) {
 }
 
 /* --- instantané d'une page (PDF / HTML) --- */
-const VIEW_FN = () => ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn});
+const VIEW_FN = () => ({synthese:vSynthese, planning:vPlanning, alertes:vAlertes, historique:vHistorique, bilan:vBilan, contacts:vContacts, droits:vDroits, suivi:vSuivi, repas:vRepas, aerodromes:vAerodromes, semaine:vSemaine, vols:vVols, maincourante:vLog, tresorerie:vTreso, annuaire:vAnnuaire, budget:vBudget, hebergement:vHeb, saisie:vSaisie, equipages:vCrews, organisateurs:vOrgs, deplacements:vMoves, sportif:vSport, equipe:vEquipe, rex:vRex, compart:vComPart, complan:vComPlan, comcal:vComCal, commedia:vComMedia, compresse:vComPresse, scenarios:vScn});
 const viewLabel = v => (VIEWS.find(x => x.id === v) || {}).l || v;
 function snapHeader(v) {
   const st = settings();
@@ -8616,6 +8751,10 @@ document.addEventListener("click", async e => {
   else if (act === "mtOpen") { UI.mtTab = ""; meetingBox(id); }
   else if (act === "taskTpl") { templatesBox(); }
   else if (act === "taskEdit") { taskBox(id); }
+  else if (act === "suiviOpen") { UI.svOpen = UI.svOpen === id ? "" : id; render(); }
+  else if (act === "suiviF") { UI.svF = b.dataset.v; render(); }
+  else if (act === "suiviPlan") { UI.tdWho = id; UI.tdF = "afaire"; UI.tdV = "liste"; location.hash = "#planning"; }
+  else if (act === "suiviMail") { b.disabled = true; try { await suiviMail(id); } finally { b.disabled = false; } }
   else if (act === "rpV") { UI.rpV = b.dataset.v; render(); }
   else if (act === "tdCm") { UI.tdCm = UI.tdCm === id ? "" : id; render(); if (UI.tdCm) setTimeout(() => document.getElementById("cm-" + id)?.focus(), 60); }
   else if (act === "cmAdd") { const x = S.tasks[id], el = document.getElementById("cm-" + id), v = el ? el.value.trim() : ""; if (!x || !v) { el && el.focus(); return; }
@@ -8863,7 +9002,7 @@ function gsGo(i) {
       else if (k.toLowerCase() === "n" && !RO && viewOk("planning")) { e.preventDefault(); if (currentView() !== "planning") location.hash = "#planning"; setTimeout(() => taskBox(null), 80); }
       else if (k.toLowerCase() === "e" && viewOk("export")) { location.hash = "#export"; }
       else if (k.toLowerCase() === "m") { document.querySelector('[data-act="toggleMode"]')?.click(); }
-      else if (/^[1-7]$/.test(k)) { const sp = SPACES[+k - 1], a = allowedViews(), v = sp && sp.views.find(x => (!a || a.includes(x)) && x !== "droits"); if (v) location.hash = "#" + v; }
+      else if (/^[1-7]$/.test(k)) { const sp = SPACES[+k - 1], a = allowedViews(), v = sp && sp.views.find(x => (!a || a.includes(x)) && !SA_ONLY.includes(x)); if (v) location.hash = "#" + v; }
     }
   });
 }
