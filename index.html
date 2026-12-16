@@ -3788,7 +3788,7 @@ function docBox(cid, k) {
   const crew = () => S.crews[cid] ? {...S.crews[cid], docs:{...(S.crews[cid].docs || {}), ...ov}} : null;
   const draw = () => {
     const c = crew(); if (!c) { m.innerHTML = ""; return; }
-    const v = (c.docs || {})[k], st = docState({id:cid, ...c}, k), ups = crewUps(cid, k), w = (SB ? canWrite() : true) && !RO;
+    const v = (c.docs || {})[k], st = docState({id:cid, ...c}, k), ups = crewUps(cid, k).filter(u => u.status !== "refuse" && u.path !== "drive:pending"), w = (SB ? canWrite() : true) && !RO;
     m.innerHTML = `<div class="scrim"><div class="dlg wide" role="dialog" aria-modal="true" aria-label="${esc(LAB)}">
       <div class="head-row" style="margin:0 0 6px"><h2 class="h2" style="margin:0">${esc(LAB)}</h2>${chip(st)}</div>
       <p class="note" style="margin:0 0 12px">${esc(c.name || "Équipage")}${c.plane ? " · " + esc(c.plane) : ""} · ${esc(st.t)}</p>
@@ -3818,12 +3818,12 @@ function docBox(cid, k) {
       await saveDoc("crews", cid, {...S.crews[cid], docs:{...(c.docs || {}), [k]:ov[k]}}); uiSnd("ok"); toast("Pièce validée."); draw(); return; }
     if (a === "undo") { if (!(await confirmBox(`Retirer la validation de « ${LAB} » pour ${c.name || "cet équipage"} ? Le fichier validé repassera « à vérifier ».`, "Retirer"))) { draw(); return; }
       ov[k] = false; await saveDoc("crews", cid, {...S.crews[cid], docs:{...(c.docs || {}), [k]:false}});
-      for (const u of crewUps(cid, k).filter(u => u.status === "valide")) await SB.from("uploads").update({status:"envoye"}).eq("id", u.id);
+      for (const u of crewUps(cid, k).filter(u => u.status === "valide")) { if (isDriveUp(u)) await docsFetch("review", {id:u.id, status:"envoye"}).catch(e => toast(e.message, true)); else await SB.from("uploads").update({status:"envoye"}).eq("id", u.id); }
       if (SB) await loadUploads(); draw(); return; }
   };
 }
 /* --- file « à vérifier » --- */
-const upQueue = () => (UPLOADS || []).filter(u => u.status === "envoye").sort((a, b) => a.created_at.localeCompare(b.created_at));
+const upQueue = () => (UPLOADS || []).filter(u => u.status === "envoye" && u.path !== "drive:pending" && (CREWMODE || S.crews[u.crew_id])).sort((a, b) => a.created_at.localeCompare(b.created_at));
 function uploadIssues() {
   if (!SB || !isStaff()) return [];
   const q = upQueue(); if (!q.length) return [];
@@ -3850,7 +3850,7 @@ function reviewBox(id) {
         ${q.length > 1 ? `<button class="btn ghost" data-rv="skip">Passer</button>` : ""}
         ${canWrite() ? `<button class="btn" data-rv="ko">Refuser</button><button class="btn primary" data-rv="ok">Valider${q.length > 1 ? " et suivant" : ""}</button>` : ""}</div></div></div>`;
   };
-  const load = async () => { const my = ++tok; url = null; draw(); const u = UPLOADS.find(x => x.id === cur); if (!u) return; const {data} = await SB.storage.from("documents").createSignedUrl(u.path, 600); if (my !== tok) return; url = data ? data.signedUrl : ""; draw(); };
+  const load = async () => { const my = ++tok; url = null; draw(); const u = UPLOADS.find(x => x.id === cur); if (!u) return; let x = ""; try { x = await upUrl(u, 600); } catch (_) {} if (my !== tok) return; url = x; draw(); };
   const next = () => { const q = upQueue(); if (!q.length) { m.innerHTML = ""; toast("Tous les documents sont vérifiés."); return; } const i = q.findIndex(x => x.id === cur); cur = (q[i + 1] || q[0]).id; load(); };
   load();
   m.onclick = async e => {
@@ -5238,12 +5238,29 @@ function vCrewHome() {
   const mini = v.minimal ? `<div class="flag info" style="margin-bottom:12px">${ICON.info}<span><b>Inscription reçue.</b> L'organisation va la confirmer et fixer le montant. En attendant, complète « Modifier ma fiche » (régimes, allergies, avion) et dépose tes documents. Le programme et les chambres apparaîtront ensuite.</span></div>` : "";
   return mini + head + tabs + body + fresh;
 }
+/* pièces des équipages dans le Google Drive (fonction eat-docs) ; les anciens dépôts restent dans Supabase */
+const isDriveUp = u => !!u && String(u.path || "").startsWith("drive:") && u.path !== "drive:deleted";
+const upGone = u => !!u && (u.path === "drive:deleted" || u.path === "deleted");
+const driveDocsOn = () => !!(settings().mediaDrive || {}).linked;
+async function docsFetch(route, body, raw) {
+  const {data} = await SB.auth.getSession(), tok = data && data.session ? data.session.access_token : "";
+  const r = await fetch(`${SBCFG.url}/functions/v1/eat-docs/${route}`, {method:body ? "POST" : "GET", headers:{Authorization:`Bearer ${tok}`, apikey:SBCFG.key, "Content-Type":"application/json"}, body:body ? JSON.stringify(body) : undefined});
+  if (raw && r.ok) return r;
+  const j = await r.json().catch(() => ({error:"Réponse illisible (" + r.status + ")"}));
+  if (!r.ok) throw new Error(j.error || ("Erreur " + r.status));
+  return j;
+}
+async function upUrl(u, ttl) {
+  if (upGone(u)) throw new Error("fichier supprimé après refus");
+  if (isDriveUp(u)) { const r = await docsFetch("file?id=" + encodeURIComponent(u.id), null, true); return URL.createObjectURL(await r.blob()); }
+  const {data, error} = await SB.storage.from("documents").createSignedUrl(u.path, ttl || 300); if (error) throw error; return data.signedUrl;
+}
 const UP_ST = {envoye:{l:"Envoyé, en attente de vérification", k:"warn"}, valide:{l:"Validé", k:"good"}, refuse:{l:"Refusé", k:"crit"}};
 function crewDocsUpload(v) {
   return `<section class="card"><h2>Documents à envoyer</h2><p class="sub">Dépose chaque pièce en PDF ou en photo (10 Mo maximum). L'organisation la vérifie puis la valide.</p>
-    <div class="upl">${Object.entries(v.docNames || CREW_DOCS).map(([k, l]) => { const ups = (VIEWAS && VIEWAS.crew ? UPLOADS.filter(u => u.crew_id === VIEWAS.crew) : UPLOADS).filter(u => u.doc_key === k), ok = (v.docs || {})[k], dm = (v.docMeta || {})[k] || {}, tp = (v.docTpl || {})[k];
+    <div class="upl">${Object.entries(v.docNames || CREW_DOCS).map(([k, l]) => { const ups = (VIEWAS && VIEWAS.crew ? UPLOADS.filter(u => u.crew_id === VIEWAS.crew) : UPLOADS).filter(u => u.doc_key === k && u.path !== "drive:pending").filter((u, i) => u.status !== "refuse" || i === 0), ok = (v.docs || {})[k], dm = (v.docMeta || {})[k] || {}, tp = (v.docTpl || {})[k];
       return `<div class="upr ${ok ? "ok" : ""}"><div class="up-h"><b>${esc(l)}</b>${dm.na ? chip({l:"Sans objet", k:"info"}) : ok && dm.until && dm.until < ((v.crew || {}).end || "9") ? chip({l:"Expire le " + fmtDate(dm.until), k:"warn"}) : ok ? chip({l:dm.until ? "Reçu · jusqu'au " + fmtDate(dm.until) : "Reçu", k:"good"}) : ups.length ? chip(UP_ST[ups[0].status] || UP_ST.envoye) : chip({l:"À envoyer", k:""})}</div>
-        ${ups.map(u => `<div class="up-f"><button class="lnk" data-act="openUp" data-id="${u.id}">${esc(u.name || "document")}</button><span class="note">${esc(new Date(u.created_at).toLocaleDateString("fr-FR"))} · ${esc((UP_ST[u.status] || UP_ST.envoye).l)}${u.comment ? " · « " + esc(u.comment) + " »" : ""}</span>${u.status !== "valide" ? `<button class="icon-btn" data-act="delUp" data-id="${u.id}" aria-label="Retirer ce fichier">${ICON.x}</button>` : ""}</div>`).join("")}
+        ${ups.map(u => `<div class="up-f">${upGone(u) ? `<span>${esc(u.name || "document")}</span>` : `<button class="lnk" data-act="openUp" data-id="${u.id}">${esc(u.name || "document")}</button>`}<span class="note">${esc(new Date(u.created_at).toLocaleDateString("fr-FR"))} · ${esc((UP_ST[u.status] || UP_ST.envoye).l)}${u.comment ? " · « " + esc(u.comment) + " »" : ""}</span>${u.status !== "valide" ? `<button class="icon-btn" data-act="delUp" data-id="${u.id}" aria-label="Retirer ce fichier">${ICON.x}</button>` : ""}</div>`).join("")}
         ${ok ? "" : `<span class="upb"><label class="btn sm" for="up-${k}">Déposer un fichier<input id="up-${k}" type="file" accept="application/pdf,image/jpeg,image/png,image/heic,image/heif,image/webp,.heic,.heif" data-upload="${k}" hidden></label>${tp ? `<a class="btn sm ghost" href="${esc(tp)}" target="_blank" rel="noopener noreferrer">Télécharger le modèle ↗</a>` : ""}</span>`}</div>`; }).join("")}</div></section>`;
 }
 async function doUpload(input) {
@@ -5252,6 +5269,18 @@ async function doUpload(input) {
   if (!f || !cid) return;
   if (!/\.(pdf|jpe?g|png|heic|heif|webp)$/i.test(f.name) && !/^(application\/pdf|image\/(jpeg|png|heic|heif|webp))$/.test(f.type)) { toast("Format refusé : envoie un PDF ou une photo (JPG, PNG, HEIC).", true); return; }
   if (f.size > 10 * 1024 * 1024) { toast("Fichier trop lourd : 10 Mo maximum.", true); return; }
+  if (driveDocsOn()) {
+    toast("Envoi en cours…");
+    try {
+      const s = await docsFetch("session", {name:f.name, size:f.size, type:f.type, docKey:k, crewId:cid});
+      let j = null, st = 0;
+      try { const r = await fetch(s.uploadUrl, {method:"PUT", headers:{"Content-Range":`bytes 0-${f.size - 1}/${f.size}`}, body:f}); st = r.status; j = r.ok ? await r.json().catch(() => ({})) : null; } catch (_) {}
+      await docsFetch("done", {uploadId:s.uploadId, ok:!!(j && j.id), driveId:j && j.id});
+      if (!j || !j.id) throw new Error("Google Drive a interrompu l'envoi" + (st ? " (" + st + ")" : ""));
+      toast("Document envoyé. Merci !");
+    } catch (e) { toast("Envoi refusé : " + e.message, true); }
+    loadUploads(); return;
+  }
   const safe = f.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w.-]+/g, "_").slice(-80), path = `${cid}/${k}/${Date.now()}_${safe}`;
   toast("Envoi en cours…");
   const up = await SB.storage.from("documents").upload(path, f, {contentType:f.type || "application/octet-stream"});
@@ -5262,22 +5291,29 @@ async function doUpload(input) {
 }
 async function openUp(id) {
   const u = UPLOADS.find(x => x.id === id); if (!u) return;
-  const {data, error} = await SB.storage.from("documents").createSignedUrl(u.path, 300);
-  if (error) { toast("Ouverture impossible : " + error.message, true); return; }
-  window.open(data.signedUrl, "_blank", "noopener");
+  if (upGone(u)) { toast("Fichier supprimé après refus : seul le motif reste.", true); return; }
+  const w = window.open("", "_blank");
+  try { const url = await upUrl(u, 300); if (w) w.location.href = url; else window.open(url, "_blank", "noopener"); }
+  catch (e) { if (w) w.close(); toast("Ouverture impossible : " + e.message, true); }
 }
 async function delUp(id) {
   const u = UPLOADS.find(x => x.id === id); if (!u) return;
   if (!(await confirmBox(`Retirer « ${u.name} » ?`, "Retirer"))) return;
-  await SB.storage.from("documents").remove([u.path]);
-  const {error} = await SB.from("uploads").delete().eq("id", id); if (error) toast("Suppression refusée : " + error.message, true);
+  if (isDriveUp(u)) { try { await docsFetch("delete", {id}); } catch (e) { toast("Suppression refusée : " + e.message, true); } }
+  else { if (!upGone(u)) await SB.storage.from("documents").remove([u.path]);
+    const {error} = await SB.from("uploads").delete().eq("id", id); if (error) toast("Suppression refusée : " + error.message, true); }
   loadUploads();
 }
 async function setUpStatus(id, status, cm, until) {
   if (roBlocked()) return;
   const u = UPLOADS.find(x => x.id === id); if (!u) return;
   const comment = cm != null ? cm : status === "refuse" ? (u.comment || "à renvoyer") : (u.comment || "");
-  const {error} = await SB.from("uploads").update({status, comment}).eq("id", id); if (error) { toast("Mise à jour refusée : " + error.message, true); return; }
+  if (isDriveUp(u)) { try { await docsFetch("review", {id, status, comment, until:until || ""}); } catch (e) { toast("Mise à jour refusée : " + e.message, true); return; } }
+  else {
+    const patch = {status, comment};
+    if (status === "refuse" && !upGone(u)) { await SB.storage.from("documents").remove([u.path]); patch.path = "deleted"; }
+    const {error} = await SB.from("uploads").update(patch).eq("id", id); if (error) { toast("Mise à jour refusée : " + error.message, true); return; }
+  }
   const c = S.crews[u.crew_id];
   if (c && status === "valide") await saveDoc("crews", u.crew_id, {...c, docs:{...(c.docs || {}), [u.doc_key]:{src:"fichier", up:id, at:new Date().toISOString(), by:myName(), ...(until ? {until} : {})}}});
   if (c && status !== "valide") { const v = (c.docs || {})[u.doc_key]; if (v && v.up === id) await saveDoc("crews", u.crew_id, {...c, docs:{...(c.docs || {}), [u.doc_key]:false}}); }
@@ -5286,10 +5322,10 @@ async function setUpStatus(id, status, cm, until) {
 function uploadsSection() {
   if (!SB) return "";
   const crews = S.crews, q = upQueue(), f = UI.upF || (q.length ? "verif" : "tout");
-  const list = f === "verif" ? q : UPLOADS.slice(0, 200);
+  const list = f === "verif" ? q : UPLOADS.filter(u => u.status !== "refuse" && crews[u.crew_id] && u.path !== "drive:pending").slice(0, 200);
   return `<section class="card"><div class="head-row"><h2 class="h2">Documents déposés par les équipages</h2>
       <span class="rstyle">${Object.entries({verif:`À vérifier (${q.length})`, tout:"Tous"}).map(([k, l]) => `<button class="rs ${f === k ? "on" : ""}" data-act="upF" data-v="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</span></div>
-    <p class="sub">${f === "verif" ? "Du plus ancien au plus récent. « Vérifier » ouvre l'aperçu : valide (la pièce compte dans le dossier) ou refuse avec un commentaire pour l'équipage, puis passe au suivant." : "Les 200 derniers dépôts, tous statuts confondus."}</p>
+    <p class="sub">${f === "verif" ? "Du plus ancien au plus récent. « Vérifier » ouvre l'aperçu : valide (la pièce compte dans le dossier) ou refuse avec un commentaire pour l'équipage, puis passe au suivant." : "Les 200 derniers dépôts. Les pièces refusées n'apparaissent plus : leur fichier est supprimé et l'équipage voit le motif jusqu'à ce qu'il renvoie une nouvelle version."}</p>
     ${PROFILE && PROFILE.role === "superadmin" && !VIEWAS && UPLOADS.length ? `<details class="cmhow" style="margin:0 0 10px"><summary>Après l'EAT : supprimer les fichiers déposés</summary><p class="note" style="margin:6px 0">Les certificats médicaux et licences sont des données personnelles : supprime les ${UPLOADS.length} fichiers une fois l'EAT terminée (conseillé : un mois après le retour${eatEnd() ? ", soit vers le " + esc(fmtDate(addDays(eatEnd(), 30))) : ""}). Les validations restent dans les dossiers.</p><button class="btn sm ghost danger-t" data-act="upPurge">Supprimer les ${UPLOADS.length} fichiers</button></details>` : ""}
     ${q.length && f === "verif" && canWrite() ? `<div style="margin:0 0 10px"><button class="btn primary sm" data-act="upReview" data-id="${q[0].id}">Vérifier les ${q.length} document${q.length > 1 ? "s" : ""}</button></div>` : ""}
     ${list.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Équipage</th><th>Pièce</th><th>Fichier</th><th>Déposé le</th><th>Statut</th><th></th></tr></thead><tbody>${list.map(u => { const age = daysBetween(u.created_at.slice(0, 10), todayISO()); return `<tr><td><b>${esc((crews[u.crew_id] || {}).name || u.crew_id)}</b></td><td>${esc(CREW_DOCS[u.doc_key] || u.doc_key)}</td><td><button class="lnk" data-act="openUp" data-id="${u.id}">${esc(u.name || "fichier")}</button><div class="note">${u.size ? Math.round(u.size / 1024) + " Ko" : ""}</div></td><td>${esc(new Date(u.created_at).toLocaleDateString("fr-FR"))}${u.status === "envoye" && age > 0 ? `<div class="note ${age > 7 ? "tdlate" : ""}">il y a ${age} j</div>` : ""}</td><td>${chip(UP_ST[u.status] || UP_ST.envoye)}${u.comment ? `<div class="note">« ${esc(u.comment)} »</div>` : ""}</td>
@@ -8682,7 +8718,9 @@ document.addEventListener("click", async e => {
   else if (act === "upReview") { reviewBox(id); }
   else if (act === "upPurge") { const n = UPLOADS.length; if (!(await confirmBox(`Supprimer définitivement les ${n} fichiers déposés par les équipages ? Ils ne pourront pas être récupérés. Les validations restent dans les dossiers.`, "Supprimer"))) return;
     if (!(await confirmBox("Dernière confirmation : tous les fichiers des équipages vont être effacés.", "Effacer"))) return;
-    let done = 0; for (let i = 0; i < UPLOADS.length; i += 100) { const part = UPLOADS.slice(i, i + 100); const r = await SB.storage.from("documents").remove(part.map(u => u.path)); if (r.error) { toast("Suppression interrompue : " + r.error.message, true); break; }
+    let done = 0; if (UPLOADS.some(isDriveUp)) { try { const j = await docsFetch("purge", {}); done += j.n || 0; } catch (e) { toast("Suppression Drive interrompue : " + e.message, true); return; } }
+    const LEG = UPLOADS.filter(u => !isDriveUp(u) && !String(u.path || "").startsWith("drive:")).concat(UPLOADS.filter(u => u.path === "drive:deleted" || u.path === "drive:pending"));
+    for (let i = 0; i < LEG.length; i += 100) { const part = LEG.slice(i, i + 100), paths = part.filter(u => !upGone(u) && !String(u.path).startsWith("drive:")).map(u => u.path); const r = paths.length ? await SB.storage.from("documents").remove(paths) : {error:null}; if (r.error) { toast("Suppression interrompue : " + r.error.message, true); break; }
       const d = await SB.from("uploads").delete().in("id", part.map(u => u.id)); if (d.error) { toast("Suppression interrompue : " + d.error.message, true); break; } done += part.length; }
     await loadUploads(); toast(`${done} fichier${done > 1 ? "s" : ""} supprimé${done > 1 ? "s" : ""}.`); }
   else if (act === "upF") { UI.upF = b.dataset.v; render(); }
