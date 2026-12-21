@@ -21,3 +21,12 @@
 - Doc utilisateur : https://claude.ai/artifact/52s88UrRL3773Aavajat44
 - Fiche complète = 100 % (prénom, nom, régime, allergies — « aucune » accepté) ; avion = 100 % des champs, équipements compris.
 - Onglet « Guide » équipage fusionné (patch de l'autre session) : ne plus le pousser depuis là-bas.
+
+## Lot du 21/12/2026 soir : dossier d'inscription en ligne (NON poussé, NON appliqué)
+- Source : PDF « EAT_2027_Dossier_inscription_equipage » V1 du 10/12/2026 (sections A à H). Décisions : tout en ligne ; pièces = section G (18) ; « + Ajouter une pièce » visible dans le tableau des pièces ; fiche dossier à l'écran + PDF.
+- Données : `crews.dossier` (A, F, H : h_e1..4, h_name, h_place, h_signedAt, h_byName, h_changedAt), `crews.dosM[mid]` (B sauf prénom/nom/régime/allergies qui restent dans `members`, + C préfixe `p_`), `crews.planeInfo` (D + E `occ_<eq>_p|model|occ|how`).
+- RPC : `eat_crew_dossier_get(p_crew)` (équipage = le sien, orga = tout), `eat_crew_dossier_set(target, mid, key, val)` (équipage seulement, liste blanche `eat_dossier_keys`). Migration hors dépôt : `/home/claude/fn/2026-12-21b_dossier_en_ligne.sql` (+ défauts `eat_doc_keys`/`eat_doc_label` = 18 pièces).
+- Pièces : portée `settings.docScope` (member|pilot|plane|crew, défauts DOC_SCOPE_DEF), validité `settings.docValid` (défaut DOC_VALID_DEF). « Chaque pilote » = rôle « pilote » dans `dosM`. Vue équipage : `docDefs` + rôles ; côté équipage `crewDocNames(v)`.
+- eat-docs : accepte les clés « pièce~membre » (à redéployer).
+- Front : onglet « Dossier » (schéma DOS_A…DOS_H), étapes « Remplir / Signer le dossier », fiche `dossierBox(cid)`, export `DOCS.dossier` (6 pages A4), relance et remplissage basés sur `dosState`.
+- Tests : `/home/claude/tests/run.py` (51) + `run2.py` (25), serveur local `python3 -m http.server 8767` à relancer dans la même commande.

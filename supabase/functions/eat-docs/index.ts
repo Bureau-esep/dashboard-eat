@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
       if (!EXT.test(name) && !/^(application\/pdf|image\/(jpeg|png|heic|heif|webp))$/.test(type)) return json({ error: "Format refusé : envoie un PDF ou une photo (JPG, PNG, HEIC)." }, 415);
       if (!size || size > MAX) return json({ error: "Fichier trop lourd : 10 Mo maximum." }, 413);
       const { data: keys } = await db.rpc("eat_doc_keys");
-      if (!Array.isArray(keys) || !keys.includes(key)) return json({ error: "Pièce inconnue" }, 400);
+      if (!Array.isArray(keys) || !keys.includes(key.split("~")[0])) return json({ error: "Pièce inconnue" }, 400);   // « clé~membre » : pièce demandée à chaque participant ou pilote
       const cn = await crewName(cid); if (!cn) return json({ error: "Équipage introuvable" }, 404);
       const parent = await folder([...ROOT, cn, PENDING]);
       const { data: lab } = await db.rpc("eat_doc_label", { k: key });
