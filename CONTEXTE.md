@@ -14,10 +14,10 @@
 - Export : feuille « Statut de remplissage » (comptes créés, fiche + avion, pièces, signatures) ; bouton « Relancer » → mail à **tous les membres** de l'équipage ; relance manuelle seulement (hebdo auto peut-être plus tard).
 - Alerte 24 h : un mail par personne à eigsaero@gmail.com, **équipages seulement**.
 
-## État au 21/12/2026 midi (rien de poussé, rien d'appliqué en base)
-- Fait en local (commit sur `main`, pas poussé) : `index.html` (cartes « Remplissage des dossiers », « Documents à signer », relance, case Valideur, signature équipage), `supabase/functions/eat-docs/index.ts` (routes sign-*, review réservée aux valideurs), `netlify.toml` (cache /supabase/* et CONTEXTE.md).
-- Migration SQL **hors dépôt** (contient la clé mail) : `/home/claude/fn/2026-12-21_signatures_valideurs_relances.sql` — à appliquer, puis déployer eat-docs, puis tests SQL en transaction annulée, puis « pousse ».
-- Liste des docs à signer : `docs` meta/`signdocs` (écrite par eat-docs seulement). Tests navigateur : `/home/claude/tests/run.py` (mock Supabase `mock.js`, 46 vérifs).
-- Au 1er passage du cron, 1 alerte partira (Charles Aubert, ZIGS, invité le 18/12, pas activé).
-- Fiche complète = 100 % (prénom, nom, régime, allergies — « aucune » accepté — pour chaque membre) ; avion complet = 100 % des champs, équipements compris. Même règle dans les étapes de l'espace équipage.
-- Onglet « Guide » de l'espace équipage (patch de l'autre session) fusionné ici le 21/12 ; il présente la signature (étape 3, FAQ) et la règle des 100 %. Tests : 51 vérifs (`/home/claude/tests/run.py`).
+## État au 21/12/2026 12 h 15 : EN LIGNE
+- Poussé (commit 6e070c4, Netlify publié 12:13), migration appliquée, eat-docs v4 déployée (identique à `supabase/functions/eat-docs/index.ts`), cron `eat-invitations-24h` (h17).
+- Vérifié après mise en ligne : 51 vérifs écran (mock, `/home/claude/tests/run.py`) + 15 vérifs SQL sur la vraie base (transaction annulée).
+- Liste des docs à signer : `docs` meta/`signdocs` (écrite par eat-docs seulement). Aucun document publié, aucun valideur coché pour l'instant.
+- Doc utilisateur : https://claude.ai/artifact/52s88UrRL3773Aavajat44
+- Fiche complète = 100 % (prénom, nom, régime, allergies — « aucune » accepté) ; avion = 100 % des champs, équipements compris.
+- Onglet « Guide » équipage fusionné (patch de l'autre session) : ne plus le pousser depuis là-bas.
