@@ -20,4 +20,4 @@
 - Liste des docs à signer : `docs` meta/`signdocs` (écrite par eat-docs seulement). Tests navigateur : `/home/claude/tests/run.py` (mock Supabase `mock.js`, 46 vérifs).
 - Au 1er passage du cron, 1 alerte partira (Charles Aubert, ZIGS, invité le 18/12, pas activé).
 - Fiche complète = 100 % (prénom, nom, régime, allergies — « aucune » accepté — pour chaque membre) ; avion complet = 100 % des champs, équipements compris. Même règle dans les étapes de l'espace équipage.
-- ⚠ L'onglet « Guide » de l'espace équipage (fait le 21/12 dans la conversation « EAT Dashboard 16/12/26 ») n'est PAS dans ce dépôt (commit local de l'autre session, non poussé). À récupérer (patch) puis y ajouter l'étape « Signer les documents » avant tout push, sinon un des deux lots écrase l'autre.
+- Onglet « Guide » de l'espace équipage (patch de l'autre session) fusionné ici le 21/12 ; il présente la signature (étape 3, FAQ) et la règle des 100 %. Tests : 51 vérifs (`/home/claude/tests/run.py`).

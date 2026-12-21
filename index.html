@@ -5852,13 +5852,14 @@ function vCrewGuide(v) {
     <div class="cgd-two"><div class="cgd-you"><b class="cgd-l">Ce que tu fais</b>${you}</div><div class="cgd-then"><b class="cgd-l">Ensuite</b>${then}</div></div>${extra}</div></li>`;
   const pcs = Object.values(Object.keys(v.docNames || {}).length ? v.docNames : CREW_DOCS).map(l => `<span class="cgd-pc">${gdIc("file", "")}${esc(l)}</span>`).join("");
   const until = c.end ? ` (le ${esc(fmtDate(c.end))})` : "";
+  const sg = signPub(), sgl = sg.length ? sg.map(d => `<b>${esc(d.label)}</b>`).join(", ") : "le manex, les CGV et le règlement sportif";
   const steps = [
     step("form", 1, "Pré-inscription", `<p style="margin:0">Tu remplis le formulaire d'inscription du site EIGS'AERO : équipage, école, participants avec leurs e-mails, avion.</p>`,
       `<p style="margin:0">Tu reçois un e-mail de confirmation. Ton équipage est créé dans le Dashboard en quelques minutes, puis l'organisation vérifie la fiche et confirme l'inscription.</p>`),
     step("mail", 2, "Ton accès à cet espace", `<p style="margin:0">Chaque participant reçoit un e-mail « ton espace équipage » avec un lien personnel : il choisit son mot de passe et arrive ici.</p>`,
       `<p style="margin:0">Lien expiré ? Utilise « Mot de passe oublié » sur la page de connexion, avec la même adresse. Un coéquipier peut aussi créer son compte et entrer le code d'équipage (onglet Équipage, carte « Inviter tes coéquipiers »).</p>`),
-    step("folder", 3, "Ton dossier", `<ul><li>Onglet <b>Équipage</b> : régime et allergies de chaque membre, puis la fiche de l'avion (une seule pour tout l'équipage).</li><li>Onglet <b>Documents</b> : dépose chaque pièce en PDF ou en photo (10 Mo maximum).</li>${(v.reads || []).length ? `<li>Lis les documents de l'organisation et coche « Je l'ai lu ».</li>` : ""}</ul>`,
-      `<p style="margin:0">Chaque pièce passe « en attente de vérification ». L'organisation la valide ou la refuse avec un motif : dans ce cas, dépose une nouvelle version. Une pièce qui expire avant la fin de l'EAT${until} ne compte pas.</p>`,
+    step("folder", 3, "Ton dossier", `<ul><li>Onglet <b>Équipage</b> : régime et allergies de chaque membre (écris « aucune » s'il n'y en a pas), puis la fiche de l'avion, une seule pour tout l'équipage. Remplis <b>tous</b> les champs : la fiche n'est complète qu'à 100 %.</li><li>Onglet <b>Documents</b> : dépose chaque pièce en PDF ou en photo (10 Mo maximum).</li><li>Onglet <b>Documents</b> : lis et signe ${sgl}${sg.length ? "" : ", dès que l'organisation les publie"}. <b>Chaque membre signe avec son propre compte</b> : case « J'ai lu et j'accepte », ton nom, puis ta signature au doigt ou à la souris.</li>${(v.reads || []).length ? `<li>Lis les documents de l'organisation et coche « Je l'ai lu ».</li>` : ""}</ul>`,
+      `<p style="margin:0">Chaque pièce passe « en attente de vérification ». L'organisation la valide ou la refuse avec un motif : dans ce cas, dépose une nouvelle version. Une pièce qui expire avant la fin de l'EAT${until} ne compte pas.</p><p style="margin:6px 0 0">Chaque document signé est rangé, avec ta signature, dans le dossier de ton équipage. Si l'organisation publie une nouvelle version, il faut la signer à nouveau. S'il manque quelque chose, l'organisation peut vous envoyer un e-mail récapitulatif.</p>`,
       `<div class="cgd-pcs">${pcs}</div><span style="display:flex;gap:6px;flex-wrap:wrap">${go("equipage", "Onglet Équipage")}${go("documents", "Onglet Documents")}</span>`),
     step("card", 4, "Paiement", `<p style="margin:0">Paie sur la boutique HelloAsso de l'ESEP avec le bouton « Payer sur HelloAsso » en haut de ta page. Indique bien le nom de ton équipage${c.name ? `, <b>${esc(c.name)}</b>` : ""}.${c.fee ? ` Montant de l'inscription : <b>${eur(c.fee)}</b>.` : ""}</p>`,
       `<p style="margin:0">Le montant payé et le reste à régler s'affichent ici dès que l'organisation a enregistré le paiement. Pour un autre moyen de paiement, écris à l'organisation dans l'onglet Questions.</p>`),
@@ -5873,7 +5874,7 @@ function vCrewGuide(v) {
       `<p style="margin:0">Tu peux toujours poser tes questions à l'organisation dans l'onglet Questions.</p>`)].join("");
   const T = [["equipage", "users", "Équipage", "Membres, régimes, allergies, avion, nuits et voitures, code pour inviter tes coéquipiers."],
     ...(prog ? [["programme", "cal", "Programme", "Calendrier de la semaine et détail de chaque jour."]] : []),
-    ["documents", "file", "Documents", "Pièces du dossier à déposer et documents à lire."],
+    ["documents", "file", "Documents", "Pièces du dossier à déposer, documents à lire et à signer."],
     ["medias", "camera", "Photos et vidéos", "Tes photos et vidéos pour l'organisation."],
     ["questions", "msg", "Questions", "Une question ? L'organisation te répond ici."],
     ["fiche", "edit", "Modifier ma fiche", "Ajouter un membre qui manque à ton équipage."]];
@@ -5882,6 +5883,9 @@ function vCrewGuide(v) {
     ["J'ai envoyé une pièce autrement (e-mail, papier).", "Écris-le à l'organisation dans l'onglet Questions : elle peut la marquer comme reçue."],
     ["Il manque un membre ou une adresse est fausse.", "Ajoute-le dans « Modifier ma fiche » : l'organisation complète la liste et lui envoie l'invitation. Il peut aussi créer son compte avec le code d'équipage."],
     ["Je veux changer le nom de l'équipage.", "Écris à l'organisation dans l'onglet Questions."],
+    ["Pourquoi chaque membre doit-il signer les documents ?", "Le manex, les CGV et le règlement sportif engagent chaque participant personnellement. Chacun se connecte avec son compte et signe dans l'onglet Documents ; l'équipage voit combien de membres ont déjà signé."],
+    ["Un document affiche « Nouvelle version à signer ».", "L'organisation a publié une version corrigée. Relis-la et signe-la de nouveau dans l'onglet Documents. Ta signature précédente reste archivée."],
+    ["Pourquoi ma fiche n'est-elle pas complète ?", "Tous les champs doivent être remplis : prénom, nom, régime et allergies de chaque membre (« aucune » s'il n'y en a pas), et toute la fiche de l'avion, équipements compris. La carte « Ta préparation » dit ce qui manque."],
     ...(v.faq || []).map(f => [f.q, f.a])];
   return `<section class="card"><div class="head-row"><h2 class="h2">Ton parcours, étape par étape</h2><span class="note">Du formulaire jusqu'à l'après-EAT</span></div>
     <p class="sub">Voici tout ce qui t'attend, et ce qui se passe de notre côté à chaque étape. La carte « Ta préparation », en haut de ta page, te montre ce qu'il te reste à faire.</p>
