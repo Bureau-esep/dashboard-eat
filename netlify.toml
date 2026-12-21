@@ -9,3 +9,15 @@
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-cache"
+
+# fichiers de travail du dépôt : jamais servis par le site
+[[redirects]]
+  from = "/supabase/*"
+  to = "/404"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/CONTEXTE.md"
+  to = "/404"
+  status = 404
+  force = true

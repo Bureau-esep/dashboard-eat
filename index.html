@@ -1266,6 +1266,12 @@ body.bd-on{overflow:hidden}
 .rvdlg{max-width:900px}
 .rvp{height:min(60vh,560px);border:1px solid var(--line);border-radius:8px;background:var(--sheet-2);display:grid;place-items:center;overflow:auto}
 .rvp iframe{width:100%;height:100%;border:0}.rvp img{max-width:100%;max-height:100%;object-fit:contain}
+.sgdlg{max-height:94vh;overflow:auto}.sgdlg .rvp{height:min(38vh,420px)}
+.sgpad{display:block;width:100%;height:160px;border:1.5px dashed var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;margin-top:4px}
+.sgdocs .sgd{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.sgdocs .sgd:last-child{border-bottom:0}.sgdl{flex:1 1 280px;min-width:0}.sgdl .in{width:100%;max-width:380px;font-weight:600}
+.sgb{display:flex;gap:6px;flex-wrap:wrap}.sgx>td{background:var(--sheet-2)}
+.tbl.fill td .meter{margin-top:4px;min-width:70px}
 .comhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .comlink{display:flex;gap:8px;align-items:flex-end;min-width:min(100%,380px)}.comlink .fld{flex:1}
 .cmgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.cmgrid>.card{margin:0}
@@ -3864,27 +3870,29 @@ function docBox(cid, k) {
   const crew = () => S.crews[cid] ? {...S.crews[cid], docs:{...(S.crews[cid].docs || {}), ...ov}} : null;
   const draw = () => {
     const c = crew(); if (!c) { m.innerHTML = ""; return; }
-    const v = (c.docs || {})[k], st = docState({id:cid, ...c}, k), ups = crewUps(cid, k).filter(u => u.status !== "refuse" && u.path !== "drive:pending"), w = (SB ? canWrite() : true) && !RO;
+    const v = (c.docs || {})[k], st = docState({id:cid, ...c}, k), ups = crewUps(cid, k).filter(u => u.status !== "refuse" && u.path !== "drive:pending"), w = (SB ? canWrite() : true) && !RO, wv = w && canValidate();
     m.innerHTML = `<div class="scrim"><div class="dlg wide" role="dialog" aria-modal="true" aria-label="${esc(LAB)}">
       <div class="head-row" style="margin:0 0 6px"><h2 class="h2" style="margin:0">${esc(LAB)}</h2>${chip(st)}</div>
       <p class="note" style="margin:0 0 12px">${esc(c.name || "Équipage")}${c.plane ? " · " + esc(c.plane) : ""} · ${esc(st.t)}</p>
       ${ups.length ? `<div class="dkl">${ups.map(u => `<div class="dkr"><span><button class="lnk" data-dk="open" data-id="${u.id}">${esc(u.name || "fichier")}</button><small>${esc(new Date(u.created_at).toLocaleDateString("fr-FR"))}${u.comment ? " · « " + esc(u.comment) + " »" : ""}</small></span>${chip(UP_ST[u.status] || UP_ST.envoye)}
-        ${w ? `<span class="dkb">${u.status !== "valide" ? `<button class="btn sm primary" data-dk="ok" data-id="${u.id}">Valider</button>` : ""}${u.status !== "refuse" ? `<button class="btn sm" data-dk="ko" data-id="${u.id}">Refuser</button>` : ""}</span>` : ""}</div>`).join("")}</div>`
+        ${wv ? `<span class="dkb">${u.status !== "valide" ? `<button class="btn sm primary" data-dk="ok" data-id="${u.id}">Valider</button>` : ""}${u.status !== "refuse" ? `<button class="btn sm" data-dk="ko" data-id="${u.id}">Refuser</button>` : ""}</span>` : ""}</div>`).join("")}</div>`
         : `<p class="note">${SB ? "Aucun fichier déposé pour cette pièce." : "Dans cette version, les fichiers ne sont pas déposés dans l'outil : valide la pièce hors outil."}</p>`}
-      ${w ? `${!v ? `<div class="dkh"><label class="fld" for="dk-note">Reçue hors outil (e-mail, papier…), ou sans objet : précise<input id="dk-note" class="box" placeholder="ex. reçue par e-mail le 18/11, vérifiée"></label><button class="btn" data-dk="hors">Valider hors outil</button><button class="btn ghost" data-dk="na">Sans objet</button></div>`
+      ${w && !wv ? `<p class="note" style="margin-top:10px">Seuls les valideurs des pièces peuvent valider, refuser ou marquer cette pièce.</p>` : ""}
+      ${wv ? `${!v ? `<div class="dkh"><label class="fld" for="dk-note">Reçue hors outil (e-mail, papier…), ou sans objet : précise<input id="dk-note" class="box" placeholder="ex. reçue par e-mail le 18/11, vérifiée"></label><button class="btn" data-dk="hors">Valider hors outil</button><button class="btn ghost" data-dk="na">Sans objet</button></div>`
         : `${hasValidity(k) && v.src !== "na" ? `<label class="fld" for="dk-until" style="margin-top:12px;max-width:260px">Valable jusqu'au<input id="dk-until" type="date" class="box" value="${esc(v.until || "")}"></label>${v.until && eatEnd() && v.until < eatEnd() ? `<div class="flag warn" style="margin-top:6px">${ICON.warn}<span>Expire avant la fin de l'EAT (${esc(fmtDate(eatEnd()))}) : demander une pièce à jour.</span></div>` : ""}` : ""}
           <div class="row" style="margin-top:12px"><button class="btn ghost danger-t" data-dk="undo">Retirer la validation</button></div>`}` : ""}
       ${w && SB ? `<label class="btn sm ghost" for="dk-up" style="margin-top:10px">Déposer un fichier pour l'équipage<input id="dk-up" type="file" accept="application/pdf,image/*" data-upload="${esc(k)}" data-crew="${esc(cid)}" hidden></label>` : ""}
       <div class="row" style="margin-top:14px"><button class="btn ghost" data-dk="0">Fermer</button></div></div></div>`;
   };
   m.onchange = async e => { if (e.target.dataset && e.target.dataset.upload) { doUpload(e.target); return; }
-    if (e.target.id === "dk-until") { const c = crew(), v = (c.docs || {})[k]; if (!v) return; ov[k] = {...v, until:e.target.value || ""}; await saveDoc("crews", cid, {...S.crews[cid], docs:{...(c.docs || {}), [k]:ov[k]}}); uiSnd("ok"); draw(); } };
+    if (e.target.id === "dk-until") { if (!canValidate()) return; const c = crew(), v = (c.docs || {})[k]; if (!v) return; ov[k] = {...v, until:e.target.value || ""}; await saveDoc("crews", cid, {...S.crews[cid], docs:{...(c.docs || {}), [k]:ov[k]}}); uiSnd("ok"); draw(); } };
   draw(); UI.docBoxRedraw = () => { if (m.querySelector('[aria-label="' + CSS.escape(LAB) + '"]')) draw(); };
   m.onclick = async e => {
     const b = e.target.closest("[data-dk]"); if (!b) { if (e.target.classList.contains("scrim")) { m.innerHTML = ""; UI.docBoxRedraw = null; } return; }
     const a = b.dataset.dk, c = crew();
     if (a === "0") { m.innerHTML = ""; UI.docBoxRedraw = null; return; }
     if (a === "open") { openUp(b.dataset.id); return; }
+    if (["ok", "ko", "na", "hors", "undo"].includes(a) && !canValidate()) { toast("Seuls les valideurs des pièces peuvent faire ça.", true); return; }
     if (a === "ok" || a === "ko") { const u = UPLOADS.find(x => x.id === b.dataset.id); await setUpStatus(b.dataset.id, a === "ok" ? "valide" : "refuse"); if (u) { if (a === "ok") ov[k] = {src:"fichier", up:u.id}; else if (c.docs[k] && c.docs[k].up === u.id) ov[k] = false; } draw(); return; }
     if (a === "na") { const note = (document.getElementById("dk-note").value || "").trim();
       ov[k] = {src:"na", note, at:new Date().toISOString(), by:myName()};
@@ -3924,7 +3932,7 @@ function reviewBox(id) {
       <div class="row" style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
         <button class="btn ghost" data-rv="0" style="margin-right:auto">Fermer</button>
         ${q.length > 1 ? `<button class="btn ghost" data-rv="skip">Passer</button>` : ""}
-        ${canWrite() ? `<button class="btn" data-rv="ko">Refuser</button><button class="btn primary" data-rv="ok">Valider${q.length > 1 ? " et suivant" : ""}</button>` : ""}</div></div></div>`;
+        ${canValidate() ? `<button class="btn" data-rv="ko">Refuser</button><button class="btn primary" data-rv="ok">Valider${q.length > 1 ? " et suivant" : ""}</button>` : `<span class="note">Seuls les valideurs des pièces peuvent valider ou refuser.</span>`}</div></div></div>`;
   };
   const load = async () => { const my = ++tok; url = null; draw(); const u = UPLOADS.find(x => x.id === cur); if (!u) return; let x = ""; try { x = await upUrl(u, 600); } catch (_) {} if (my !== tok) return; url = x; draw(); };
   const next = () => { const q = upQueue(); if (!q.length) { m.innerHTML = ""; toast("Tous les documents sont vérifiés."); return; } const i = q.findIndex(x => x.id === cur); cur = (q[i + 1] || q[0]).id; load(); };
@@ -3947,7 +3955,7 @@ function crewDocsSection() {
   return `<section class="card">
     <div class="head-row"><h2 class="h2">Dossiers des équipages</h2><span class="note">${full} / ${crews.length} complet${full > 1 ? "s" : ""}</span></div>
     ${docsEditor()}
-    <p class="sub">Une pièce n'est reçue que lorsqu'un organisateur l'a validée : soit le fichier déposé par l'équipage, soit « hors outil » (reçue par e-mail ou sur papier, avec une précision). Clique sur une case pour voir les fichiers, valider ou retirer une validation.</p>
+    <p class="sub">Une pièce n'est reçue que lorsqu'un valideur des pièces (case cochée dans « Comptes et droits ») l'a validée : soit le fichier déposé par l'équipage, soit « hors outil » (reçue par e-mail ou sur papier, avec une précision). Clique sur une case pour voir les fichiers, valider ou retirer une validation.</p>
     ${crews.length ? `<div class="scroll"><table class="tbl dossiers"><thead><tr><th>Équipage</th>${Object.entries(CREW_DOCS).map(([k, l]) => `<th class="c">${esc(l)}${per.has(k) ? `<small class="note"> · par personne</small>` : ""}</th>`).join("")}<th class="n">Complet</th></tr></thead>
     <tbody>${crews.map(c => { const n = crewDocsDone(c), nK = crewDocsN(c), list = crewDocList(c); return `<tr><td><b>${esc(c.name || "Équipage")}</b>${c.plane ? `<div class="note">${esc(c.plane)}</div>` : ""}</td>${Object.keys(CREW_DOCS).map(k => `<td class="c">${list.filter(d => d.base === k).map(d => { const st = docState(c, d.k); return `<button class="dkc ${st.k}${d.who ? " pp" : ""}" data-act="docCell" data-id="${c.id}" data-v="${esc(d.k)}" title="${esc((d.who ? d.who + " : " : "") + st.t)}" aria-label="${esc(d.l)} – ${esc(c.name || "")} : ${esc(st.l)}">${d.who ? `<small>${esc(d.who.split(" ")[0])}</small>` : ""}${esc(st.l)}</button>`; }).join("")}</td>`).join("")}<td class="n">${n === nK ? chip({l:"Complet", k:"good"}) : `<span class="mono">${n}/${nK}</span>`}</td></tr>`; }).join("")}</tbody></table></div>` : `<div class="empty"><b>Aucun équipage</b>Ajoute des équipages ci-dessus.</div>`}
   </section>`;
@@ -4073,7 +4081,7 @@ function vHistorique() {
 }
 /* ---------- mode consultation ---------- */
 let RO = LS("eat-ro", false);
-const RO_OK = new Set(["mvDay","uiSnd","tdV","tdPh","gdZ","invCopy","qaAsk","joinCrew","regCrew","regOrigin","dkEd","ccF","mtOpen","docCell","upReview","upF","viewAsOff","rpV","tdCm","dcF","tdF","logout","account","crTab","openUp","reloadPage","authView","guide","openBoard","flDayX","lgF","goDay","mvTab","planMode","carDay","carVoy","alF","person","docPreview","doc","exportPage","reportPdf","reportHtml","csv","docHtml","copyCsv","toggleCard","foldAll","toggleMode","toggleRo","tdF","rday","roomStyle","backup","xlsx","ics","toggleMembers","spEv","exportXlsx"]);
+const RO_OK = new Set(["mvDay","uiSnd","tdV","tdPh","gdZ","invCopy","qaAsk","joinCrew","regCrew","regOrigin","dkEd","ccF","mtOpen","docCell","upReview","upF","viewAsOff","rpV","tdCm","dcF","tdF","logout","account","crTab","openUp","reloadPage","authView","guide","openBoard","flDayX","lgF","goDay","mvTab","planMode","carDay","carVoy","alF","person","docPreview","doc","exportPage","reportPdf","reportHtml","csv","docHtml","copyCsv","toggleCard","foldAll","toggleMode","toggleRo","tdF","rday","roomStyle","backup","xlsx","ics","toggleMembers","spEv","exportXlsx","fillXlsx","sgOpen","sgSigned","sgCrew","sgSign"]);
 function applyRo() {
   document.documentElement.classList.toggle("ro", RO);
   const b = document.getElementById("robtn"); if (b) { b.setAttribute("aria-pressed", String(RO)); b.textContent = RO ? "Consultation" : "Édition"; b.title = RO ? "Mode consultation : rien ne peut être modifié. Clique pour repasser en édition." : "Passer en mode consultation (lecture seule)"; }
@@ -5188,8 +5196,8 @@ async function afterLogin(session) {
   DB = supaDB(SB);
   USER = {id:async () => ME, canEdit:() => canWrite(), isOwner:() => PROFILE.role === "superadmin", profiles:async ids => Object.fromEntries(ids.map(id => [id, {name:(PROFILES.find(p => p.id === id) || {}).name || (PROFILES.find(p => p.id === id) || {}).email || ""}]))};
   if (PROFILE.role === "lecteur" || PROFILE.role === "lecteur_simple") { RO = true; document.documentElement.classList.add("lecteur"); }
-  await loadProfiles().catch(() => {}); loadUploads(); loadHa(); loadPriv().catch(() => {}); startPresence();
-  SB.channel("staff-rt").on("postgres_changes", {event:"*", schema:"public", table:"uploads"}, () => loadUploads()).on("postgres_changes", {event:"*", schema:"public", table:"profiles"}, () => loadProfiles().then(render)).subscribe();
+  await loadProfiles().catch(() => {}); loadUploads(); loadSign().catch(() => {}); loadFillInfo().then(render).catch(() => {}); loadHa(); loadPriv().catch(() => {}); startPresence();
+  SB.channel("staff-rt").on("postgres_changes", {event:"*", schema:"public", table:"uploads"}, () => loadUploads()).on("postgres_changes", {event:"*", schema:"public", table:"eat_signatures"}, () => loadSign()).on("postgres_changes", {event:"*", schema:"public", table:"profiles"}, () => loadProfiles().then(render)).subscribe();
   startData();
 }
 async function loadProfiles() { const {data} = await SB.from("profiles").select("*").order("created_at"); PROFILES = data || []; }
@@ -5265,6 +5273,7 @@ function vDroits() {
   <section class="card">
     <div class="head-row"><h2 class="h2">Comptes et droits</h2>${pend ? `<span class="chip warn">${pend} compte${pend > 1 ? "s" : ""} à valider</span>` : ""}</div>
     <p class="sub">Chacun crée son compte depuis l'écran de connexion. Il arrive « En attente » : choisis ici son rôle, et pour un équipage, l'équipage auquel il est rattaché. Lie aussi chaque compte à sa fiche d'organisateur : ses tâches, ses rappels et « Mes tâches » s'afficheront automatiquement. Tu es le seul à pouvoir modifier les droits.</p>
+    <p class="note">« Valideur des pièces » : seuls les organisateurs cochés (et les super-administrateurs) peuvent valider ou refuser les pièces déposées par les équipages.</p>
     <ul class="roles">${Object.entries(ROLES_D).map(([k, d]) => `<li><b>${ROLES_L[k]}</b> : ${esc(d)}</li>`).join("")}</ul>
     <div class="tbar drbar"><input class="tsel tq" id="dr-q" data-drq="1" type="search" value="${esc(UI.drQ || "")}" placeholder="Chercher un nom ou une adresse…" aria-label="Chercher un compte">
       <select class="tsel" id="dr-role" data-drrole="1" aria-label="Filtrer par rôle"><option value="">Tous les rôles</option>${Object.entries(ROLES_L).map(([k, l]) => `<option value="${k}" ${UI.drRole === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -5273,7 +5282,7 @@ function vDroits() {
     <div class="scroll"><table class="tbl"><thead><tr><th>Compte</th><th>Personne du Dashboard</th><th>Rôle</th><th>Équipage ou onglets ouverts</th><th>Créé le</th></tr></thead><tbody>
     ${DRL.map(p => `<tr class="${p.role === "attente" ? "pend" : ""}"><td><b>${esc(p.name || "—")}</b><div class="note">${esc(p.email || "")}</div></td>
       <td>${linkCell(p)}</td>
-      <td>${p.id === ME ? `<b>${ROLES_L[p.role]}</b><div class="note">toi</div>` : p.role === "superadmin" ? `<b>${ROLES_L.superadmin}</b><div class="note">modifiable depuis Supabase</div>` : `<select class="in" id="rl-${p.id}" data-role="${p.id}" aria-label="Rôle de ${esc(p.name || p.email || "")}">${Object.entries(ROLES_L).filter(([k]) => k !== "superadmin").map(([k, l]) => `<option value="${k}" ${p.role === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}</td>
+      <td>${p.id === ME ? `<b>${ROLES_L[p.role]}</b><div class="note">toi</div>` : p.role === "superadmin" ? `<b>${ROLES_L.superadmin}</b><div class="note">modifiable depuis Supabase</div>` : `<select class="in" id="rl-${p.id}" data-role="${p.id}" aria-label="Rôle de ${esc(p.name || p.email || "")}">${Object.entries(ROLES_L).filter(([k]) => k !== "superadmin").map(([k, l]) => `<option value="${k}" ${p.role === k ? "selected" : ""}>${l}</option>`).join("")}</select>`}${p.role === "admin" ? `<label class="tog" for="vl-${p.id}" style="margin-top:6px" title="Peut valider ou refuser les pièces déposées par les équipages"><input type="checkbox" id="vl-${p.id}" data-valid="${p.id}" ${p.validator ? "checked" : ""}> Valideur des pièces</label>` : p.role === "superadmin" ? `<div class="note">valide les pièces</div>` : ""}</td>
       <td>${p.role === "equipage" ? `<select class="in" id="rc-${p.id}" data-rolecrew="${p.id}" aria-label="Équipage de ${esc(p.name || "")}"><option value="">Choisir…</option>${crews.map(c => `<option value="${c.id}" ${p.crew_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : p.role === "lecteur_simple" ? viewsPicker(p) : p.role === "lecteur" ? `<span class="note">tous les onglets, en lecture</span>` : `<span class="note">—</span>`}</td>
       <td>${p.created_at ? esc(new Date(p.created_at).toLocaleDateString("fr-FR")) : ""}${p.id !== ME && p.role !== "superadmin" ? `<div><button class="lnk danger-t" data-act="delUser" data-id="${p.id}">Supprimer le compte</button></div>` : ""}</td></tr>`).join("")}</tbody></table></div>
   </section>
@@ -5383,9 +5392,10 @@ async function loadCrewSpace() {
   CREWVIEW = data ? data.data : {pending:true};
   const pt = await SB.from("docs").select("data").eq("col", "portal").eq("id", ME).maybeSingle();
   MYPORTAL = pt.data ? pt.data.data : null;
-  await loadUploads();
+  await loadUploads(); loadSign().catch(() => {});
   SB.channel("crew-rt").on("postgres_changes", {event:"*", schema:"public", table:"crew_views", filter:`crew_id=eq.${cid}`}, p => { if (p.new && p.new.data) { CREWVIEW = p.new.data; render(); } })
     .on("postgres_changes", {event:"*", schema:"public", table:"uploads", filter:`crew_id=eq.${cid}`}, () => loadUploads())
+    .on("postgres_changes", {event:"*", schema:"public", table:"eat_signatures", filter:`crew_id=eq.${cid}`}, () => loadSign())
     .on("postgres_changes", {event:"*", schema:"public", table:"docs", filter:`id=eq.${ME}`}, p => { if (p.new && p.new.col === "portal" && p.new.data) { MYPORTAL = p.new.data; render(); } })
     .on("postgres_changes", {event:"*", schema:"public", table:"media", filter:`crew_id=eq.${cid}`}, () => loadMedia()).subscribe();
   loadMedia();
@@ -5424,7 +5434,7 @@ function vCrewHome() {
     ${d.items.length ? `<ul class="prog">${d.items.map(x => `<li><span class="mono">${esc(tmin(x.dep) != null ? hm(x.dep, x.arr) : "journée")}</span><span><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</span></li>`).join("")}</ul>` : `<p class="note">Programme à venir.</p>`}
     ${d.af.map(a => `<div class="flag info">${ICON.info}<span><b>${esc([a.oaci, a.name].filter(Boolean).join(" · "))}</b> ${esc([a.freq && "fréq. " + a.freq, a.rwy, a.fuel, a.hours].filter(Boolean).join(" · "))}${a.note ? " · " + esc(a.note) : ""}</span></div>`).join("")}</section>`).join("");
   }
-  if (tab === "documents") body = crewReads(v) + crewDocsUpload(v);
+  if (tab === "documents") body = crewReads(v) + crewSignCard() + crewDocsUpload(v);
   if (tab === "questions") body = crewQA(v);
   if (tab === "medias") body = `<section class="card"><h2>Photos et vidéos</h2><p class="sub">Partage tes photos et vidéos de la préparation et du Tour : elles serviront aux capsules du jour, aux réseaux et à l'aftermovie. Tu ne vois pas les fichiers des autres équipages.</p>
     <div class="flag info">${ICON.info}<span>${esc(MEDIA_RULES)}</span></div>
@@ -5509,6 +5519,7 @@ async function delUp(id) {
 }
 async function setUpStatus(id, status, cm, until) {
   if (roBlocked()) return;
+  if (!canValidate()) { toast("Seuls les valideurs des pièces peuvent valider ou refuser une pièce.", true); return; }
   const u = UPLOADS.find(x => x.id === id); if (!u) return;
   const comment = cm != null ? cm : status === "refuse" ? (u.comment || "à renvoyer") : (u.comment || "");
   if (isDriveUp(u)) { try { await docsFetch("review", {id, status, comment, until:until || ""}); } catch (e) { toast("Mise à jour refusée : " + e.message, true); return; } }
@@ -5780,6 +5791,7 @@ function crewSteps(v) {
       (((v.members || []).length ? v.members.map(m => ({name:String(m.name || "").trim(), diet:m.diet || ""})) : (pt.members || []).map(m => ({name:memName(m), diet:m.diet || ""})))),
     ((miss) => ({k:"equipage", t:"Décrire ton avion", d:!miss.length ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · fiche complète" : (pi.type || pi.immat ? [pi.type, pi.immat].filter(Boolean).join(" ") + " · " : "") + "il manque : " + miss.map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase()).join(", "), ok:!miss.length}))(PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim())),
     {k:"documents", t:"Envoyer les pièces du dossier", d:`${okDoc} / ${nDoc} validée${okDoc > 1 ? "s" : ""}`, ok:nDoc > 0 && okDoc >= nDoc},
+    ...(signPub().length ? [((p) => { const n = p.filter(d => (SIGN.mine || []).some(s => s.doc_key === d.key && +s.version === d.v)).length; return {k:"documents", t:"Signer les documents", d:`${n} / ${p.length} signé${n > 1 ? "s" : ""} avec ton compte`, ok:n >= p.length}; })(signPub())] : []),
     ...(reads.length ? [{k:"documents", t:"Lire les documents de l'organisation", d:`${acked} / ${reads.length} lu${acked > 1 ? "s" : ""}`, ok:acked >= reads.length}] : []),
     {k:"pay", t:"Régler l'inscription", d:c.fee ? (c.paid >= c.fee - .005 ? "réglée" : `reste ${eur(c.fee - c.paid)}`) : "montant à venir", ok:!!c.fee && c.paid >= c.fee - .005},
   ];
@@ -6458,6 +6470,224 @@ function membersPanel(c) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="add" data-act="addMember" data-id="${c.id}">+ Ajouter un membre</button>${SB && canWrite() && ms.some(m => /@/.test(m.email || "")) ? (n => `<button class="btn sm ${n ? "primary" : "ghost"}" data-act="crewInvite" data-id="${c.id}" title="Chaque participant reçoit par e-mail un lien pour choisir son mot de passe et accéder à l'espace de l'équipage">${n ? `Inviter les participants (${n})` : "Renvoyer les invitations"}</button>`)(ms.filter(m => /@/.test(m.email || "") && !m.invitedAt).length) : ""}</span>${ms.length ? `<span class="note">Le nombre de personnes de l'équipage suit cette liste (${ms.length}).</span>` : ""}</div>
   </div>`;
 }
+/* ---------- signatures (manex, CGV, règlement sportif) et remplissage des dossiers ---------- */
+const SIGN_DEF = {manex:"Manuel d'exploitation (manex)", cgv:"Conditions générales de vente", reglement:"Règlement sportif"};
+const SIGN = {docs:[], mine:[], all:[], ok:false};
+const ACCST = {};     // adresse -> {on, at} : compte activé (la personne s'est déjà connectée)
+const CREWREM = {};   // équipage -> dernière relance {at, n}
+/* organisation : liste lue dans docs meta/signdocs (écrite seulement par la fonction eat-docs) ; équipage : via eat-docs/sign-list */
+const signDocsAll = () => CREWMODE && !isStaffReal() ? (SIGN.docs || []) : Object.keys(SIGN_DEF).map(k => { const d = (S.meta.signdocs || {})[k] || {}; return {key:k, label:d.label || SIGN_DEF[k], v:+d.v || 0, name:d.name || "", at:d.at || "", by:d.by || "", sha:d.sha || ""}; });
+const isStaffReal = () => !!(PROFILE && ["superadmin", "admin", "lecteur"].includes(PROFILE.role));
+const signPub = () => signDocsAll().filter(d => d.v > 0);
+const canValidate = () => !SB ? !RO : !!PROFILE && !VIEWAS && !RO && (PROFILE.role === "superadmin" || (PROFILE.role === "admin" && PROFILE.validator === true));
+async function loadSign() {
+  if (!SB || !PROFILE) return;
+  if (PROFILE.role === "equipage") { try { const j = await docsFetch("sign-list"); SIGN.docs = j.docs || []; SIGN.mine = j.mine || []; SIGN.ok = true; } catch (_) { SIGN.ok = false; } }
+  if (PROFILE.role === "equipage" || isStaffReal()) {
+    let q = SB.from("eat_signatures").select("id,crew_id,member_id,email,doc_key,version,signed_name,signed_at,merged");
+    if (PROFILE.role === "equipage") q = q.eq("crew_id", PROFILE.crew_id || "-");
+    const {data} = await q; SIGN.all = data || [];
+  }
+  render();
+}
+async function loadFillInfo() {
+  if (!SB || !isStaffReal()) return;
+  const [a, b] = await Promise.all([SB.rpc("eat_account_status"), SB.rpc("eat_crew_reminders")]);
+  if (a.data) { for (const k in ACCST) delete ACCST[k]; for (const r of a.data) ACCST[r.email] = {on:!!r.signed_in, at:r.last_at}; }
+  if (b.data) for (const r of b.data) CREWREM[r.crew_id] = {at:r.at, n:r.n};
+}
+const mailOf = m => String((m && m.email) || "").trim().toLowerCase();
+const signedBy = (cid, m, d) => SIGN.all.find(s => s.crew_id === cid && s.doc_key === d.key && +s.version === d.v && ((m.id && s.member_id === m.id) || (mailOf(m) && String(s.email || "").toLowerCase() === mailOf(m))));
+function crewFill(c) {
+  const ms = (c.members || []).map((m, i) => ({...m, _n:i + 1}));   // toutes les places, même pas encore nommées
+  const noMail = ms.filter(m => !/@/.test(mailOf(m))), acc = ms.filter(m => /@/.test(mailOf(m)) && (ACCST[mailOf(m)] || {}).on), accMiss = ms.filter(m => !acc.includes(m));
+  const ficheMiss = [];
+  if (ms.length < 2) ficheMiss.push("au moins 2 membres");
+  for (const m of ms) { if (!memName(m)) ficheMiss.push(`nom du membre ${m._n}${mailOf(m) ? " (" + mailOf(m) + ")" : ""}`); else if (!m.diet) ficheMiss.push(`régime de ${memName(m)}`); }
+  const pi = c.planeInfo || {}, planeMiss = PLANE_F.filter(f => f[0] !== "equip" && !String(pi[f[0]] || "").trim()).map(f => f[1].replace(/ \(.*\)$/, "").toLowerCase());
+  const list = crewDocList(c), docMiss = list.filter(d => !docOk(c, d.k)), verif = crewUps(c.id).filter(u => u.status === "envoye" && u.path !== "drive:pending").length;
+  const pub = signPub(), sgMiss = []; let sgDone = 0;
+  for (const d of pub) for (const m of ms) { if (signedBy(c.id, m, d)) sgDone++; else sgMiss.push({d, m}); }
+  const sgN = pub.length * ms.length;
+  const parts = [ms.length ? acc.length / ms.length : 0, ficheMiss.length ? 0 : 1, planeMiss.length ? 0 : 1, list.length ? (list.length - docMiss.length) / list.length : 1, sgN ? sgDone / sgN : 1];
+  const pct = Math.floor(100 * parts.reduce((s, x) => s + x, 0) / parts.length + 1e-9);
+  return {ms, acc, accMiss, noMail, ficheMiss, planeMiss, list, docMiss, verif, pub, sgDone, sgN, sgMiss, pct, complete:pct >= 100};
+}
+const whoM = m => memName(m) || mailOf(m) || `membre ${m._n || ""} sans nom`.replace("  ", " ");
+const sgMissText = f => { const by = {}; for (const x of f.sgMiss) (by[`${x.d.label} (version ${x.d.v})`] ||= []).push(whoM(x.m)); return Object.entries(by).map(([d, w]) => `${d} : ${w.join(", ")}`).join(" ; "); };
+function fillMailBody(c, f) {
+  const L = [];
+  if (f.accMiss.length) L.push(`• Comptes à activer (lien reçu par e-mail, ou « Mot de passe oublié ») : ${f.accMiss.filter(m => !f.noMail.includes(m)).map(whoM).join(", ") || "—"}${f.noMail.length ? `. Adresse e-mail manquante pour ${f.noMail.map(whoM).join(", ")} : envoie-la à l'organisation` : ""}.`);
+  if (f.ficheMiss.length) L.push(`• Fiche de l'équipage (onglet « Équipage ») : ${f.ficheMiss.join(", ")}.`);
+  if (f.planeMiss.length) L.push(`• Avion (onglet « Équipage ») : ${f.planeMiss.join(", ")}.`);
+  if (f.docMiss.length) L.push(`• Pièces à déposer ou à renouveler (onglet « Documents ») : ${f.docMiss.map(d => d.l).join(", ")}.`);
+  if (f.sgMiss.length) L.push(`• Documents à signer, chacun avec son compte (onglet « Documents ») : ${sgMissText(f)}.`);
+  return `Le dossier de l'équipage « ${c.name || ""} » pour l'EAT n'est pas encore complet (${f.pct} %). Il manque encore :\n\n${L.join("\n")}\n\nMerci de compléter ces éléments dès que possible depuis ton espace équipage.`;
+}
+function remindBox(c, tos, body) {
+  return new Promise(res => {
+    const m = $("#modal"), prevClick = m.onclick, prevKey = m.onkeydown, prevChange = m.onchange;
+    m.onkeydown = null; m.onchange = null;
+    m.innerHTML = `<div class="scrim"><div class="dlg sv-dlg" role="dialog" aria-modal="true" aria-label="Relancer l'équipage"><h2 class="h2" style="margin:0 0 6px">Relancer « ${esc(c.name || "")} »</h2>
+      <p class="note" style="margin:0 0 8px">À : <b>${esc(tos.join(", "))}</b> (${tos.length} membre${tos.length > 1 ? "s" : ""}, chacun reçoit son propre e-mail)<br>Objet : <b>EAT 2027 : ton dossier « ${esc(c.name || "")} » à compléter</b></p>
+      <label class="fld" for="rm-body">Message (modifiable ; « Bonjour Prénom » et le lien de l'espace équipage sont ajoutés automatiquement)<textarea id="rm-body" class="box" rows="12" style="width:100%;font:inherit">${esc(body)}</textarea></label>
+      <div class="row"><button class="btn ghost" data-m="0">Annuler</button><button class="btn primary" data-m="1">Envoyer à ${tos.length} membre${tos.length > 1 ? "s" : ""}</button></div></div></div>`;
+    const done = v => { m.innerHTML = ""; document.removeEventListener("keydown", key); m.onclick = prevClick; m.onkeydown = prevKey; m.onchange = prevChange; res(v); };
+    const key = e => { if (e.key === "Escape") done(false); };
+    document.addEventListener("keydown", key);
+    m.onclick = e => { const b = e.target.closest("[data-m]"); if (b) done(b.dataset.m === "1" ? (document.getElementById("rm-body").value || "").trim() : false); else if (e.target.classList.contains("scrim")) done(false); };
+    m.querySelector("#rm-body").focus();
+  });
+}
+async function crewRemind(cid) {
+  if (roBlocked()) return;
+  const c = S.crews[cid]; if (!c) return;
+  const f = crewFill({id:cid, ...c}), tos = [...new Set((c.members || []).map(mailOf).filter(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
+  if (!tos.length) { toast("Aucune adresse e-mail dans cet équipage.", true); return; }
+  const body = await remindBox(c, tos, fillMailBody(c, f)); if (!body) return;
+  if (body.length < 10) { toast("Message trop court.", true); return; }
+  const {data, error} = await SB.rpc("eat_crew_remind", {p_crew:cid, p_body:body});
+  if (error) { toast("Relance refusée : " + error.message, true); return; }
+  CREWREM[cid] = {at:new Date().toISOString(), n:((CREWREM[cid] || {}).n || 0) + 1}; uiSnd("ok");
+  toast(`Relance envoyée à ${data} membre${data > 1 ? "s" : ""}.`); render();
+}
+const remTxt = cid => { const r = CREWREM[cid]; return r ? `${new Date(r.at).toLocaleDateString("fr-FR", {day:"numeric", month:"short"})}${r.n > 1 ? ` · ${r.n} relances` : ""}` : ""; };
+function fillSection() {
+  if (!SB || !isStaff()) return "";
+  const crews = sorted(S.crews).filter(c => c.status !== "desiste"), rows = crews.map(c => ({c, f:crewFill(c)})), full = rows.filter(r => r.f.complete).length;
+  const cell = (k, txt, t) => `<td class="c"><span class="chip ${k}" title="${esc(t || "")}">${esc(txt)}</span></td>`;
+  const kk = (all, some) => all ? "good" : some ? "warn" : "crit";
+  return `<section class="card" id="fill-card"><div class="head-row"><h2 class="h2">Remplissage des dossiers</h2><span class="note">${full} / ${crews.length} complet${full > 1 ? "s" : ""}</span><button class="btn sm ghost" data-act="fillXlsx">Exporter (Excel)</button></div>
+    <p class="sub">Comptes activés (la personne a choisi son mot de passe), fiche (noms et régimes), avion, pièces validées et documents signés dans leur dernière version. Survole une case pour voir ce qui manque. « Relancer » prépare un e-mail récapitulatif, que tu peux modifier, envoyé à tous les membres de l'équipage.</p>
+    ${crews.length ? `<div class="scroll"><table class="tbl fill"><thead><tr><th>Équipage</th><th class="c">Comptes</th><th class="c">Fiche</th><th class="c">Avion</th><th class="c">Pièces</th><th class="c">Signatures</th><th class="n">Complet</th><th>Dernière relance</th><th></th></tr></thead><tbody>
+    ${rows.map(({c, f}) => `<tr><td><b>${esc(c.name || "Équipage")}</b><div class="note">${f.ms.length} membre${f.ms.length > 1 ? "s" : ""}</div></td>
+      ${cell(kk(f.ms.length && !f.accMiss.length, f.acc.length), `${f.acc.length} / ${f.ms.length}`, f.accMiss.length ? "Pas encore activés : " + f.accMiss.map(whoM).join(", ") : "Tous les comptes sont activés")}
+      ${cell(f.ficheMiss.length ? "crit" : "good", f.ficheMiss.length ? "incomplète" : "complète", f.ficheMiss.length ? "Il manque : " + f.ficheMiss.join(", ") : "")}
+      ${cell(f.planeMiss.length ? "crit" : "good", f.planeMiss.length ? "incomplet" : "complet", f.planeMiss.length ? "Il manque : " + f.planeMiss.join(", ") : "")}
+      ${cell(!f.docMiss.length ? "good" : f.verif ? "warn" : "crit", `${f.list.length - f.docMiss.length} / ${f.list.length}${f.verif ? ` · ${f.verif} à vérifier` : ""}`, f.docMiss.length ? "Manquantes : " + f.docMiss.map(d => d.l).join(", ") : "Toutes validées")}
+      ${f.pub.length ? cell(kk(f.sgN && f.sgDone === f.sgN, f.sgDone), `${f.sgDone} / ${f.sgN}`, f.sgMiss.length ? "À signer : " + sgMissText(f) : "Tout est signé") : `<td class="c"><span class="note">rien à signer</span></td>`}
+      <td class="n"><b>${f.pct} %</b>${meter(f.pct, 100, f.complete ? "good" : "warn")}</td>
+      <td>${CREWREM[c.id] ? esc(remTxt(c.id)) : `<span class="note">—</span>`}</td>
+      <td>${canWrite() && !RO ? `<button class="btn sm" data-act="crewRemind" data-id="${c.id}" ${f.complete ? `disabled title="Dossier complet"` : ""}>Relancer</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty"><b>Aucun équipage</b></div>`}
+  </section>`;
+}
+function fillSheet() {
+  const fs = [["Équipage","Statut","Membres","Comptes activés","Comptes à activer","Fiche (noms, régimes)","Avion","Pièces validées","Pièces manquantes","Pièces à vérifier","Signatures","Signatures manquantes","Complet (%)","Dernière relance"]];
+  const crews = sorted(S.crews).filter(c => c.status !== "desiste");
+  for (const k of crews) { const f = crewFill(k);
+    fs.push([k.name || "", (CREW_ST[k.status] || CREW_ST.inscrit).l, f.ms.length, `${f.acc.length} / ${f.ms.length}`, f.accMiss.map(whoM).join(", "), f.ficheMiss.length ? "il manque : " + f.ficheMiss.join(", ") : "complète", f.planeMiss.length ? "il manque : " + f.planeMiss.join(", ") : "complet",
+      `${f.list.length - f.docMiss.length} / ${f.list.length}`, f.docMiss.map(d => d.l).join(", "), f.verif, f.pub.length ? `${f.sgDone} / ${f.sgN}` : "rien à signer", sgMissText(f), f.pct, remTxt(k.id)]); }
+  const pub = signPub();
+  fs.push([], ["Détail par membre"], ["Équipage","Membre","E-mail","Compte","Régime", ...pub.map(d => `${d.label} (v${d.v})`)]);
+  for (const k of crews) for (const m of crewFill(k).ms) { const a = ACCST[mailOf(m)];
+    fs.push([k.name || "", memName(m), mailOf(m), !mailOf(m) ? "pas d'e-mail" : a && a.on ? "activé" : m.invitedAt ? "invité, pas activé" : "pas invité", DIETS[m.diet] || "", ...pub.map(d => { const s = signedBy(k.id, m, d); return s ? "signé le " + new Date(s.signed_at).toLocaleDateString("fr-FR") : "à signer"; })]); }
+  return {rows:fs, cols:[26,12,9,12,34,34,30,12,40,10,12,50,10,18]};
+}
+/* --- organisation : documents à signer --- */
+function signSection() {
+  if (!SB || !isStaff()) return "";
+  const docs = signDocsAll(), pub = docs.filter(d => d.v > 0), w = canWrite() && !RO, crews = sorted(S.crews).filter(c => c.status !== "desiste");
+  return `<section class="card" id="sign-card"><div class="head-row"><h2 class="h2">Documents à signer</h2><span class="note">chaque membre signe avec son compte</span></div>
+    <p class="sub">Publie ici le manex, les CGV et le règlement sportif en PDF. Chaque membre d'équipage les lit, coche « J'ai lu et j'accepte », écrit son nom et signe à l'écran. Le PDF signé (page de signature ajoutée à la fin) est rangé dans le Drive eigsaero : « EAT 2027 / Équipages / &lt;équipage&gt; / Signatures ». Publier une nouvelle version demande à chacun de signer à nouveau ; les anciennes signatures restent archivées.</p>
+    ${!driveDocsOn() ? `<div class="flag warn" style="margin-bottom:10px">${ICON.warn}<span>Le Google Drive n'est pas relié : la signature ne marchera qu'une fois le Drive relié (Réglages).</span></div>` : ""}
+    <div class="sgdocs">${docs.map(d => `<div class="sgd"><div class="sgdl"><input class="in" id="sgl-${d.key}" data-sglabel="${d.key}" value="${esc(d.label)}" aria-label="Nom du document" ${w ? "" : "disabled"}>
+        <div class="note">${d.v ? `Version ${d.v} · publiée le ${esc(fmtDate(String(d.at).slice(0, 10)))}${d.by ? " par " + esc(d.by) : ""} · ${esc(d.name)}` : "Pas encore publié"}</div></div>
+      <span class="sgb">${d.v ? `<button class="btn sm ghost" data-act="sgOpen" data-id="${d.key}">Ouvrir</button>` : ""}${w ? `<label class="btn sm ${d.v ? "" : "primary"}" for="sgu-${d.key}">${d.v ? "Publier une nouvelle version" : "Publier le PDF"}<input id="sgu-${d.key}" type="file" accept="application/pdf,.pdf" data-signup="${d.key}" hidden></label>` : ""}</span></div>`).join("")}</div>
+    ${pub.length && crews.length ? `<div class="scroll" style="margin-top:12px"><table class="tbl"><thead><tr><th>Équipage</th>${pub.map(d => `<th class="c">${esc(d.label)} <small class="note">v${d.v}</small></th>`).join("")}<th></th></tr></thead><tbody>
+      ${crews.map(c => { const ms = crewFill(c).ms, open = UI.sgOpenCrew === c.id;
+        return `<tr><td><b>${esc(c.name || "Équipage")}</b></td>${pub.map(d => { const n = ms.filter(m => signedBy(c.id, m, d)).length; return `<td class="c"><span class="chip ${ms.length && n === ms.length ? "good" : n ? "warn" : "crit"}">${n} / ${ms.length}</span></td>`; }).join("")}
+          <td><button class="lnk" data-act="sgCrew" data-id="${c.id}" aria-expanded="${open}">${open ? "Replier" : "Détail"}</button></td></tr>
+          ${open ? `<tr class="sgx"><td colspan="${pub.length + 2}"><table class="tbl"><tbody>${ms.map(m => `<tr><td>${esc(whoM(m))}<div class="note">${esc(mailOf(m) || "pas d'e-mail")}</div></td>${pub.map(d => { const s = signedBy(c.id, m, d); return `<td class="c">${s ? `<button class="lnk" data-act="sgSigned" data-id="${s.id}" title="${esc("Signé par « " + s.signed_name + " »")}">signé le ${esc(new Date(s.signed_at).toLocaleDateString("fr-FR"))}</button>` : `<span class="note">à signer</span>`}</td>`; }).join("")}</tr>`).join("") || `<tr><td class="note">Aucun membre</td></tr>`}</tbody></table></td></tr>` : ""}`; }).join("")}</tbody></table></div>` : ""}
+  </section>`;
+}
+async function refreshSignMeta() {   // sans attendre le temps réel : la fonction eat-docs vient d'écrire la liste
+  const {data} = await SB.from("docs").select("data").eq("col", "meta").eq("id", "signdocs").maybeSingle();
+  if (data && data.data) { S.meta.signdocs = data.data; render(); }
+}
+async function signUpload(input) {
+  const f = input.files && input.files[0], key = input.dataset.signup; input.value = "";
+  if (!f || roBlocked()) return;
+  if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { toast("Envoie un PDF.", true); return; }
+  if (f.size > 40 * 1024 * 1024) { toast("PDF trop lourd : 40 Mo maximum.", true); return; }
+  const d = signDocsAll().find(x => x.key === key); if (!d) return;
+  if (d.v) { const n = SIGN.all.filter(s => s.doc_key === key && +s.version === d.v).length;
+    if (!(await confirmBox(`Publier une nouvelle version de « ${d.label} » ? ${n ? `Les ${n} signature${n > 1 ? "s" : ""} de la version ${d.v} restent archivées, mais ` : ""}chaque membre devra signer la version ${d.v + 1}.`, "Publier"))) return; }
+  toast("Envoi du PDF…");
+  try {
+    const s = await docsFetch("sign-session", {key, name:f.name, size:f.size, type:f.type});
+    let j = null, st = 0;
+    try { const r = await fetch(s.uploadUrl, {method:"PUT", headers:{"Content-Range":`bytes 0-${f.size - 1}/${f.size}`}, body:f}); st = r.status; j = r.ok ? await r.json().catch(() => ({})) : null; } catch (_) {}
+    if (!j || !j.id) throw new Error("Google Drive a interrompu l'envoi" + (st ? " (" + st + ")" : ""));
+    const p = await docsFetch("sign-publish", {key, driveId:j.id, name:f.name});
+    uiSnd("ok"); toast(`« ${d.label} » publié (version ${p.v}).`); await refreshSignMeta();
+  } catch (e) { toast("Publication refusée : " + e.message, true); }
+}
+async function signLabel(input) {
+  if (roBlocked()) return;
+  const label = input.value.trim();
+  try { await docsFetch("sign-label", {key:input.dataset.sglabel, label}); toast("Nom du document enregistré."); refreshSignMeta(); } catch (e) { toast("Nom non enregistré : " + e.message, true); }
+}
+async function openBlob(route) {
+  const w = window.open("", "_blank");
+  try { const r = await docsFetch(route, null, true); const url = URL.createObjectURL(await r.blob()); if (w) w.location.href = url; else window.open(url, "_blank", "noopener"); }
+  catch (e) { if (w) w.close(); toast("Ouverture impossible : " + e.message, true); }
+}
+/* --- équipage : signer --- */
+function crewSignCard() {
+  const pub = signPub(); if (!pub.length) return "";
+  const cid = VIEWAS ? VIEWAS.crew : PROFILE && PROFILE.crew_id, nM = ((CREWVIEW || {}).members || []).length;
+  const mine = d => (SIGN.mine || []).find(s => s.doc_key === d.key && +s.version === d.v), old = d => (SIGN.mine || []).some(s => s.doc_key === d.key && +s.version < d.v);
+  const team = d => new Set(SIGN.all.filter(s => s.crew_id === cid && s.doc_key === d.key && +s.version === d.v).map(s => s.email || s.signed_name)).size;
+  return `<section class="card" id="sign-crew"><h2>Documents à signer</h2><p class="sub">Chaque membre de l'équipage lit et signe ces documents avec son propre compte. Si l'organisation publie une nouvelle version, il faut la signer à nouveau.</p>
+    <div class="upl">${pub.map(d => { const s = mine(d); return `<div class="upr ${s ? "ok" : ""}"><div class="up-h"><b>${esc(d.label)}</b>${s ? chip({l:"Signé le " + new Date(s.signed_at).toLocaleDateString("fr-FR"), k:"good"}) : chip({l:old(d) ? "Nouvelle version à signer" : "À signer", k:"warn"})}</div>
+      <div class="up-f"><span class="note">Version ${d.v} · ${team(d)} sur ${nM || "?"} membre${nM > 1 ? "s" : ""} de l'équipage ${team(d) > 1 ? "ont" : "a"} signé</span></div>
+      <span class="upb">${s ? `<button class="btn sm ghost" data-act="sgOpen" data-id="${d.key}">Relire</button>` : `<button class="btn sm primary" data-act="sgSign" data-id="${d.key}">Lire et signer</button>`}</span></div>`; }).join("")}</div></section>`;
+}
+function signBox(key) {
+  if (VIEWAS) { toast("Vue simulée : la signature est désactivée."); return; }
+  const d = signPub().find(x => x.key === key); if (!d) return;
+  const m = $("#modal"); let url = "", drawn = 0, busy = false;
+  m.innerHTML = `<div class="scrim"><div class="dlg wide rvdlg sgdlg" role="dialog" aria-modal="true" aria-label="Signer : ${esc(d.label)}">
+    <div class="head-row" style="margin:0 0 4px"><h2 class="h2" style="margin:0">${esc(d.label)}</h2><span class="note">version ${d.v}</span></div>
+    <div class="rvp" id="sg-view"><p class="note">Chargement du document…</p></div>
+    <p class="note" style="margin:6px 0 10px" id="sg-link">Lis le document en entier avant de signer.</p>
+    <label class="ckrow" for="sg-ok"><input type="checkbox" id="sg-ok"><span><b>J'ai lu et j'accepte ce document</b><small class="note">${esc(d.label)}, version ${d.v}</small></span></label>
+    <label class="fld" for="sg-name" style="margin-top:8px">Prénom et nom<input id="sg-name" class="box" value="${esc((PROFILE && PROFILE.name) || "")}" autocomplete="name"></label>
+    <div class="fld" style="margin-top:8px"><span>Signature, au doigt ou à la souris</span><canvas id="sg-pad" class="sgpad" aria-label="Zone de signature"></canvas></div>
+    <div class="row" style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <button class="btn ghost" data-sg="0" style="margin-right:auto">Annuler</button><button class="btn ghost" data-sg="clear">Effacer la signature</button><button class="btn primary" data-sg="ok">Signer</button></div>
+    <p class="note" style="margin:8px 0 0">Sont enregistrés comme preuve : ton nom, ta signature, la date et l'heure, ton adresse IP et l'empreinte du document. Une copie signée est rangée dans le dossier de ton équipage.</p></div></div>`;
+  const close = () => { if (url) URL.revokeObjectURL(url); m.innerHTML = ""; m.onclick = null; m.onkeydown = null; };
+  docsFetch("sign-file?key=" + encodeURIComponent(key), null, true).then(r => r.blob()).then(b => {
+    url = URL.createObjectURL(b); const v = m.querySelector("#sg-view"); if (!v) return;
+    v.innerHTML = `<iframe src="${esc(url)}" title="${esc(d.label)}"></iframe>`;
+    m.querySelector("#sg-link").innerHTML = `<a href="${esc(url)}" target="_blank" rel="noopener">Ouvrir le document dans un nouvel onglet ↗</a> · lis-le en entier avant de signer.`;
+  }).catch(e => { const v = m.querySelector("#sg-view"); if (v) v.innerHTML = `<p class="note">Document illisible : ${esc(e.message)}</p>`; });
+  const cv = m.querySelector("#sg-pad"), ctx = cv.getContext("2d");
+  const fit = () => { const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.max(1, Math.round(r.width * dpr)); cv.height = Math.max(1, Math.round(r.height * dpr)); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111"; drawn = 0; };
+  fit();
+  let last = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); last = pt(e); ctx.beginPath(); ctx.arc(last[0], last[1], 1.1, 0, 7); ctx.fillStyle = "#111"; ctx.fill(); };
+  cv.onpointermove = e => { if (!last) return; e.preventDefault(); const p = pt(e); ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); drawn += Math.hypot(p[0] - last[0], p[1] - last[1]); last = p; };
+  cv.onpointerup = cv.onpointercancel = () => { last = null; };
+  m.onkeydown = e => { if (e.key === "Escape" && !busy) close(); };
+  m.onclick = async e => {
+    const b = e.target.closest("[data-sg]"); if (!b) { if (e.target.classList.contains("scrim") && !busy) close(); return; }
+    const a = b.dataset.sg;
+    if (a === "0") { if (!busy) close(); return; }
+    if (a === "clear") { ctx.clearRect(0, 0, cv.width, cv.height); drawn = 0; return; }
+    if (a !== "ok" || busy) return;
+    const name = (m.querySelector("#sg-name").value || "").replace(/\s+/g, " ").trim();
+    if (!m.querySelector("#sg-ok").checked) { toast("Coche « J'ai lu et j'accepte ce document ».", true); return; }
+    if (name.length < 3 || !/\s/.test(name)) { toast("Écris ton prénom et ton nom.", true); m.querySelector("#sg-name").focus(); return; }
+    if (drawn < 60) { toast("Signe dans le cadre (au doigt ou à la souris).", true); return; }
+    busy = true; b.disabled = true; b.textContent = "Signature en cours…";
+    try { const r = await docsFetch("sign", {key, v:d.v, agree:true, name, png:cv.toDataURL("image/png")}); uiSnd("ok"); toast(r.already ? "Tu avais déjà signé ce document." : "Document signé. Merci !"); busy = false; close(); }
+    catch (e) { busy = false; b.disabled = false; b.textContent = "Signer"; toast("Signature refusée : " + e.message, true); if (/nouvelle version/i.test(e.message)) close(); }
+    loadSign();
+  };
+}
 function vCrews() {
   const all = sorted(S.crews), crews = all.filter(c => c.status !== "desiste");
   const totFee = crews.reduce((s, c) => s + (+c.fee || 0), 0);
@@ -6499,7 +6729,9 @@ function vCrews() {
   ${SB && PROFILE && PROFILE.role === "superadmin" && !VIEWAS ? `<section class="card"><details class="cmhow"><summary><b>Formulaire de pré-inscription (feuille Google)</b> · réservé au super-administrateur</summary>
     <p class="note" style="margin:8px 0">Chaque nouvelle ligne de la feuille « Formulaire_equipages » crée ici un équipage <b>pré-inscrit</b> avec la pastille « formulaire », ses participants et leurs e-mails. Vérifie-le, passe-le en « Inscrit », puis ouvre « Membres » et clique sur « Inviter les participants ». La colonne « Dashboard » de la feuille indique ce qui est passé.</p>
     ${UI.formKey ? `<div class="icsbox"><div class="icsurl"><code>${esc(UI.formKey)}</code></div></div><p class="note" style="margin:6px 0 0">Clé à coller dans la feuille : menu <b>EAT Dashboard → Configurer</b>. Ne la partage pas.</p>` : `<button class="btn sm" data-act="formKey">Afficher la clé du formulaire</button>`}</details></section>` : ""}
+  ${fillSection()}
   ${crewDocsSection()}
+  ${signSection()}
   ${uploadsSection()}
   ${portalSection()}
   ${crewSpaceAdmin()}`;
@@ -7178,6 +7410,7 @@ function buildSheets() {
   const cr = [["Équipage","Origine","Statut","Personnes","Avion","Inscription","Encaissé","Reste"]];
   for (const k of sorted(S.crews)) { const p = crewPaid(k.id); cr.push([k.name, k.origin === "eigsi" ? "EIGSI" : "Hors EIGSI", (CREW_ST[k.status] || CREW_ST.inscrit).l, +k.persons || "", k.plane || "", +k.fee, r2(p), k.status === "desiste" ? 0 : r2(Math.max(0, k.fee - p))]); }
   sh["Équipages"] = {rows:cr, cols:[26,12,12,10,12,12,12,12]};
+  sh["Statut équipages"] = fillSheet();
   const og = [["Organisateur","Rôle","Déplacement","Nuits","Note"]];
   for (const o of sorted(S.orgs)) og.push([o.name || "", o.role || "", o.transport || "", orgNights(o), o.note || ""]);
   og.push([], ["Organisateurs comptés dans le budget", sp.nO], ["Coût par organisateur", r2(sp.org)]);
@@ -7211,11 +7444,11 @@ function buildSheets() {
   sh["Scénario"] = {rows:scn, cols:[44,16]};
   return sh;
 }
-const PAGE_SHEETS = {synthese:["Synthèse","Budget"], alertes:["Synthèse"], budget:["Budget"], hebergement:["Hébergement","Chambres"], saisie:["Journal"], equipages:["Équipages","Personnes"], organisateurs:["Organisateurs","Personnes"], annuaire:["Personnes"], deplacements:["Déplacements","Services","Véhicules","Plans voitures"], sportif:["Sportif"], scenarios:["Scénario"]};
+const PAGE_SHEETS = {synthese:["Synthèse","Budget"], alertes:["Synthèse"], budget:["Budget"], hebergement:["Hébergement","Chambres"], saisie:["Journal"], equipages:["Équipages","Statut équipages","Personnes"], organisateurs:["Organisateurs","Personnes"], annuaire:["Personnes"], deplacements:["Déplacements","Services","Véhicules","Plans voitures"], sportif:["Sportif"], scenarios:["Scénario"]};
 async function exportXlsx(names, fname) {
   let X; try { X = await loadXLSX(); } catch (_) { toast("Impossible de charger le générateur Excel. Essaie l'export HTML ou CSV.", true); return; }
   const sh = buildSheets(), wb = X.utils.book_new();
-  for (const n of names || ["Synthèse","Budget","Hébergement","Journal","Équipages","Organisateurs","Personnes","Chambres","Déplacements","Services","Véhicules","Plans voitures","Sportif","Scénario"]) {
+  for (const n of names || ["Synthèse","Budget","Hébergement","Journal","Équipages","Statut équipages","Organisateurs","Personnes","Chambres","Déplacements","Services","Véhicules","Plans voitures","Sportif","Scénario"]) {
     const ws = X.utils.aoa_to_sheet(sh[n].rows); ws["!cols"] = sh[n].cols.map(w => ({wch:w}));
     X.utils.book_append_sheet(wb, ws, n);
   }
@@ -8471,6 +8704,9 @@ main.addEventListener("change", e => {
   if (t.dataset.crm) { crewMemberSet(t); return; }
   if (t.dataset.crp) { crewPlaneSet(t); return; }
   if (t.dataset.upload) { doUpload(t); return; }
+  if (t.dataset.signup) { signUpload(t); return; }
+  if (t.dataset.sglabel) { signLabel(t); return; }
+  if (t.dataset.valid) { setRole(t.dataset.valid, {validator:t.checked}); return; }
   if (t.dataset.ack) { const id = t.dataset.ack, on = t.checked; portalPatch(cur => { const a = {...(cur.acks || {})}; if (on) a[id] = {at:new Date().toISOString(), name:(PROFILE && PROFILE.name) || ""}; else delete a[id]; return {acks:a}; }); return; }
   if (t.dataset.faq) { const [i, f] = t.dataset.faq.split("|"); const faq = (settings().faq || []).map((x, j) => j === +i ? {...x, [f]:t.value} : x); saveDoc("meta", "settings", {...(S.meta.settings || {}), faq}); return; }
   if (t.dataset.rd) { const [i, f] = t.dataset.rd.split("|"); if (f === "url" && t.value && !safeUrl(t.value)) { toast("Le lien doit commencer par https://", true); return; } const rd = (settings().readDocs || []).map((x, j) => j === +i ? {...x, [f]:t.value} : x); saveDoc("meta", "settings", {...(S.meta.settings || {}), readDocs:rd}); return; }
@@ -8966,6 +9202,12 @@ document.addEventListener("click", async e => {
   else if (act === "mdDel") { const d = mediaDirs().find(x => x.id === id); if (d && await confirmBox(`Retirer « ${d.name || "ce dossier"} » de la liste ? Le dossier OneDrive n'est pas supprimé.`, "Retirer")) mdSave(mediaDirs().filter(x => x.id !== id)); }
   else if (act === "docCell") { docBox(id, b.dataset.v); }
   else if (act === "upReview") { reviewBox(id); }
+  else if (act === "crewRemind") { crewRemind(id); }
+  else if (act === "fillXlsx") { exportXlsx(["Statut équipages"], `Statut_equipages_EAT_${todayISO()}.xlsx`); }
+  else if (act === "sgOpen") { openBlob("sign-file?key=" + encodeURIComponent(id)); }
+  else if (act === "sgSigned") { openBlob("signed-file?id=" + encodeURIComponent(id)); }
+  else if (act === "sgCrew") { UI.sgOpenCrew = UI.sgOpenCrew === id ? "" : id; render(); }
+  else if (act === "sgSign") { signBox(id); }
   else if (act === "upPurge") { const n = UPLOADS.length; if (!(await confirmBox(`Supprimer définitivement les ${n} fichiers déposés par les équipages ? Ils ne pourront pas être récupérés. Les validations restent dans les dossiers.`, "Supprimer"))) return;
     if (!(await confirmBox("Dernière confirmation : tous les fichiers des équipages vont être effacés.", "Effacer"))) return;
     let done = 0; if (UPLOADS.some(isDriveUp)) { try { const j = await docsFetch("purge", {}); done += j.n || 0; } catch (e) { toast("Suppression Drive interrompue : " + e.message, true); return; } }
