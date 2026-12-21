@@ -1288,6 +1288,32 @@ body.bd-on{overflow:hidden}
 .rvf{display:grid;grid-template-columns:200px 1fr;gap:10px;margin-top:10px}.rvf .fld:only-child{grid-column:1/-1}
 .upb{display:flex;gap:6px;flex-wrap:wrap}.filters .btn{white-space:normal;text-align:left}
 @media (max-width:700px){.dkrow{grid-template-columns:1fr auto}.dkrow>input:nth-child(2){grid-column:1/-1;grid-row:2}.rvf{grid-template-columns:1fr}}
+/* onglet Guide des équipages */
+.cgd-ic{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--route);display:grid;place-items:center;flex:none}
+.cgd-ic svg{width:22px;height:22px}
+.cgd-steps{list-style:none;margin:0;padding:0;position:relative}
+.cgd-steps>li{display:flex;gap:14px;padding:0 0 18px;position:relative}
+.cgd-steps>li:not(:last-child)::before{content:"";position:absolute;left:21px;top:46px;bottom:0;width:3px;background:var(--route);border-radius:2px}
+.cgd-steps>li>div{flex:1;min-width:0}
+.cgd-n{font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.cgd-steps h3{margin:3px 0 8px;font-size:17px}
+.cgd-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cgd-two>div{border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.cgd-you{background:var(--route-soft);color:var(--ink)}.cgd-then{background:var(--accent-soft);color:var(--ink)}
+.cgd-two b.cgd-l{display:block;background:none;padding:0;border:0;color:var(--ink-2);font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.cgd-two ul{margin:0;padding-left:18px}.cgd-two li{margin:0 0 3px}
+.cgd-pcs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.cgd-pc{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12.5px;background:var(--sheet)}
+.cgd-pc svg{width:14px;height:14px}
+.cgd-act{margin-top:8px}
+.cgd-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cgd-tab{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}
+.cgd-tab:hover{border-color:var(--ink-2)}.cgd-tab:focus-visible{outline:2px solid var(--accent)}
+.cgd-tab .cgd-ic{width:34px;height:34px}.cgd-tab .cgd-ic svg{width:18px;height:18px}
+.cgd-tab b{display:block;font-size:14px}.cgd-tab small{display:block;color:var(--ink-2);font-size:12.5px;line-height:1.4}
+.cgd-faq details{border-bottom:1px solid var(--line);padding:9px 0}.cgd-faq summary{cursor:pointer;font-weight:700}
+.cgd-faq p{margin:6px 0 0;color:var(--ink-2)}
+@media (max-width:640px){.cgd-two{grid-template-columns:1fr}}
 .cstep .meter{margin:4px 0 10px}.csl{list-style:none;margin:0;padding:0}.csl li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.csl li>span:nth-child(2){flex:1}
 .csl small{display:block;color:var(--ink-2);font-size:12.5px}.csn{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;flex:none}
 .csl li.ok .csn{background:var(--good-ink);border-color:var(--good-ink);color:#fff}.csl li.ok b{color:var(--ink-2)}
@@ -5414,7 +5440,7 @@ function vCrewHome() {
       <div class="tile"><span class="lab">Documents reçus</span><span class="val">${Object.values(v.docs).filter(Boolean).length} / ${Object.keys(v.docNames || CREW_DOCS).length}</span></div>
       <div class="tile"><span class="lab">Départ</span><span class="val">${c.start ? (daysBetween(todayISO(), c.start) >= 0 ? "J-" + daysBetween(todayISO(), c.start) : "en cours") : "—"}</span><span class="foot">${c.start ? esc(dayFmt(c.start)) : "date à venir"}</span></div>
     </div></section>${payBox(c)}${crewStepsCard(v)}`;
-  const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", fiche:"Modifier ma fiche"}).filter(([k]) => !(k === "programme" && v.progOff)).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const tabs = `<div class="mvtabs crtabs">${Object.entries({equipage:"Équipage", programme:"Programme", documents:"Documents", medias:"Photos et vidéos", questions:"Questions", guide:"Guide", fiche:"Modifier ma fiche"}).filter(([k]) => !(k === "programme" && v.progOff)).map(([k, l]) => `<button data-act="crTab" data-v="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   let body = "";
   if (tab === "equipage") body = `<section class="card"><h2>Membres</h2>${CREWMODE ? `<p class="sub">Choisis le régime de chaque membre et note ses allergies (écris « aucune » s'il n'y en a pas) : c'est enregistré tout de suite. La fiche n'est complète que quand tout est rempli.</p>` : ""}<div class="scroll"><table class="tbl"><thead><tr><th>Nom</th><th>Régime</th><th>Allergies</th></tr></thead><tbody>${v.members.map(m => CREWMODE && m.id ? `<tr><td><b>${esc(m.name)}</b></td><td><select class="in ${m.diet ? "" : "unset"}" data-crm="${esc(m.id)}|diet" aria-label="Régime de ${esc(m.name)}">${dietOpts(m.diet)}</select></td><td><input class="in" data-crm="${esc(m.id)}|allergy" value="${esc(m.allergy || "")}" placeholder="« aucune » s'il n'y en a pas" aria-label="Allergies de ${esc(m.name)}"></td></tr>` : `<tr><td><b>${esc(m.name)}</b></td><td>${esc(DIETS[m.diet || ""] || "")}</td><td>${esc(m.allergy || "—")}</td></tr>`).join("") || `<tr><td colspan="3" class="note">Aucun membre enregistré : complète « Modifier ma fiche ».</td></tr>`}</tbody></table></div></section>
     ${v.people.map(p => `<section class="card"><h2>${esc(p.name)}</h2>
@@ -5436,6 +5462,7 @@ function vCrewHome() {
   }
   if (tab === "documents") body = crewReads(v) + crewSignCard() + crewDocsUpload(v);
   if (tab === "questions") body = crewQA(v);
+  if (tab === "guide") body = vCrewGuide(v);
   if (tab === "medias") body = `<section class="card"><h2>Photos et vidéos</h2><p class="sub">Partage tes photos et vidéos de la préparation et du Tour : elles serviront aux capsules du jour, aux réseaux et à l'aftermovie. Tu ne vois pas les fichiers des autres équipages.</p>
     <div class="flag info">${ICON.info}<span>${esc(MEDIA_RULES)}</span></div>
     ${c.mediaDrive ? `<div style="margin-top:12px">${mediaUploader("crew")}</div>${MEDIA.length ? `<h3 class="h3" style="margin-top:16px">Déjà envoyés par ton équipage</h3>${mediaList()}` : ""}` : c.mediaUrl ? `<a class="btn primary" style="margin-top:12px;text-decoration:none" href="${esc(c.mediaUrl)}" target="_blank" rel="noopener noreferrer">Déposer mes photos et vidéos ↗</a><p class="note" style="margin-top:8px">Le dépôt s'ouvre sur OneDrive : indique ton nom, choisis tes fichiers, puis envoie. Aucun compte n'est nécessaire.</p>` : `<div class="empty" style="margin-top:12px"><b>Le lien de dépôt arrive bientôt</b>L'organisation prépare le dossier de ton équipage.</div>`}</section>`;
@@ -5802,6 +5829,65 @@ function crewStepsCard(v) {
     ${meter(n, st.length, "good")}
     <ol class="csl">${st.map(x => `<li class="${x.ok ? "ok" : ""}"><span class="csn">${x.ok ? "✓" : ""}</span><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span>${x.ok ? "" : x.k === "pay" ? "" : `<button class="btn sm" data-act="crTab" data-v="${x.k}">Y aller</button>`}</li>`).join("")}</ol>
     ${n === st.length ? `<p class="note" style="margin:8px 0 0">Tout est prêt de ton côté. L'organisation te tiendra au courant ici et par e-mail.</p>` : ""}</section>`;
+}
+/* onglet Guide : le parcours expliqué aux équipages (textes alignés sur le guide des organisateurs) */
+const GD_SVG = {
+  form:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8 11h8M8 15h6"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+  folder:'<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  plane:'<path d="M12 2.5c1 0 1.5 1 1.5 2.5v4.5l8 4.5v2l-8-2.5v4l2.5 2v1.5L12 20l-4 1v-1.5l2.5-2v-4l-8 2.5v-2l8-4.5V5c0-1.5.5-2.5 1.5-2.5z"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5v1a3 3 0 003 3M16 6h3v1a3 3 0 01-3 3M12 13v4M8 21h8M10 17h4v4"/>',
+  file:'<path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 016 6"/>',
+  camera:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>'};
+const gdIc = (n, cls = "cgd-ic") => `<span class="${cls}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${GD_SVG[n]}</svg></span>`;
+function vCrewGuide(v) {
+  const c = v.crew || {}, prog = !v.progOff;
+  const go = (k, l) => `<button class="btn sm cgd-act" data-act="crTab" data-v="${k}">${l}</button>`;
+  const step = (ic, n, t, you, then, extra = "") => `<li>${gdIc(ic)}<div><span class="cgd-n">Étape ${n}</span><h3 class="h3">${t}</h3>
+    <div class="cgd-two"><div class="cgd-you"><b class="cgd-l">Ce que tu fais</b>${you}</div><div class="cgd-then"><b class="cgd-l">Ensuite</b>${then}</div></div>${extra}</div></li>`;
+  const pcs = Object.values(Object.keys(v.docNames || {}).length ? v.docNames : CREW_DOCS).map(l => `<span class="cgd-pc">${gdIc("file", "")}${esc(l)}</span>`).join("");
+  const until = c.end ? ` (le ${esc(fmtDate(c.end))})` : "";
+  const steps = [
+    step("form", 1, "Pré-inscription", `<p style="margin:0">Tu remplis le formulaire d'inscription du site EIGS'AERO : équipage, école, participants avec leurs e-mails, avion.</p>`,
+      `<p style="margin:0">Tu reçois un e-mail de confirmation. Ton équipage est créé dans le Dashboard en quelques minutes, puis l'organisation vérifie la fiche et confirme l'inscription.</p>`),
+    step("mail", 2, "Ton accès à cet espace", `<p style="margin:0">Chaque participant reçoit un e-mail « ton espace équipage » avec un lien personnel : il choisit son mot de passe et arrive ici.</p>`,
+      `<p style="margin:0">Lien expiré ? Utilise « Mot de passe oublié » sur la page de connexion, avec la même adresse. Un coéquipier peut aussi créer son compte et entrer le code d'équipage (onglet Équipage, carte « Inviter tes coéquipiers »).</p>`),
+    step("folder", 3, "Ton dossier", `<ul><li>Onglet <b>Équipage</b> : régime et allergies de chaque membre, puis la fiche de l'avion (une seule pour tout l'équipage).</li><li>Onglet <b>Documents</b> : dépose chaque pièce en PDF ou en photo (10 Mo maximum).</li>${(v.reads || []).length ? `<li>Lis les documents de l'organisation et coche « Je l'ai lu ».</li>` : ""}</ul>`,
+      `<p style="margin:0">Chaque pièce passe « en attente de vérification ». L'organisation la valide ou la refuse avec un motif : dans ce cas, dépose une nouvelle version. Une pièce qui expire avant la fin de l'EAT${until} ne compte pas.</p>`,
+      `<div class="cgd-pcs">${pcs}</div><span style="display:flex;gap:6px;flex-wrap:wrap">${go("equipage", "Onglet Équipage")}${go("documents", "Onglet Documents")}</span>`),
+    step("card", 4, "Paiement", `<p style="margin:0">Paie sur la boutique HelloAsso de l'ESEP avec le bouton « Payer sur HelloAsso » en haut de ta page. Indique bien le nom de ton équipage${c.name ? `, <b>${esc(c.name)}</b>` : ""}.${c.fee ? ` Montant de l'inscription : <b>${eur(c.fee)}</b>.` : ""}</p>`,
+      `<p style="margin:0">Le montant payé et le reste à régler s'affichent ici dès que l'organisation a enregistré le paiement. Pour un autre moyen de paiement, écris à l'organisation dans l'onglet Questions.</p>`),
+    step("cal", 5, "Avant le Tour", `<p style="margin:0">Garde un œil sur tes e-mails et sur cet espace. Pose tes questions dans l'onglet Questions.</p>`,
+      prog ? `<p style="margin:0">L'onglet <b>Programme</b> te montre le calendrier de la semaine, le détail de chaque jour et les infos des aérodromes. Tes nuits et ta place en voiture sont dans l'onglet Équipage.</p>`
+           : `<p style="margin:0">Quand la semaine sera prête, un onglet <b>Programme</b> apparaîtra ici avec le calendrier, et tes nuits et ta place en voiture s'afficheront dans l'onglet Équipage.</p>`,
+      prog ? go("programme", "Voir le programme") : ""),
+    step("plane", 6, "Pendant l'EAT", `<p style="margin:0">Suis le programme du jour (horaires, lieux, aérodromes), vole les étapes et partage tes photos et vidéos.</p>`,
+      `<p style="margin:0">Tes photos et vidéos vont dans le dossier de ton équipage : tu ne vois pas les fichiers des autres équipages, et ils ne voient pas les tiens.</p>`,
+      go("medias", "Photos et vidéos")),
+    step("trophy", 7, "Après l'EAT", `<p style="margin:0">Envoie tes dernières photos et vidéos : elles serviront aux réseaux et à l'aftermovie.</p>`,
+      `<p style="margin:0">Tu peux toujours poser tes questions à l'organisation dans l'onglet Questions.</p>`)].join("");
+  const T = [["equipage", "users", "Équipage", "Membres, régimes, allergies, avion, nuits et voitures, code pour inviter tes coéquipiers."],
+    ...(prog ? [["programme", "cal", "Programme", "Calendrier de la semaine et détail de chaque jour."]] : []),
+    ["documents", "file", "Documents", "Pièces du dossier à déposer et documents à lire."],
+    ["medias", "camera", "Photos et vidéos", "Tes photos et vidéos pour l'organisation."],
+    ["questions", "msg", "Questions", "Une question ? L'organisation te répond ici."],
+    ["fiche", "edit", "Modifier ma fiche", "Ajouter un membre qui manque à ton équipage."]];
+  const faq = [["Je n'ai pas reçu l'e-mail d'invitation.", "Regarde dans tes indésirables, puis utilise « Mot de passe oublié » avec l'adresse donnée à l'inscription. Si ça ne marche pas, demande à un coéquipier d'écrire à l'organisation."],
+    ["Une pièce a été refusée.", "Le motif s'affiche à côté du fichier dans l'onglet Documents. Corrige et dépose une nouvelle version."],
+    ["J'ai envoyé une pièce autrement (e-mail, papier).", "Écris-le à l'organisation dans l'onglet Questions : elle peut la marquer comme reçue."],
+    ["Il manque un membre ou une adresse est fausse.", "Ajoute-le dans « Modifier ma fiche » : l'organisation complète la liste et lui envoie l'invitation. Il peut aussi créer son compte avec le code d'équipage."],
+    ["Je veux changer le nom de l'équipage.", "Écris à l'organisation dans l'onglet Questions."],
+    ...(v.faq || []).map(f => [f.q, f.a])];
+  return `<section class="card"><div class="head-row"><h2 class="h2">Ton parcours, étape par étape</h2><span class="note">Du formulaire jusqu'à l'après-EAT</span></div>
+    <p class="sub">Voici tout ce qui t'attend, et ce qui se passe de notre côté à chaque étape. La carte « Ta préparation », en haut de ta page, te montre ce qu'il te reste à faire.</p>
+    <ol class="cgd-steps">${steps}</ol></section>
+    <section class="card"><h2 class="h2">Où trouver quoi</h2><div class="cgd-tabs">${T.map(([k, ic, t, d]) => `<button class="cgd-tab" data-act="crTab" data-v="${k}">${gdIc(ic)}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div></section>
+    <section class="card cgd-faq"><h2 class="h2">Questions fréquentes</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section>`;
 }
 async function portalFresh() {
   if (!SB) return MYPORTAL || {};
